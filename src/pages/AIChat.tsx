@@ -1,13 +1,12 @@
 import { useState, useRef } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatPreview } from "@/components/ChatPreview";
-import { PreviewControls } from "@/components/PreviewControls";
+import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { useChatState } from "@/hooks/useChatState";
 import { useScreenshot } from "@/hooks/useScreenshot";
 import { ChatState, DeviceView } from "@/types/chat";
 import { useAuth } from "@/contexts/AuthContext";
 import { DownloadModal } from "@/components/modals/DownloadModal";
-import { SupportBanner } from "@/components/SupportBanner";
 
 const AI_CHAT_DEFAULT_STATE: ChatState = {
   platform: 'claude',
@@ -34,11 +33,12 @@ const AI_CHAT_DEFAULT_STATE: ChatState = {
     transparentBackground: false,
     isTyping: false,
   },
-  aiModel: 'claude-opus-5',
+  aiModel: 'Claude Opus 5',
 };
 
 const AIChat = () => {
   const {
+    studio,
     chatState,
     handlePlatformChange,
     handleChatTypeChange,
@@ -50,6 +50,7 @@ const AIChat = () => {
     handleUpdateMessage,
     handleAppearanceChange,
     handleAiModelChange,
+    handleReorderMessages,
     handleResetState,
     handleLoadTemplate,
     handleBulkDataImport,
@@ -59,8 +60,7 @@ const AIChat = () => {
 
   const { setDownloadModalOpen } = useAuth();
 
-  const [deviceView, setDeviceView] = useState<DeviceView>(() => window.innerWidth < 768 ? 'mobile' : 'desktop');
-  const [zoom, setZoom] = useState(100);
+  const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
   const [isAnimating, setIsAnimating] = useState(false);
   const chatPreviewRef = useRef<HTMLDivElement>(null);
   const { copyScreenshot } = useScreenshot(chatPreviewRef);
@@ -68,65 +68,59 @@ const AIChat = () => {
   const activePerson = chatState.people.find(p => p.id === 'user') || null;
 
   return (
-    <div className="flex flex-col md:flex-row bg-background h-full overflow-hidden">
-      <Sidebar
-        chatState={chatState}
-        mode="ai"
-        onPlatformChange={handlePlatformChange}
-        onChatTypeChange={handleChatTypeChange}
-        onAddMessage={handleAddMessage}
-        onRemoveMessage={handleRemoveMessage}
-        onUpdatePerson={handleUpdatePerson}
-        onUpdateMessage={handleUpdateMessage}
-        onAddPerson={handleAddPerson}
-        onRemovePerson={handleRemovePerson}
-        onAppearanceChange={handleAppearanceChange}
-        onAiModelChange={handleAiModelChange}
-        onReset={handleResetState}
-        onTemplateLoad={handleLoadTemplate}
-        onRandomize={randomizeState}
-        onBulkImport={handleBulkDataImport}
-        onSmartFill={handleSmartFill}
-      />
-
-      <main className="flex-1 relative overflow-y-auto overflow-x-hidden bg-[radial-gradient(circle_at_top,hsl(var(--background)),hsl(var(--muted)/0.55))]">
-        <div className="min-h-full flex flex-col items-center justify-center gap-8 px-4 py-10 lg:px-8">
-          <div className="shrink-0" style={{ zoom: zoom / 100 }}>
-            <ChatPreview
-              ref={chatPreviewRef}
-              platform={chatState.platform}
-              messages={chatState.messages}
-              people={chatState.people}
-              activePerson={activePerson}
-              chatType={chatState.chatType}
-              deviceView={deviceView}
-              appearance={chatState.appearance}
-              aiModel={chatState.aiModel}
-              onUpdateMessage={handleUpdateMessage}
-              onRemoveMessage={handleRemoveMessage}
-              onUpdatePerson={handleUpdatePerson}
-              onUpdateAppearance={handleAppearanceChange}
-              isAnimating={isAnimating}
-              onAnimationComplete={() => setIsAnimating(false)}
-            />
-          </div>
-          <SupportBanner />
-        </div>
-
-        <PreviewControls
-          activeView={deviceView}
-          onViewChange={setDeviceView}
-          onDownload={() => setDownloadModalOpen(true)}
-          onCopy={copyScreenshot}
+    <>
+      <EditorWorkspace
+        sidebar={
+          <Sidebar
+            chatState={chatState}
+            mode="ai"
+            onPlatformChange={handlePlatformChange}
+            onChatTypeChange={handleChatTypeChange}
+            onAddMessage={handleAddMessage}
+            onRemoveMessage={handleRemoveMessage}
+            onUpdatePerson={handleUpdatePerson}
+            onUpdateMessage={handleUpdateMessage}
+            onAddPerson={handleAddPerson}
+            onRemovePerson={handleRemovePerson}
+            onAppearanceChange={handleAppearanceChange}
+            onAiModelChange={handleAiModelChange}
+            onReorderMessages={handleReorderMessages}
+            onReset={handleResetState}
+            onTemplateLoad={handleLoadTemplate}
+            onRandomize={randomizeState}
+            onBulkImport={handleBulkDataImport}
+            onSmartFill={handleSmartFill}
+          />
+        }
+        activeView={deviceView}
+        studio={studio}
+        onDownload={() => setDownloadModalOpen(true)}
+        onCopy={copyScreenshot}
+        isAnimating={isAnimating}
+        onToggleAnimation={() => setIsAnimating(!isAnimating)}
+      >
+        <ChatPreview
+          design={studio.design}
+          ref={chatPreviewRef}
+          platform={chatState.platform}
+          messages={chatState.messages}
+          people={chatState.people}
+          activePerson={activePerson}
+          chatType={chatState.chatType}
+          deviceView={deviceView}
+          appearance={chatState.appearance}
+          aiModel={chatState.aiModel}
+          onAiModelChange={handleAiModelChange}
+          onUpdateMessage={handleUpdateMessage}
+          onRemoveMessage={handleRemoveMessage}
+          onUpdatePerson={handleUpdatePerson}
+          onUpdateAppearance={handleAppearanceChange}
           isAnimating={isAnimating}
-          onToggleAnimation={() => setIsAnimating(!isAnimating)}
-          zoom={zoom}
-          onZoomChange={setZoom}
+          onAnimationComplete={() => setIsAnimating(false)}
         />
-
-      </main>
+      </EditorWorkspace>
       <DownloadModal previewRef={chatPreviewRef} onPrepareVideo={() => setIsAnimating(true)} />
-    </div>
+    </>
   );
 };
 

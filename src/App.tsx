@@ -1,11 +1,11 @@
-import { useState, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { isElectron } from "@/lib/electron-utils";
-import { Layout } from "@/components/Layout";
 import { AuthProvider } from "@/contexts/AuthContext";
+
+const Layout = lazy(() => import("./components/Layout").then(module => ({ default: module.Layout })));
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Index = lazy(() => import("./pages/Index"));
@@ -32,36 +32,32 @@ const suspended = (page: React.ReactNode, fullScreen = false) => (
 );
 
 const App = () => {
-  const [queryClient] = useState(() => new QueryClient());
-
   const Router = isElectron() ? HashRouter : BrowserRouter;
   const isDesktop = isElectron();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Sonner />
-          <Router>
-            <Routes>
-              <Route path="/" element={isDesktop ? <Navigate to="/app" replace /> : suspended(<Landing />, true)} />
-              <Route element={<Layout />}>
-                <Route path="/app" element={suspended(<Index />)} />
-                <Route path="/app/ai-chat" element={suspended(<AIChat />)} />
-                <Route path="/app/social" element={suspended(<SocialPost />)} />
-                <Route path="/app/comments" element={suspended(<Comments />)} />
-                <Route path="/app/stories" element={suspended(<Stories />)} />
-                <Route path="/app/email" element={suspended(<Email />)} />
-                <Route path="/app/group-call" element={suspended(<GroupCall />)} />
-                <Route path="/upgrade/success" element={suspended(<UpgradeSuccess />)} />
-                <Route path="/auth" element={suspended(<Auth />)} />
-                <Route path="*" element={suspended(<NotFound />)} />
-              </Route>
-            </Routes>
-          </Router>
-        </TooltipProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Sonner />
+        <Router>
+          <Routes>
+            <Route path="/" element={isDesktop ? <Navigate to="/app" replace /> : suspended(<Landing />, true)} />
+            <Route element={suspended(<Layout />, true)}>
+              <Route path="/app" element={suspended(<Index />)} />
+              <Route path="/app/ai-chat" element={suspended(<AIChat />)} />
+              <Route path="/app/social" element={suspended(<SocialPost />)} />
+              <Route path="/app/comments" element={suspended(<Comments />)} />
+              <Route path="/app/stories" element={suspended(<Stories />)} />
+              <Route path="/app/email" element={suspended(<Email />)} />
+              <Route path="/app/group-call" element={suspended(<GroupCall />)} />
+              <Route path="/upgrade/success" element={suspended(<UpgradeSuccess />)} />
+              <Route path="/auth" element={suspended(<Auth />)} />
+              <Route path="*" element={suspended(<NotFound />)} />
+            </Route>
+          </Routes>
+        </Router>
+      </TooltipProvider>
+    </AuthProvider>
   );
 };
 

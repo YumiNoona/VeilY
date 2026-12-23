@@ -70,3 +70,7 @@ api/node_modules/
 **/*.rs.bk
 src-tauri/target*/
 src-tauri/gen/schemas/
+
+# Playwright
+/test-results/
+/playwright-report/

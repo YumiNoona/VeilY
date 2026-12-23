@@ -1,4 +1,5 @@
-import { useState, useCallback, useEffect } from "react";
+import { createEditorDraft } from "./useEditorDraft";
+import { useCallback } from "react";
 import { CallState, CallParticipant, CallPlatform } from "@/types/chat";
 import { toast } from "sonner";
 
@@ -8,7 +9,6 @@ const initialParticipants: CallParticipant[] = [
     { id: '3', name: 'Kabir Singh', avatar: '/avatars/indian/indian-06.png', isMuted: false, isCameraOff: true, isSpeaking: false },
 ];
 
-const legacyParticipantNames = new Set(['John Doe', 'Mary Smith', 'Robert Brown']);
 
 const initialCallState: CallState = {
     platform: 'whatsapp',
@@ -30,91 +30,36 @@ const initialCallState: CallState = {
     isRecording: false,
 };
 
-const STORAGE_KEY = 'groupCallState';
-
-const isCallState = (value: unknown): value is CallState => {
-    if (!value || typeof value !== 'object') return false;
-    const candidate = value as Partial<CallState>;
-    const platforms: CallState['platform'][] = ['whatsapp', 'discord', 'facetime', 'zoom', 'meet'];
-
-    return !!candidate.platform
-        && platforms.includes(candidate.platform)
-        && typeof candidate.duration === 'string'
-        && Array.isArray(candidate.participants)
-        && candidate.participants.length > 0
-        && candidate.participants.every(participant =>
-            participant
-            && typeof participant.id === 'string'
-            && typeof participant.name === 'string'
-            && typeof participant.avatar === 'string'
-            && typeof participant.isMuted === 'boolean'
-            && typeof participant.isCameraOff === 'boolean'
-            && typeof participant.isSpeaking === 'boolean'
-        );
-};
+const useDraft = createEditorDraft<CallState>('GroupCall');
 
 export const useGroupCallState = () => {
-    const [callState, setCallState] = useState<CallState>(() => {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-            try {
-                const parsed: unknown = JSON.parse(stored);
-                if (isCallState(parsed)) {
-                    const isLegacySample = parsed.participants.length === 3
-                        && parsed.participants.every(participant => legacyParticipantNames.has(participant.name));
-                    return {
-                        ...initialCallState,
-                        ...parsed,
-                        participants: isLegacySample ? initialParticipants : parsed.participants,
-                    };
-                }
-                localStorage.removeItem(STORAGE_KEY);
-            } catch {
-                localStorage.removeItem(STORAGE_KEY);
-            }
-        }
-        return initialCallState;
-    });
+    const [callState, setCallState, studio] = useDraft(initialCallState);
 
-    useEffect(() => {
-        // Preview uploads can be several megabytes. Keep those in memory so a
-        // large image can never take down the editor by exhausting localStorage.
-        const persistableState: CallState = {
-            ...callState,
-            sharedMedia: undefined,
-        };
 
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(persistableState));
-        } catch (error) {
-            // A full browser store should not crash the call editor.
-            console.warn('Unable to persist call settings:', error);
-        }
-    }, [callState]);
 
     const updatePlatform = useCallback((platform: CallPlatform) => {
         setCallState(prev => ({ ...prev, platform }));
         toast.success(`Switched to ${platform} call mode`);
-    }, []);
+    }, [setCallState]);
 
     const updateDuration = useCallback((duration: string) => {
         setCallState(prev => ({ ...prev, duration }));
-    }, []);
+    }, [setCallState]);
 
     const addParticipant = useCallback((participant: CallParticipant) => {
         setCallState(prev => ({ ...prev, participants: [...prev.participants, participant] }));
-    }, []);
+    }, [setCallState]);
 
     const updateParticipant = useCallback((id: string, updates: Partial<CallParticipant>) => {
         setCallState(prev => ({
             ...prev,
             participants: prev.participants.map(p => p.id === id ? { ...p, ...updates } : p)
         }));
-    }, []);
+    }, [setCallState]);
 
     const updateSettings = useCallback((updates: Partial<CallState>) => {
         setCallState(prev => ({ ...prev, ...updates }));
-    }, []);
+    }, [setCallState]);
 
     const removeParticipant = useCallback((id: string) => {
         setCallState(prev => {
@@ -124,22 +69,23 @@ export const useGroupCallState = () => {
             }
             return { ...prev, participants: prev.participants.filter(p => p.id !== id) };
         });
-    }, []);
+    }, [setCallState]);
 
     const resetCall = useCallback(() => {
         setCallState(initialCallState);
         toast.success("Call state reset");
-    }, []);
+    }, [setCallState]);
 
     const toggleSignal = useCallback(() => {
         setCallState(prev => ({ ...prev, isSignalLow: !prev.isSignalLow }));
-    }, []);
+    }, [setCallState]);
 
     const toggleRecording = useCallback(() => {
         setCallState(prev => ({ ...prev, isRecording: !prev.isRecording }));
-    }, []);
+    }, [setCallState]);
 
     return {
+        studio,
         callState,
         updatePlatform,
         updateDuration,

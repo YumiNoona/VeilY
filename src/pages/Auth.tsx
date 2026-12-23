@@ -113,10 +113,10 @@ const Auth = () => {
     };
 
     return (
-        <div className="flex-1 flex items-center justify-center p-6 h-full relative">
+        <div className="flex-1 flex items-center justify-center p-3 sm:p-6 min-h-full relative">
             <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] opacity-50 pointer-events-none" />
             
-            <div className="bg-white rounded-[2rem] shadow-[0_8px_40px_rgb(0,0,0,0.08)] border border-gray-100 p-8 sm:p-10 max-w-md w-full relative z-10 animate-in zoom-in-95 fade-in duration-500">
+            <div className="bg-white rounded-[2rem] shadow-[0_8px_40px_rgb(0,0,0,0.08)] border border-gray-100 p-5 sm:p-10 max-w-md w-full relative z-10 animate-in zoom-in-95 fade-in duration-500">
                 <div className="space-y-2 mb-8 text-center">
                     <h1 className="text-3xl font-black tracking-tight text-gray-900">
                         {step === 'form' ? 'Welcome to Veily' : 'Enter Code'}

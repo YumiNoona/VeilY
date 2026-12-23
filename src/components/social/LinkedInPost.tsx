@@ -38,9 +38,9 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
-                        <div>
+                        <div className="min-w-0">
                             <div className="flex items-center gap-1">
-                                <span className="font-semibold text-[15px] hover:underline hover:text-blue-600 cursor-pointer">
+                                <span className="truncate font-semibold text-[15px] hover:underline hover:text-blue-600 cursor-pointer">
                                     {state.author.name}
                                 </span>
                                 {state.author.verified && (
@@ -49,7 +49,7 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
                             </div>
                             <div className="text-xs text-gray-500 truncate">{state.author.handle || "Professional"}</div>
                             <div className="flex items-center gap-1 text-xs text-gray-500">
-                                <span>{formatDistanceToNow(state.content.date)}</span>
+                                <span>{formatDistanceToNow(state.content.date, { addSuffix: true })}</span>
                                 <span>•</span>
                                 <Globe className="w-3 h-3" />
                             </div>
@@ -94,7 +94,7 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
             </div>
 
             {/* Action Buttons */}
-            <div className="px-2 py-1 flex items-center justify-between mx-2">
+            <div className="linkedin-actions px-2 py-1 flex items-center justify-between mx-2">
                 <ActionButton icon={ThumbsUp} label="Like" isDark={isDark} />
                 <ActionButton icon={MessageSquare} label="Comment" isDark={isDark} />
                 <ActionButton icon={Repeat} label="Repost" isDark={isDark} />

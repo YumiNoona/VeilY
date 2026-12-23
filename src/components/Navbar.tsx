@@ -130,13 +130,13 @@ export const Navbar = () => {
     return (
         <nav
             className={cn(
-                "h-16 border-b border-border px-4 sm:px-6 flex items-center sticky top-0 z-50 shrink-0",
+                "h-14 sm:h-16 border-b border-border px-2 sm:px-5 flex items-center sticky top-0 z-50 shrink-0",
                 isTauriApp ? "bg-white" : "bg-white/80 backdrop-blur-md"
             )}
         >
             {/* LEFT: Logo */}
             <div className="flex items-center shrink-0">
-                <Link to="/">
+                <Link to="/" aria-label="Veily home">
                     <Logo />
                 </Link>
             </div>
@@ -144,11 +144,11 @@ export const Navbar = () => {
             {/* DRAG SPACER */}
             <div
                 {...(isTauriApp ? { 'data-tauri-drag-region': true } : {})}
-                className="flex-1 min-w-[16px] h-full"
+                className="flex-1 min-w-1 h-full"
             />
             
             {/* MIDDLE: Navigation Tabs */}
-            <div className="hidden lg:flex justify-center shrink-0">
+            <div className="hidden xl:flex justify-center shrink-0">
                 <div ref={navRef} className="relative flex items-center gap-1 bg-muted/30 p-1 rounded-full border border-border/50">
                     <div
                         aria-hidden="true"
@@ -170,6 +170,7 @@ export const Navbar = () => {
                         return (
                             <Link
                                 key={tab.id}
+                                aria-current={isActive ? "page" : undefined}
                                 ref={(element) => setTabRef(tab.id, element)}
                                 to={tab.path}
                                 className={cn(
@@ -187,7 +188,7 @@ export const Navbar = () => {
                 </div>
             </div>
 
-            <div className="lg:hidden shrink-0">
+            <div className="xl:hidden shrink-0">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
@@ -197,7 +198,7 @@ export const Navbar = () => {
                             aria-label={`Switch editor, current editor is ${activeTab.label}`}
                         >
                             <ActiveIcon className="h-4 w-4" />
-                            <span className="hidden sm:inline">{activeTab.label}</span>
+                            <span className="hidden min-[375px]:inline">{activeTab.label}</span>
                             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -227,11 +228,11 @@ export const Navbar = () => {
             {/* DRAG SPACER */}
             <div
                 {...(isTauriApp ? { 'data-tauri-drag-region': true } : {})}
-                className="flex-1 min-w-[16px] h-full"
+                className="flex-1 min-w-1 h-full"
             />
 
             {/* RIGHT: User Actions */}
-            <div className="flex items-center justify-end gap-3 w-auto min-w-0 lg:min-w-[200px]">
+            <div className="flex items-center justify-end gap-1 sm:gap-3 shrink-0">
                 <Button
                     type="button"
                     variant="outline"
@@ -255,7 +256,7 @@ export const Navbar = () => {
                 ) : (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <button className="outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full transition-all duration-200 group">
+                            <button aria-label="Account menu" className="outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full transition-all duration-200 group">
                                 <Avatar className="w-9 h-9 border border-border shadow-sm group-hover:opacity-90 transition relative overflow-hidden">
                                     <AvatarImage src={avatarUrl || undefined} />
                                     <AvatarFallback className="bg-muted text-muted-foreground font-bold">

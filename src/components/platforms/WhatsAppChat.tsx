@@ -1,4 +1,5 @@
-import { ArrowLeft, Video, Phone, Camera, Mic, Smile, Paperclip, CheckCheck, MoreVertical, Edit2, Trash2, Search, MessageSquarePlus, Users } from "lucide-react";
+import { useDevice } from '../StudioCanvas';
+import { ChevronLeft, Plus, Sticker, ArrowLeft, Video, Phone, Camera, Mic, Smile, Paperclip, CheckCheck, MoreVertical, Edit2, Trash2, Search, MessageSquarePlus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EditableText } from "@/components/ui/EditableText";
 import { PlatformChatProps, formatTime, isSameDay, formatDateSeparator, getWallpaperStyle, getSenderName } from "./shared";
@@ -23,10 +24,11 @@ interface DesktopSidebarChat {
   active?: boolean;
 }
 
-export function WhatsAppChat({ messages, people, activePerson, chatType, deviceView, appearance, onUpdateMessage, onRemoveMessage, onUpdatePerson }: PlatformChatProps) {
+export function WhatsAppChat({ messages, people, activePerson, chatType, deviceView, appearance, onUpdateMessage, onRemoveMessage, onUpdatePerson, onUpdateAppearance }: PlatformChatProps) {
+  const ios = useDevice() === "ios";
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
   const bgClass = appearance.darkMode ? 'bg-[#0b141a]' : 'bg-[#efeae2]';
-  const headerBg = appearance.darkMode ? 'bg-[#202c33]' : 'bg-[#f0f2f5]';
+  const headerBg = deviceView === "desktop" ? (appearance.darkMode ? "bg-[#202c33]" : "bg-[#f0f2f5]") : appearance.darkMode ? "bg-[#101418]" : "bg-white";
   const textColor = appearance.darkMode ? 'text-[#e9edef]' : 'text-[#111b21]';
   const ownBubble = appearance.darkMode ? 'bg-[#005c4b]' : 'bg-[#d9fdd3]';
   const otherBubble = appearance.darkMode ? 'bg-[#202c33]' : 'bg-white';
@@ -37,22 +39,23 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
   const groupTitle = groupMembers.map(person => person.name).join(', ') || 'Group chat';
   const conversationTitle = chatType === 'group' ? groupTitle : (displayPerson?.name || 'Contact');
   const latestMessage = messages.at(-1)?.text || 'No messages yet';
-  const [desktopChats, setDesktopChats] = useState<DesktopSidebarChat[]>([
+  const desktopChats: DesktopSidebarChat[] = [
     { id: 'maya', name: 'Maya Chen', snippet: 'The final screens look great. Sending notes now.', time: '3:48 PM' },
     { id: 'design-team', name: 'Design Team', snippet: 'Sofia: I updated the prototype link.', time: '2:15 PM', unread: 3, groupAvatars: ['/avatars/sofia-martinez.png', '/avatars/liam-carter.png'] },
     { id: 'weekend', name: 'Weekend Plans', snippet: 'Dinner at 8 works for everyone 🙌', time: 'Yesterday', groupAvatars: ['/avatars/maya-chen.png', '/avatars/daniel-kim.png'] },
     { id: 'daniel', name: 'Daniel Kim', snippet: 'Thanks! I’ll review it tomorrow morning.', time: 'Tuesday' },
     { id: 'sofia', name: 'Sofia Martinez', snippet: 'Coffee after the client call?', time: 'Monday' },
     { id: 'liam', name: 'Liam Carter', snippet: 'The photos are uploaded. Take a look.', time: 'Sunday' },
-  ]);
+  ];
 
   const updateDesktopChat = (id: string, field: 'name' | 'snippet', value: string) => {
-    setDesktopChats(chats => chats.map(chat => chat.id === id ? { ...chat, [field]: value } : chat));
+    const overrides = appearance.inboxOverrides;
+    onUpdateAppearance?.({ ...appearance, inboxOverrides: { ...overrides, [id]: { ...overrides?.[id], [field]: value } } });
   };
 
   const sidebarChats: DesktopSidebarChat[] = [
-    { id: 'active', name: conversationTitle, snippet: latestMessage, time: '4:22 PM', active: true },
-    ...desktopChats,
+    { id: 'active', name: conversationTitle, snippet: latestMessage, time: messages.length ? formatTime(messages[messages.length - 1].timestamp, appearance.use24HourFormat) : '', active: true },
+    ...desktopChats.map(chat => ({...chat, ...appearance.inboxOverrides?.[chat.id]})),
   ];
 
   const isSameGroup = (msg: typeof messages[0], prevMsg: typeof messages[0] | null) => {
@@ -65,10 +68,10 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
   const conversation = (
     <div className={cn("flex flex-col h-full min-w-0 font-whatsapp", appearance.transparentBackground ? 'bg-transparent' : bgClass)}>
       {/* Header */}
-      <div className={cn("h-[60px] px-2 flex items-center gap-1 border-b shrink-0", headerBg, appearance.darkMode ? "border-[#202c33]" : "border-[#e3e6e8]")}>
+      <div className={cn("px-2 flex items-center gap-1 border-b shrink-0", ios ? "h-[52px]" : "h-[60px]", headerBg, appearance.darkMode ? "border-[#202c33]" : "border-[#e3e6e8]")}>
         {deviceView !== 'desktop' && (
           <button aria-label="Back" className={cn("p-2 rounded-full", iconColor)}>
-            <ArrowLeft className="w-6 h-6" />
+            {ios ? <ChevronLeft size={28}/> : <ArrowLeft size={24}/>}
           </button>
         )}
         {displayPerson?.avatar ? (
@@ -98,7 +101,7 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
         <div className="flex items-center">
           <button aria-label="Video call" className={cn("p-2 rounded-full", iconColor)}><Video className="w-5 h-5" /></button>
           <button aria-label="Voice call" className={cn("p-2 rounded-full", iconColor)}><Phone className="w-5 h-5" /></button>
-          <button aria-label="More options" className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></button>
+          {!ios && <button aria-label="More options" className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></button>}
         </div>
       </div>
 
@@ -111,9 +114,8 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
             ...getWallpaperStyle(appearance),
             backgroundImage: `url(${appearance.wallpaperUrl})`,
           } : {
-            backgroundColor: appearance.darkMode ? '#0b141a' : '#efeae2',
-            backgroundImage: appearance.darkMode ? 'none' : "url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png')",
-            backgroundSize: '412px 749px',
+            backgroundImage: appearance.transparentBackground ? 'none' : "url('/chat-pattern.svg')",
+            opacity: appearance.darkMode ? 0.13 : 0.18,
           }}
         />
         <div data-chat-scroll className="relative z-10 h-full overflow-y-auto p-3">
@@ -122,15 +124,16 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           const prevMsg = i > 0 ? messages[i - 1] : null;
           const prevMsgDate = prevMsg ? new Date(prevMsg.timestamp) : null;
           const showDateSeparator = !prevMsgDate || !isSameDay(msgDate, prevMsgDate);
-          const grouped = isSameGroup(message, prevMsg);
+          const grouped = !showDateSeparator && isSameGroup(message, prevMsg);
+          const continues = i + 1 < messages.length && isSameGroup(messages[i + 1], message);
 
           return (
-            <div key={message.id} className="flex flex-col" style={{ marginBottom: grouped ? '2px' : '8px' }}>
-              {showDateSeparator && (
-                <div className="flex justify-center my-4">
+            <div key={message.id} className="flex flex-col" style={{ marginBottom: continues ? '2px' : '8px' }}>
+              {appearance.showTimestamps && showDateSeparator && (
+                <div className="flex justify-center my-2">
                   <span className={cn(
-                    "px-3 py-1 rounded-md text-[12.5px] shadow-sm uppercase font-medium",
-                    appearance.darkMode ? "bg-[#182229] text-[#8696a0]" : "bg-[#e1f3fb] text-[#54656f]"
+                    "px-3 py-1 rounded-lg text-[12px] shadow-sm font-medium",
+                    appearance.darkMode ? "bg-[#182229] text-[#8696a0]" : "bg-white/95 text-[#54656f]"
                   )}>
                     {formatDateSeparator(msgDate)}
                   </span>
@@ -140,35 +143,37 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <div className={cn(
-                      "px-2 py-1.5 rounded-lg text-[15px] shadow-sm relative cursor-pointer group hover:brightness-95 transition-all outline-none",
+                      !grouped && (message.isOwn ? "wa-out" : "wa-in"),
+                      "px-2.5 py-1.5 rounded-[11px] text-[15px] shadow-sm relative cursor-pointer group hover:brightness-95 transition-all outline-none",
                       deviceView === 'desktop' ? "max-w-[68%]" : "max-w-[80%]",
                       message.isOwn ? ownBubble : otherBubble
                     )} style={{ wordBreak: 'break-word' }}>
-                      {chatType === 'group' && !message.isOwn && (
+                      {chatType === 'group' && !message.isOwn && !grouped && (
                         <span className="block mb-0.5 text-[12px] leading-tight font-semibold text-[#00a884]">
                           {getSenderName(message.senderId, people)}
                         </span>
                       )}
                       {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
                       {message.isVoiceNote ? (
-                        <VoiceNoteBubble
+                        <div data-reaction={message.reaction || undefined}><VoiceNoteBubble
                           duration={message.voiceDuration || "0:12"}
                           isOwn={message.isOwn}
                           platform="whatsapp"
                           darkMode={appearance.darkMode}
                           timestamp={appearance.showTimestamps ? formatTime(message.timestamp, appearance.use24HourFormat ?? false) : undefined}
                           senderAvatar={people.find(p => p.id === message.senderId)?.avatar}
-                        />
+                        /></div>
                       ) : (
-                        <div className="flex items-end gap-1.5">
-                          <span data-chat-message className={cn(
-                            "text-[15px] leading-[1.375] break-words whitespace-pre-wrap flex-1",
+                        <div className="relative leading-[1.3] [width:fit-content]">
+                          <span data-chat-message data-reaction={message.reaction || undefined} className={cn(
+                            "leading-[1.32] break-words whitespace-pre-wrap", ios ? "text-[16px]" : "text-[15px]",
                             appearance.darkMode ? "text-[#e9edef]" : "text-black"
                           )}>
                             {message.text}
+                            <span aria-hidden="true" className="inline-block" style={{ width: (appearance.showTimestamps ? (appearance.use24HourFormat ? 36 : 55) : 0) + (message.isOwn ? 20 : 0) }} />
                           </span>
                           <span className={cn(
-                            "flex items-center gap-0.5 text-[11px] leading-none shrink-0 mb-[1px]",
+                            "absolute bottom-0.5 right-0 flex items-center gap-0.5 text-[11px] leading-none",
                             appearance.darkMode ? "text-[#8696a0]" : "text-[#667781]"
                           )}>
                             {appearance.showTimestamps && formatTime(message.timestamp, appearance.use24HourFormat ?? false)}
@@ -218,6 +223,9 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
       </div>
 
       {/* Input */}
+      {ios ? <div className={cn("flex items-center gap-3 px-3 py-2",appearance.darkMode ? "bg-black text-white" : "bg-[#f7f7f7] text-black")}>
+        <Plus size={26}/><div className={cn("flex h-9 flex-1 items-center justify-end rounded-full border px-2",appearance.darkMode ? "border-zinc-700 bg-zinc-900" : "border-zinc-300 bg-white")}><Sticker size={20}/></div><Camera size={24}/><Mic size={23}/>
+      </div> : (
       <div className={cn("p-2 flex items-center gap-2 shrink-0", appearance.darkMode ? "bg-[#202c33]" : "bg-[#f0f2f5]")}>
         <div className={cn("flex-1 min-w-0 rounded-full px-3 py-2 flex items-center gap-2", appearance.darkMode ? "bg-[#2a3942]" : "bg-white")}>
           <Smile className={cn("w-5 h-5 shrink-0", iconColor)} />
@@ -229,6 +237,7 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           <Mic className="w-5 h-5" />
         </button>
       </div>
+      )}
       {/* Edit Modal */}
       <EditMessageModal
         isOpen={!!editingMessage}

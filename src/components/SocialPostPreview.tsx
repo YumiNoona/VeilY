@@ -1,3 +1,5 @@
+import { FeedHeader } from './FeedHeader';
+import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
 import { SocialPostState, SocialPlatform } from '@/hooks/useSocialPostState';
 import { TwitterPost } from './social/TwitterPost';
@@ -23,6 +25,7 @@ export interface SocialPostPreviewRef {
 
 export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPostPreviewProps>(({ state }, ref) => {
     const previewRef = useRef<HTMLDivElement>(null);
+    const device = useDevice();
 
 
     React.useImperativeHandle(ref, () => ({
@@ -69,26 +72,21 @@ export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPo
     };
 
     return (
-        <main className="flex-1 flex flex-col h-full bg-muted/30 relative overflow-hidden">
-            {/* Viewport */}
-            <div className="flex-1 flex items-center justify-center p-8 overflow-y-auto">
-                <div
-                    ref={previewRef}
-                    data-export-root
-                    data-export-theme={state.config.theme}
-                    className="transition-all duration-300 ease-in-out p-8 rounded-xl"
-                    style={{
-                        backgroundColor: state.config.transparentBackground
-                            ? 'transparent'
-                            : (state.config.theme === 'dark' ? '#09090b' : '#ffffff') // Zinc-950 or White backdrop
-                    }}
-                >
-                    <div className="relative">
-                        <PostComponent state={state} />
-                        <Watermark isDark={state.config.theme === 'dark'} />
-                    </div>
-                </div>
+        <div
+            ref={previewRef}
+            data-export-root
+            data-export-theme={state.config.theme}
+            className="[overflow-wrap:anywhere]"
+            style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, facebook: 500, linkedin: 550, reddit: 650 })[state.platform] + 32,
+                backgroundColor: state.config.transparentBackground ? 'transparent' : state.config.theme === 'dark' ? '#09090b' : '#fff',
+            }}
+        >
+            <div className={device === "desktop" ? "relative p-4" : "relative"}>
+                <FeedHeader platform={state.platform} dark={state.config.theme === "dark"} />
+                <PostComponent state={state} />
+                <Watermark isDark={state.config.theme === 'dark'} />
             </div>
-        </main>
+        </div>
+
     );
 });

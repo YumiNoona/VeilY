@@ -27,7 +27,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AppearanceSection } from './sidebar/sections/AppearanceSection';
 import { cn } from '@/lib/utils';
-import { EMAIL_TEMPLATES } from '@/lib/templates';
+import { EMAIL_TEMPLATES } from '@/lib/templates/template_files/email';
 import { AppearanceSettings } from '@/types/chat';
 
 type EmailState = ReturnType<typeof useEmailState>['state'];
@@ -59,30 +59,21 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
     const [isSmartFillOpen, setIsSmartFillOpen] = React.useState(false);
 
     const handleSmartFillSuccess = (data: ParsedChat) => {
-        // Map AI generated participants
-        if (data.participants && data.participants.length > 0) {
-            data.participants.forEach((p, idx) => {
-                const existing = state.participants.find(part => part.name === p.name);
-                if (!existing) {
-                    addParticipant();
-                    // Note: Update logic would go here if we could track new participant IDs
-                }
-            });
-        }
-
-        // Map AI generated messages to email body
-        if (data.messages && data.messages.length > 0) {
-            data.messages.forEach((msg, idx) => {
-                if (idx === 0 && state.emails[0]) {
-                    updateEmail(state.emails[0].id, {
-                        content: msg.text,
-                        timestamp: 'Just now'
-                    });
-                } else {
-                    addEmail();
-                }
-            });
-        }
+        if (!data.messages.length) return;
+        const participants = data.participants.map((person, i) => ({
+            id: person.id, name: person.name, email: 'person' + (i + 1) + '@example.com',
+            redactName: false, redactEmail: false,
+        }));
+        if (!participants.length) participants.push(...state.participants);
+        onTemplateLoad?.({
+            participants,
+            emails: data.messages.map(message => ({
+                id: message.id,
+                fromParticipantId: participants.find(p => p.id === message.senderId)?.id ?? participants[0].id,
+                body: message.text,
+                dateTime: new Date(+message.timestamp - message.timestamp.getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+            })),
+        });
     };
 
     const handleProviderChange = (val: EmailState['provider']) => {
@@ -100,10 +91,10 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
     };
 
     return (
-        <aside className="w-full lg:w-[450px] bg-sidebar-bg border-r border-sidebar-border h-full flex flex-col overflow-hidden">
+        <div className="editor-settings flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
-                <div className="flex items-center gap-1.5 flex-1">
-                    <Select onValueChange={(val) => {
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <Select value="" onValueChange={(val) => {
                         if (onTemplateLoad) {
                             const template = EMAIL_TEMPLATES[val as keyof typeof EMAIL_TEMPLATES];
                             if (template) onTemplateLoad(template);
@@ -193,7 +184,13 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                             <Mail className="w-4 h-4" />
                         </TabsTrigger>
                         <TabsTrigger value="gmail" aria-label="Gmail" title="Gmail">
-                            <svg viewBox="0 0 24 24" className="w-4 h-4"><path fill="#EA4335" d="M24 4.5v15c0 .85-.65 1.5-1.5 1.5H21V7.39l-9 6.58-9-6.58V21H1.5C.65 21 0 20.35 0 19.5v-15c0-1.21 1.36-1.93 2.36-1.24L12 10.32l9.64-7.06c1-.69 2.36.03 2.36 1.24z"/></svg>
+                            <svg viewBox="0 0 24 20" className="h-5 w-5">
+                                <path fill="#4285f4" d="M0 5l4 3v11H2q-2 0-2-2z"/>
+                                <path fill="#34a853" d="M24 5l-4 3v11h2q2 0 2-2z"/>
+                                <path fill="#ea4335" d="M4 2l8 6 8-6v6l-8 6-8-6z"/>
+                                <path fill="#c5221f" d="M0 5V3q0-4 4-1v6z"/>
+                                <path fill="#fbbc04" d="M24 5V3q0-4-4-1v6z"/>
+                            </svg>
                         </TabsTrigger>
                         <TabsTrigger value="outlook" aria-label="Outlook" title="Outlook">
                             <svg viewBox="0 0 24 24" className="w-4 h-4"><path fill="#0078D4" d="M22 4H2C.9 4 0 4.9 0 6v12c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM2 6h20v.5L12 13 2 6.5V6zm0 12V8.5L12 15l10-6.5V18H2z"/></svg>
@@ -225,7 +222,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
                                 />
                             </div>
-                            <div className="grid gap-2">
+                            <div className="grid grid-cols-1 gap-2">
                                 <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Attachment</Label>
                                 <Input
                                     value={state.attachment}
@@ -283,7 +280,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                 className="h-10 text-sm font-medium bg-background border-zinc-200"
                                             />
                                         </div>
-                                        <div className="flex gap-4">
+                                        <div className="flex flex-wrap gap-3">
                                             <div className="flex items-center gap-2">
                                                 <Switch
                                                     id={`redact-name-${p.id}`}
@@ -318,7 +315,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex flex-wrap gap-1 items-center justify-between mb-2">
                                 <Button size="sm" variant="outline" className="text-xs h-8" onClick={addEmail}>
                                     + Add Email
                                 </Button>
@@ -345,6 +342,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                 variant="ghost" 
                                                 size="icon" 
                                                 className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:bg-red-500/10 hover:text-red-500 z-10"
+                                                aria-label="Remove email"
                                                 onClick={() => removeEmail(email.id)}
                                             >
                                                 <Trash2 className="h-3 w-3"/>
@@ -367,7 +365,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
 
                                             {!isCollapsed && (
                                                 <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                                                    <div className="grid gap-2">
+                                                    <div className="grid grid-cols-1 gap-2">
                                                         <Label>From</Label>
                                                         <Select
                                                             value={email.fromParticipantId}
@@ -384,17 +382,18 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                         </Select>
                                                     </div>
 
-                                                    <div className="grid gap-2">
+                                                    <div className="grid grid-cols-1 gap-2">
                                                         <Label>Date & Time</Label>
                                                         <Input
                                                             type="datetime-local"
+                                                            style={{ minWidth: 0, width: "100%", paddingInline: 4 }}
                                                             value={email.dateTime}
                                                             onChange={e => updateEmail(email.id, { dateTime: e.target.value })}
                                                             className="h-10 text-sm font-medium bg-background border-zinc-200"
                                                         />
                                                     </div>
 
-                                                    <div className="grid gap-2">
+                                                    <div className="grid grid-cols-1 gap-2">
                                                         <Label>Body</Label>
                                                         <Textarea
                                                             value={email.body}
@@ -413,7 +412,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                     </AccordionItem>
 
                     <div className="mt-3">
-                        <AppearanceSection 
+                        <AppearanceSection mode="email"
                             appearance={state.appearance}
                             onAppearanceChange={setAppearance}
                         />
@@ -421,7 +420,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
 
                 </Accordion>
             </div>
-        </aside>
+        </div>
     );
 };
 

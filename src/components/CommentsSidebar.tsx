@@ -1,4 +1,5 @@
 import React from 'react';
+import { getAvatarUrl } from '@/lib/avatar-utils';
 import { useCommentState, CommentPlatform, Profile, Comment } from '@/hooks/useCommentState';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Linkedin, Facebook, Youtube, Plus, Trash2, Upload, MessageSquare, Heart, Clock, RotateCcw, Wand2, Users, Palette, MessageCircle, Sparkles } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { COMMENT_TEMPLATES } from '@/lib/templates';
+import { COMMENT_TEMPLATES } from '@/lib/templates/template_files/comments';
 
 import { SmartFillModal } from './modals/SmartFillModal';
 import { ParsedChat } from '@/lib/parsers';
@@ -66,32 +67,19 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
     const [isSmartFillOpen, setIsSmartFillOpen] = React.useState(false);
 
     const handleSmartFillSuccess = (data: ParsedChat) => {
-        if (data.participants && data.participants.length > 0) {
-            data.participants.forEach((p, idx) => {
-                const existing = state.profiles.find(prof => prof.name === p.name);
-                if (!existing) {
-                    addProfile();
-                }
-            });
-        }
-
-        if (data.messages && data.messages.length > 0) {
-            data.messages.forEach((msg, idx) => {
-                const author = (data.participants?.[idx] || data.participants?.[0] || { name: 'User' }) as any;
-                const profile = state.profiles.find(p => p.name === author.name);
-                
-                if (idx === 0 && state.comments[0]) {
-                    updateComment(state.comments[0].id, {
-                        userId: profile?.id || state.profiles[0]?.id || '',
-                        text: msg.text,
-                        likes: Math.floor(Math.random() * 50).toString(),
-                        timeAgo: 'Just now'
-                    });
-                } else {
-                    addComment();
-                }
-            });
-        }
+        if (!data.messages.length) return;
+        const profiles = data.participants.map((person, index) => ({
+            id: person.id, name: person.name, avatar: person.avatar || getAvatarUrl(person.name),
+            handle: person.name.toLowerCase().replace(/\s+/g, ''), verified: false, isCreator: index === 0,
+        }));
+        if (!profiles.length) profiles.push({ ...state.profiles[0], isCreator: true });
+        onTemplateLoad?.({
+            ...state, profiles,
+            comments: data.messages.map(message => ({
+                id: message.id, userId: profiles.find(p => p.id === message.senderId)?.id ?? profiles[0].id,
+                text: message.text, likes: '0', timeAgo: 'Just now', replies: [],
+            })),
+        });
     };
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -114,14 +102,14 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
         const commenter = state.profiles.find(p => p.id === comment.userId) || state.profiles[0];
 
         return (
-            <div key={comment.id} className="border-l-2 border-border pl-4 mb-4 relative">
+            <div key={comment.id} className="border-l-2 border-border pl-2 mb-4 relative">
                 <div className="grid gap-3 mb-2">
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                         <Select
                             value={comment.userId}
                             onValueChange={(val) => updateComment(comment.id, { userId: val })}
                         >
-                            <SelectTrigger className="h-10 text-sm font-medium w-[150px] bg-background border-zinc-200">
+                            <SelectTrigger className="h-10 text-sm font-medium col-span-3 w-full bg-background border-zinc-200">
                                 <SelectValue placeholder="Select User" />
                             </SelectTrigger>
                             <SelectContent>
@@ -130,19 +118,19 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                 ))}
                             </SelectContent>
                         </Select>
-                        <div className="flex items-center gap-1.5 relative">
+                        <div className="flex min-w-0 items-center gap-1.5 relative">
                             <Heart className="w-4 h-4 text-muted-foreground absolute left-2.5 pointer-events-none" />
                             <Input
-                                className="h-10 text-sm w-[80px] pl-8 bg-background border-zinc-200"
+                                className="h-10 text-sm min-w-0 w-full pl-8 bg-background border-zinc-200"
                                 placeholder="Likes"
                                 value={comment.likes}
                                 onChange={(e) => updateComment(comment.id, { likes: e.target.value })}
                             />
                         </div>
-                        <div className="flex items-center gap-1.5 relative">
+                        <div className="flex min-w-0 items-center gap-1.5 relative">
                             <Clock className="w-4 h-4 text-muted-foreground absolute left-2.5 pointer-events-none" />
                             <Input
-                                className="h-10 text-sm w-[80px] pl-8 bg-background border-zinc-200"
+                                className="h-10 text-sm min-w-0 w-full pl-8 bg-background border-zinc-200"
                                 placeholder="Time"
                                 value={comment.timeAgo}
                                 onChange={(e) => updateComment(comment.id, { timeAgo: e.target.value })}
@@ -152,6 +140,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-destructive"
+                            aria-label="Delete comment"
                             onClick={() => deleteComment(comment.id)}
                         >
                             <Trash2 className="w-3 h-3" />
@@ -165,7 +154,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         placeholder="Comment text..."
                     />
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         {/* Platform specific toggles? e.g. Liked by author */}
                         {(state.platform === 'instagram' || state.platform === 'tiktok' || state.platform === 'youtube') && (
                             <div className="flex items-center gap-2">
@@ -189,7 +178,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                 </div>
 
                 {/* Recursive Replies */}
-                <div className="pl-2">
+                <div className={depth < 2 ? "pl-1" : ""}>
                     {comment.replies.map(reply => renderCommentEditor(reply, depth + 1))}
                 </div>
             </div>
@@ -197,10 +186,10 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
     };
 
     return (
-        <aside className="w-full lg:w-[450px] bg-sidebar-bg border-r border-sidebar-border h-full flex flex-col overflow-hidden">
+        <div className="editor-settings flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
-                <div className="flex items-center gap-1.5 flex-1">
-                    <Select onValueChange={(val) => {
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <Select value="" onValueChange={(val) => {
                         if (onTemplateLoad) {
                             const template = COMMENT_TEMPLATES[val as keyof typeof COMMENT_TEMPLATES];
                             if (template) onTemplateLoad(template);
@@ -320,10 +309,11 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                                 <AvatarImage src={profile.avatar} className="object-cover" />
                                                 <AvatarFallback>{profile.name[0]}</AvatarFallback>
                                             </Avatar>
-                                            <div className="absolute inset-0 bg-black/40 hidden group-hover:flex items-center justify-center rounded-full cursor-pointer">
+                                            <div className="absolute inset-0 bg-black/40 flex opacity-0 hover:opacity-100 focus-within:opacity-100 items-center justify-center rounded-full cursor-pointer">
                                                 <Upload className="w-4 h-4 text-white" />
                                                 <Input
                                                     type="file"
+                                                    aria-label="Upload profile picture"
                                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                                     accept="image/*"
                                                     onChange={(e) => handleAvatarUpload(e, profile.id)}
@@ -331,7 +321,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                             </div>
                                         </div>
 
-                                        <div className="flex-1 space-y-3">
+                                        <div className="min-w-0 flex-1 space-y-3">
                                             <div className="grid gap-2">
                                                 <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Display Name</Label>
                                                 <Input
@@ -343,12 +333,12 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                             </div>
                                             <div className="grid gap-2">
                                                 <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Handle</Label>
-                                                <div className="flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <Input
                                                         value={profile.handle}
                                                         onChange={(e) => updateProfile(profile.id, { handle: e.target.value })}
                                                         placeholder="Handle"
-                                                        className="h-10 text-sm font-medium flex-1 bg-background border-zinc-200"
+                                                        className="h-10 text-sm font-medium min-w-[110px] flex-1 bg-background border-zinc-200"
                                                     />
                                                     <div className="flex items-center gap-2 px-2 bg-background border border-zinc-200 rounded-lg h-10">
                                                         <Switch
@@ -421,6 +411,6 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                     </AccordionItem>
                 </Accordion>
             </div>
-        </aside>
+        </div>
     );
 };

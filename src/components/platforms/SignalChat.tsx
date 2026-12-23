@@ -1,8 +1,9 @@
-import { ArrowLeft, MoreVertical, Video, Phone, Plus, Mic, CheckCheck } from "lucide-react";
+import { BackIcon, OptionsIcon, Avatar } from './shared';
+import { Video, Phone, Plus, Mic, CheckCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { EditableText } from "@/components/ui/EditableText";
-import { PlatformChatProps, formatTime, isSameDay, getWallpaperStyle } from "./shared";
+import { MessageContent, PlatformChatProps, formatTime, isSameDay, getWallpaperStyle } from "./shared";
 
 export function SignalChat({ messages, people, activePerson, chatType, appearance, onUpdateMessage, onUpdatePerson }: PlatformChatProps) {
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
@@ -15,21 +16,19 @@ export function SignalChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-2 flex items-center shadow-sm z-10", headerBg)}>
-        <button className="mr-3 text-[#2C6BED]"><ArrowLeft className="w-6 h-6" /></button>
-        <div className="w-10 h-10 rounded-full bg-[#2C6BED] flex items-center justify-center text-white font-bold text-lg mr-3">
-          {displayPerson?.name?.charAt(0)}
-        </div>
+        <button className="mr-3 text-[#2C6BED]"><BackIcon className="w-6 h-6" /></button>
+        <Avatar person={displayPerson} className="mr-3 shrink-0 bg-[#2c6bed] text-white"/>
         <div className="flex-1">
           <h3 className={cn("font-bold text-[17px]", textColor)}>{displayPerson?.name}</h3>
-          <p className="text-[13px] text-gray-500">Signal</p>
+          {appearance.showStatus && <p className="text-xs text-gray-500">{appearance.statusText || "Signal"}</p>}
         </div>
         <div className="flex gap-5 text-[#2C6BED]">
           <Video className="w-6 h-6" />
           <Phone className="w-6 h-6" />
-          <MoreVertical className="w-6 h-6" />
+          <OptionsIcon className="w-6 h-6" />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-3 space-y-1.5" style={getWallpaperStyle(appearance)}>
+      <div data-chat-scroll className="flex-1 overflow-y-auto p-3 space-y-1.5" style={getWallpaperStyle(appearance)}>
         {messages.map((message, i) => {
           const isOwn = message.isOwn;
           const msgDate = new Date(message.timestamp);
@@ -37,7 +36,7 @@ export function SignalChat({ messages, people, activePerson, chatType, appearanc
           const showDateSeparator = !prevMsgDate || !isSameDay(msgDate, prevMsgDate);
           return (
             <div key={message.id} className="flex flex-col">
-              {showDateSeparator && (
+              {appearance.showTimestamps && showDateSeparator && (
                 <div className="flex justify-center mb-4 mt-2">
                   <span className={cn("text-[11px] px-3 py-1 rounded-full", appearance.darkMode ? "text-gray-300 bg-[#2b2d31]" : "text-gray-500 bg-gray-100")}>
                     {format(msgDate, 'EEE, MMM d')}
@@ -50,9 +49,9 @@ export function SignalChat({ messages, people, activePerson, chatType, appearanc
                   isOwn ? cn(bubbleOwn, "text-white rounded-[22px] rounded-br-[6px]") : cn(bubbleOther, textColor, "rounded-[22px] rounded-bl-[6px]")
                 )} style={{ wordBreak: 'break-word' }}>
                   {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
-                  <p data-chat-message>{message.text}</p>
+                  <p data-chat-message data-reaction={message.reaction || undefined}><MessageContent message={message} onUpdateMessage={onUpdateMessage} /></p>
                   <div className={cn("flex items-center justify-end gap-1 mt-0.5", isOwn ? "text-white/80" : "text-gray-500")}>
-                    <span className="text-[10px]">{formatTime(msgDate, appearance.use24HourFormat ?? false)}</span>
+                    {appearance.showTimestamps && <span className="text-[10px]">{formatTime(msgDate, appearance.use24HourFormat)}</span>}
                     {isOwn && <CheckCheck className="w-3 h-3" />}
                   </div>
                 </div>

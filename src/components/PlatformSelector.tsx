@@ -36,9 +36,10 @@ export function PlatformSelector({ selected, onSelect }: PlatformSelectorProps) 
         return (
           <button
             key={platform.id}
+            aria-pressed={isActive}
             onClick={() => onSelect(platform.id)}
             className={cn(
-              "inline-flex relative items-center justify-center grow gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border",
+              "inline-flex relative items-center justify-center grow min-h-10 gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border",
               "hover:shadow-md hover:-translate-y-0.5",
               isActive ? platform.activeColor : platform.color
             )}

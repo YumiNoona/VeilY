@@ -1,0 +1,164 @@
+[data-canvas] { --system-font:-apple-system,BlinkMacSystemFont,"Inter Variable",sans-serif; }
+[data-device=android] { --system-font:"Roboto Variable","Segoe UI",sans-serif; }
+[data-device=desktop] { --system-font:"Segoe UI",system-ui,sans-serif; }
+[data-canvas] [data-export-root], [data-canvas] .app-conversation > div { font-family:var(--system-font); }
+[data-canvas] .app-conversation { height:100%; }
+[data-device=desktop] .app-conversation button:empty,
+[data-device=desktop] [data-platform=imessage] .lucide-chevron-left { display:none; }
+[data-device=desktop] .app-conversation > div > [data-chat-scroll] {
+  padding-inline:28px;
+}
+
+[data-device=desktop] [data-platform=imessage] .app-conversation > div > div:first-child {
+  display:flex; text-align:left; padding-inline:20px;
+}
+[data-device=desktop] [data-platform=imessage] .app-conversation > div > div:first-child > div {
+  display:flex; gap:10px; align-items:center;
+}
+[data-device=desktop] [data-platform=imessage] .app-conversation img.mx-auto { margin:0; }
+[data-device=ios] [data-platform=telegram] .app-conversation > div > div:first-child > :nth-child(2) { order:3; }
+[data-device=ios] [data-platform=telegram] .app-conversation > div > div:first-child > :nth-child(3) { margin:0; text-align:center; }
+[data-device=ios] [data-platform=telegram] .app-conversation > div > div:first-child > :last-child { display:none; }
+[data-device=ios] [data-platform=imessage] .app-conversation > div > div:first-child {
+  background:transparent; border:0;
+}
+[data-device=ios] [data-platform=imessage] .app-conversation > div > div:first-child button {
+  display:grid; place-items:center; width:40px; height:40px; color:inherit; border-radius:50%;
+  box-shadow:0 2px 14px #0002; border:1px solid #8882;
+}
+[data-device=ios] [data-platform=imessage].dark button { color:white !important; }
+[data-device=android] .chat-preview-shell:not([data-custom-size]) [data-chat-message] { letter-spacing:.1px; }
+[data-device=android] [data-platform=telegram] .app-conversation > div > div:first-child {
+  margin:6px 8px; border-radius:32px; box-shadow:0 1px 5px #0001;
+}
+[data-canvas]:not([data-frame=default]) .canvas-bezel > [data-export-root],
+[data-canvas]:not([data-frame=default]) [data-export-root] > .group\/frame {
+  border:0; border-radius:0; box-shadow:none;
+}
+[data-frame=none] .chat-preview-shell > div { border-radius:0; }
+[data-device=android] .group\/frame, [data-device=android] [data-export-root].call-preview { width:392px; height:824px; }
+[data-device=android] .call-preview .call-action { border-radius:13px; }
+[data-device=android] .group\/frame > div:first-child { padding-inline:14px; }
+[data-background=transparent] [data-export-root],
+[data-background=transparent] .chat-preview-shell > div,
+[data-background=transparent] .app-conversation > div,
+[data-background=transparent] .app-conversation [data-chat-scroll],
+[data-background=transparent] [data-export-root] > .relative > article,
+[data-background=transparent] .canvas-bezel { background:transparent !important; box-shadow:none; }
+[data-background=transparent] [data-export-root] { border-color:transparent; }
+[data-background=transparent] .app-conversation .bg-repeat { display:none; }
+
+[data-background=transparent] .app-conversation > div > div:has(> [data-chat-scroll]) { background:transparent !important; }
+[data-reaction]::after {
+  content:attr(data-reaction); display:inline-block; margin-inline:5px 1px; padding:0 5px;
+  border-radius:15px; background:#f3f4f6; font-size:14px; line-height:22px;
+  box-shadow:0 1px 3px #0002; vertical-align:middle;
+}
+.dark [data-reaction]::after { background:#36373c; }
+[data-playing] [data-reaction]::after { animation:reaction-pop .25s ease-out both; }
+@keyframes reaction-pop { from { transform:scale(.2); } 70% { transform:scale(1.15); } }
+.mock-notification {
+  top:28px; right:12px; width:calc(100% - 24px); max-width:350px;
+  animation:notify-in 1.15s ease both;
+}
+[data-device=android] .mock-notification { border-radius:26px; }
+[data-device=desktop] .mock-notification { top:12px; border-radius:9px; }
+@keyframes notify-in {
+  0%,100% { opacity:0; transform:translateY(-20px); }
+  18%,85% { opacity:1; transform:translateY(0); }
+}
+
+[data-device=ios] :is([data-platform=chatgpt],[data-platform=claude],[data-platform=gemini],[data-platform=grok]) header {
+  padding-block:10px; border:0;
+}
+[data-device=ios] :is([data-platform=chatgpt],[data-platform=grok]) header > :nth-child(2) {
+  border:1px solid #8882; border-radius:28px; padding:6px 14px; box-shadow:0 2px 10px #8882;
+}
+[data-device=android] :is([data-platform=chatgpt],[data-platform=gemini],[data-platform=claude]) header {
+  height:60px; border:0; padding-inline:18px; gap:12px;
+}
+[data-device=android] [data-platform=gemini] header { background-color:#808ca00d; }
+[data-device=android] [data-platform=messenger] [data-chat-message],
+[data-device=android] [data-platform=signal] [data-chat-message] { line-height:1.4; }
+[data-device=ios] [data-platform=line] .app-conversation > div > div:first-child { box-shadow:none; }
+[data-device=ios] [data-platform=signal] .app-conversation > div > div:first-child .lucide-ellipsis { display:none; }
+[data-device=ios] [data-platform=wechat] .app-conversation > div > div:first-child { padding-block:10px; }
+[data-device=android] [data-platform=wechat] .app-conversation > div > div:first-child { padding-block:14px; }
+[data-frame=none] .group\/frame > div { border-radius:0; }
+
+/* Workspace chrome stays separate from the captured app. */
+.preview-panel { container-type:size; }
+.preview-panel[data-expanded=true] {
+  position:fixed; inset:0; z-index:45;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.action-rail {
+  display:flex; flex-direction:column; align-self:center; margin-right:14px; padding:5px;
+  gap:2px; border-radius:18px; background:white; color:#26344b; border:1px solid #dce3ee;
+  box-shadow:0 4px 16px #162a490d,0 1px 3px #162a4908;
+}
+.action-rail button {
+  display:grid; place-items:center; width:40px; height:40px; border-radius:12px;
+  transition:background-color .15s,color .15s;
+}
+.action-rail button:disabled { opacity:.32; }
+.action-rail button:enabled:hover { background:#eef2f8; color:#0f172a; }
+.action-rail button[data-primary] { color:white; background:#111827; }
+.action-rail button[data-primary]:hover { background:#334155; color:white; }
+.action-rail button[aria-pressed=true] { color:#1d4ed8; background:#dbeafe; }
+.action-rail hr { width:26px; margin:4px auto; }
+.action-rail .zoom-readout { font-size:11px; font-weight:600; height:28px; font-variant-numeric:tabular-nums; }
+@container (max-width:500px) { .action-rail { margin-right:6px; padding:3px; } }
+@container (max-height:455px) {
+  .action-rail { gap:0; }
+  .action-rail button { height:36px; }
+  .action-rail hr { margin:2px auto; }
+}
+@container (max-height:380px) {
+  .action-rail { display:grid; grid-template-columns:repeat(2,38px); }
+  .action-rail button { width:38px; height:clamp(26px,18cqh,38px); }
+  .action-rail hr { display:none; }
+}
+@container (max-height:155px) {
+  .action-rail { grid-template-columns:repeat(3,36px); }
+}
+.editor-workspace > aside { color:#172337; --border:214 31% 89%; --muted-foreground:215 18% 41%; }
+.editor-settings > .overflow-y-auto { padding:12px; overscroll-behavior:contain; }
+.editor-settings > .shrink-0 { background:white; padding:10px 12px; }
+.editor-settings [data-orientation=vertical] > [data-state] { border-radius:14px; }
+.editor-settings h3 > button[data-radix-collection-item] { min-height:48px; }
+.editor-settings h3 button > div > span:first-of-type { font-size:14px; font-weight:600; letter-spacing:-.015em; }
+.editor-settings :is(label,.uppercase) { font-size:13px; text-transform:none; letter-spacing:0; font-weight:500; }
+.editor-settings :is(.text-xs,.text-\[10px\],.text-\[11px\]) { font-size:12px; line-height:1.4; }
+.editor-settings :is(input:not([type=file],[type=checkbox],[type=radio],[type=color],[type=range]),textarea,button[role=combobox],select) {
+  min-height:38px; font-family:inherit; font-size:14px; font-weight:400;
+  border-radius:9px; background-color:#f8fafd; border-color:#dce4ee; color:#172337;
+}
+.editor-settings :is(input,textarea,button[role=combobox]):focus-visible,
+.studio-tools select:focus-visible { outline:2px solid #668bdb; outline-offset:1px; box-shadow:none; }
+.editor-settings button[role=combobox] > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.editor-settings button[role=switch] { flex-shrink:0; }
+.editor-settings [role=tab] { min-height:34px; font-size:13px; font-weight:500; }
+.editor-settings :is([role=tablist],.grid) > * { min-width:0; }
+@media (max-height:560px) {
+  .editor-settings { flex:none; }
+  .editor-settings > .overflow-y-auto { overflow:visible; flex:none; }
+}
+
+.chat-preview-shell[data-platform=claude] .claude-answer { font-family:"Source Serif 4 Variable",Georgia,serif; }
+[data-platform=gemini] .app-conversation > div { font-family:"Manrope Variable","Roboto Variable",sans-serif; }
+[data-platform=grok] .app-conversation > div { font-family:"Inter Variable",Arial,sans-serif; letter-spacing:-.012em; }
+[data-platform=chatgpt] .app-conversation > div { font-family:"Inter Variable",system-ui,sans-serif; letter-spacing:-.009em; }
+:is([data-platform=chatgpt],[data-platform=claude],[data-platform=grok],[data-platform=gemini]) aside button { font-size:13px; gap:10px; min-height:35px; }
+:is([data-platform=chatgpt],[data-platform=claude],[data-platform=grok],[data-platform=gemini]) [data-chat-scroll] { min-height:0; }
+[data-model-label] input { color:inherit; max-width:100%; }
+
+[data-canvas]:not([data-device=desktop]) .linkedin-actions > * {
+  padding:6px 2px; flex-direction:column; font-size:12px; gap:3px; white-space:nowrap;
+}
+[data-device=desktop] [data-platform=line]:not(.dark) .app-conversation > div,
+[data-device=desktop] [data-platform=line]:not(.dark) .app-conversation > div > div:first-child { background:white; }
+[data-device=desktop] [data-platform=line]:not(.dark) [data-chat-scroll] span { color:#687585; }
+[data-device=desktop] [data-platform=line]:not(.dark) [data-chat-scroll] div.bg-white { background:#f2f3f5; }
+[data-device=ios] [data-platform=whatsapp] .app-conversation > div > div:first-child svg { color:currentColor; stroke-width:1.7; }
+[data-device=ios] [data-platform=whatsapp].dark .app-conversation > div > div:first-child button { color:white; }

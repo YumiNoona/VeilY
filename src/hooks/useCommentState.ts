@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
 import { getAvatarUrl } from '@/lib/avatar-utils';
 import { toast } from 'sonner';
@@ -90,8 +90,10 @@ const INITIAL_COMMENTS: Comment[] = [
     },
 ];
 
+const useDraft = createEditorDraft<CommentsState>('Comment');
+
 export const useCommentState = () => {
-    const [state, setState] = useState<CommentsState>({
+    const [state, setState, studio] = useDraft({
         platform: 'instagram',
         profiles: INITIAL_PROFILES,
         comments: INITIAL_COMMENTS,
@@ -268,6 +270,7 @@ export const useCommentState = () => {
     };
 
     return {
+        studio,
         state,
         setPlatform,
         setConfig,

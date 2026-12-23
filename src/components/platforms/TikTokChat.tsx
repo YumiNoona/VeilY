@@ -1,7 +1,8 @@
-import { ArrowLeft, MoreVertical, Smile } from "lucide-react";
+import { BackIcon, OptionsIcon } from './shared';
+import { Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EditableText } from "@/components/ui/EditableText";
-import { PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
+import { MessageContent, PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
 
 export function TikTokChat({ messages, people, activePerson, chatType, appearance, onUpdateMessage, onUpdatePerson }: PlatformChatProps) {
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
@@ -15,22 +16,22 @@ export function TikTokChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center border-b", borderColor)}>
-        <button><ArrowLeft className={cn("w-6 h-6", textColor)} /></button>
+        <button><BackIcon className={cn("w-6 h-6", textColor)} /></button>
         <div className="flex-1 text-center">
           <p className={cn("font-semibold", textColor)}>{chatType === 'group' ? 'Group Chat' : (
             <EditableText value={displayPerson?.name || 'Contact'} onSave={(newName) => displayPerson && onUpdatePerson?.({ ...displayPerson, name: newName })} />
           )}</p>
           {appearance.showStatus && <p className={cn("text-xs", subtextColor)}>{displayPerson?.isOnline ? 'Active now' : 'Tap to view profile'}</p>}
         </div>
-        <MoreVertical className={cn("w-6 h-6", textColor)} />
+        <OptionsIcon className={cn("w-6 h-6", textColor)} />
       </div>
-      <div className={cn("flex-1 overflow-y-auto p-4 space-y-3", bgColor)} style={getWallpaperStyle(appearance)}>
+      <div data-chat-scroll className={cn("flex-1 overflow-y-auto p-4 space-y-3", bgColor)} style={getWallpaperStyle(appearance)}>
         {messages.map((message) => (
           <div key={message.id} className={cn("flex flex-col", message.isOwn ? "items-end" : "items-start")}>
-            <div className={cn("max-w-[70%] px-4 py-2 rounded-2xl", message.isOwn ? "bg-[#fe2c55] text-white" : cn(otherBubble, textColor))} style={{ wordBreak: 'break-word' }}>
+            <div className={cn("max-w-[76%] px-4 py-2 rounded-[18px]", message.isOwn ? "bg-[#5368f5] text-white" : cn(otherBubble, textColor))} style={{ wordBreak: 'break-word' }}>
               {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
-              <p data-chat-message className="text-[15px]">
-                <EditableText value={message.text} onSave={(newText) => onUpdateMessage?.(message.id, newText)} multiline />
+              <p data-chat-message data-reaction={message.reaction || undefined} className="text-[15px]">
+                <MessageContent message={message} onUpdateMessage={onUpdateMessage} />
               </p>
             </div>
             {appearance.showTimestamps && <span className={cn("text-[10px] mt-1", subtextColor)}>{formatTime(message.timestamp, appearance.use24HourFormat ?? false)}</span>}

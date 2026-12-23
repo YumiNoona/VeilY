@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
-import { EMAIL_TEMPLATES } from '@/lib/templates';
 import { AppearanceSettings } from '@/types/chat';
 import { toast } from 'sonner';
 import { emailScenarios } from './scenarios/email';
@@ -27,6 +26,24 @@ export interface EmailState {
     emails: EmailEntry[];
     provider: 'generic' | 'gmail' | 'outlook';
     appearance: AppearanceSettings;
+}
+
+function normalizeEmailDate(value: string) {
+    if (/^\d{4}-/.test(value)) return value;
+    const now = new Date();
+    const absolute = value.match(/^(\w+) (\d+), (\d{4})/);
+    if (absolute) {
+        const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(absolute[1].slice(0, 3));
+        now.setFullYear(+absolute[3], month, +absolute[2]);
+    } else {
+        const weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(value.split(' ')[0]);
+        const days = weekday >= 0 ? (now.getDay() - weekday + 7) % 7 :
+            value.startsWith('Yesterday') ? 1 : Number(value.match(/^(\d+) days ago/)?.[1] ?? 0);
+        now.setDate(now.getDate() - days);
+    }
+    const time = value.match(/(\d+):(\d+) (AM|PM)/);
+    if (time) now.setHours(+time[1] % 12 + (time[3] === 'PM' ? 12 : 0), +time[2]);
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 const INITIAL_PARTICIPANTS: EmailParticipant[] = [
@@ -75,8 +92,10 @@ const INITIAL_STATE: EmailState = {
     },
 };
 
+const useDraft = createEditorDraft<EmailState>('Email');
+
 export const useEmailState = () => {
-    const [state, setState] = useState<EmailState>(INITIAL_STATE);
+    const [state, setState, studio] = useDraft(INITIAL_STATE);
 
     const setSubject = (subject: string) =>
         setState(prev => ({ ...prev, subject }));
@@ -114,7 +133,7 @@ export const useEmailState = () => {
         const newEmail: EmailEntry = {
             id: uuidv4(),
             fromParticipantId: state.participants[0]?.id || '',
-            dateTime: new Date().toISOString().slice(0, 16),
+            dateTime: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
             body: 'Write your email body here...',
         };
         setState(prev => ({ ...prev, emails: [...prev.emails, newEmail] }));
@@ -137,8 +156,8 @@ export const useEmailState = () => {
         setState(prev => ({
             ...prev,
             ...template,
-            participants: template.participants?.map(p => ({ ...p, id: uuidv4() })) || prev.participants,
-            emails: template.emails?.map(e => ({ ...e, id: uuidv4() })) || prev.emails,
+            participants: template.participants || prev.participants,
+            emails: template.emails?.map(e => ({ ...e, id: uuidv4(), dateTime: normalizeEmailDate(e.dateTime) })) || prev.emails,
         }));
     };
 
@@ -149,9 +168,8 @@ export const useEmailState = () => {
             ...prev,
             subject: scenario.subject,
             attachment: scenario.attachment,
-            participants: scenario.participants.map(p => ({ ...p, id: uuidv4() })), 
-            emails: scenario.emails.map(e => ({ ...e, id: uuidv4() })),
-            provider: 'generic',
+            participants: scenario.participants,
+            emails: scenario.emails.map(e => ({ ...e, id: uuidv4(), dateTime: normalizeEmailDate(e.dateTime) })),
             appearance: {
                 ...prev.appearance,
                 darkMode: Math.random() > 0.5
@@ -169,6 +187,7 @@ export const useEmailState = () => {
     };
 
     return {
+        studio,
         state,
         setSubject,
         setAttachment,

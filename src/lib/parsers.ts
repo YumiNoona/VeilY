@@ -1,6 +1,7 @@
 import { Message, Person } from "@/types/chat";
 
 export interface ParsedChat {
+    sample?: boolean;
     messages: Message[];
     participants: Person[];
 }
@@ -11,7 +12,8 @@ export interface ParsedChat {
  * Or: 12/10/23, 2:38 PM - Name: Message
  */
 export const parseWhatsApp = (text: string): ParsedChat => {
-    const lines = text.split('\n');
+    const lines = text.replace(/[\u200e\u200f]/g, '').split('\n');
+    const includesYou = lines.some(line => /(?:\]| -)\s*You:/i.test(line));
     const messages: Message[] = [];
     const participants: Person[] = [];
     const nameToId = new Map<string, string>();
@@ -30,9 +32,7 @@ export const parseWhatsApp = (text: string): ParsedChat => {
             if (!trimmedMsg ||
                 lowerMsg.includes('<media omitted>') || 
                 lowerMsg.includes('messages and calls are end-to-end encrypted') ||
-                lowerMsg.includes('owner is a contact') ||
-                lowerMsg.includes('rent is awaited') || // Specific user context filtering
-                lowerMsg === '.' ) {
+                lowerMsg.includes('owner is a contact')) {
                 return;
             }
 
@@ -41,10 +41,10 @@ export const parseWhatsApp = (text: string): ParsedChat => {
                 // Initial IDs from useChatState: 'friend' is Me (right), 'user' is Friend (left)
                 if (name.toLowerCase() === 'you') {
                     senderId = 'friend';
-                } else if (nameToId.size === 0) {
+                } else if (!Array.from(nameToId.values()).includes('user')) {
                     // First person found who isn't 'You' is the 'friend' (Left side, ID: 'user')
                     senderId = 'user';
-                } else if (nameToId.size === 1) {
+                } else if (!includesYou && nameToId.size === 1) {
                     // Second person found is 'me' (Right side, ID: 'friend')
                     senderId = 'friend';
                 } else {
@@ -79,7 +79,7 @@ export const parseWhatsApp = (text: string): ParsedChat => {
                             let h = parseInt(hours);
                             if (ampm?.toLowerCase() === 'pm' && h < 12) h += 12;
                             if (ampm?.toLowerCase() === 'am' && h === 12) h = 0;
-                            timestamp = new Date(y, m - 1, d, h, parseInt(mins), parseInt(secs || "0"));
+                            timestamp = new Date(y < 100 ? 2000 + y : y, m - 1, d, h, parseInt(mins), parseInt(secs || "0"));
                         }
                     }
                 }

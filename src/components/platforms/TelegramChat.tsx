@@ -1,8 +1,9 @@
-import { ArrowLeft, Search, MoreVertical, Smile, Plus, Mic, Users, Edit2, Trash2, Menu, SquarePen } from "lucide-react";
+import { BackIcon, OptionsIcon } from './shared';
+import { Paperclip, Search, Smile, Plus, Mic, Users, Edit2, Trash2, Menu, SquarePen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { EditableText } from "@/components/ui/EditableText";
-import { PlatformChatProps, getSenderName, formatTime, getWallpaperStyle } from "./shared";
+import { PlatformChatProps, getSenderName, formatTime, isSameDay, getWallpaperStyle } from "./shared";
 import { VoiceNoteBubble } from "./VoiceNoteBubble";
 import {
   DropdownMenu,
@@ -16,7 +17,6 @@ import { getAvatarUrl } from "@/lib/avatar-utils";
 
 export function TelegramChat({ messages, people, activePerson, chatType, deviceView, appearance, onUpdateMessage, onRemoveMessage, onUpdatePerson }: PlatformChatProps) {
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
-  const today = new Date();
 
   const bgClass = appearance.darkMode ? 'bg-[#0e1621]' : 'bg-[#efeff4]';
   const headerBg = appearance.darkMode ? 'bg-[#17212b]' : 'bg-white';
@@ -30,9 +30,9 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
   const otherBubble = appearance.darkMode ? 'bg-[#182533]' : 'bg-white';
   const msgTextColor = appearance.darkMode ? 'text-white' : 'text-black';
   const timeColor = appearance.darkMode ? 'text-[#6ab2f2]' : 'text-[#aaaaaa]';
-  const dateBadgeBg = appearance.darkMode ? 'bg-[#182533] text-[#6ab2f2]' : 'bg-[rgba(0,0,0,0.15)] text-white';
+  const dateBadgeBg = appearance.darkMode ? 'bg-[#182533] text-[#6ab2f2]' : 'bg-[rgba(45,78,58,0.46)] text-white';
   const desktopContacts = [
-    { name: displayPerson?.name || 'Contact', snippet: messages.at(-1)?.text || 'No messages yet', time: '4:22 PM', active: true, avatar: displayPerson?.avatar },
+    { name: displayPerson?.name || 'Contact', snippet: messages.at(-1)?.text || 'No messages yet', time: messages.length ? formatTime(messages[messages.length - 1].timestamp, appearance.use24HourFormat) : '', active: true, avatar: displayPerson?.avatar },
     { name: 'Priya Sharma', snippet: 'Cold coffee without sugar, remember?', time: '3:48 PM' },
     { name: 'Daniel Kim', snippet: 'The files are in the shared folder.', time: '2:31 PM' },
     { name: 'Design Crew', snippet: 'Maya: Review moved to 3:30.', time: '1:05 PM' },
@@ -40,20 +40,12 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
     { name: 'Aarav Patel', snippet: 'Train tickets are confirmed 👍', time: 'Mon' },
   ];
 
-  // Read receipt parity for own messages: even = single check, odd = double check
-  let ownMsgIndex = 0;
-  const receiptMap = new Map<string, 'sent' | 'read'>();
-  messages.forEach((m) => {
-    if (m.isOwn) {
-      ownMsgIndex++;
-      receiptMap.set(m.id, ownMsgIndex % 2 === 0 ? 'sent' : 'read');
-    }
-  });
+  const latest = messages.at(-1);
 
   const conversation = (
     <div className={cn("flex flex-col h-full font-telegram", appearance.transparentBackground ? 'bg-transparent' : bgClass)}>
       <div className={cn("px-3 py-2 flex items-center border-b", headerBg, appearance.darkMode ? "border-transparent" : "border-[#c8c8cc]")}>
-        {deviceView !== 'desktop' && <button aria-label="Back" className="p-2"><ArrowLeft className={cn("w-5 h-5", iconColor)} /></button>}
+        {deviceView !== 'desktop' && <button aria-label="Back" className="p-2"><BackIcon className={cn("w-5 h-5", iconColor)} /></button>}
         {displayPerson?.avatar ? (
           <img src={displayPerson.avatar} alt="" className="w-10 h-10 rounded-full ml-1 object-cover" />
         ) : (
@@ -76,49 +68,45 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
         </div>
         <div className="flex items-center gap-2">
           <Search className={cn("w-5 h-5", iconColor)} />
-          <MoreVertical className={cn("w-5 h-5", iconColor)} />
+          <OptionsIcon className={cn("w-5 h-5", iconColor)} />
         </div>
       </div>
       <div data-chat-scroll className="flex-1 overflow-y-auto p-3 space-y-1" style={{
         ...getWallpaperStyle(appearance),
-        background: appearance.wallpaperUrl ? undefined : (appearance.darkMode ? 'linear-gradient(180deg, #0f1a24 0%, #0e1621 100%)' : '#efeff4')
+        background: appearance.wallpaperUrl ? undefined : (appearance.darkMode ? 'linear-gradient(180deg, #0f1a24 0%, #0e1621 100%)' : 'linear-gradient(140deg, #d2e4b6, #b3d9c4 50%, #dce5b3)')
       }}>
-        {appearance.showTimestamps && (
-          <div className="flex justify-center mb-2">
-            <span className={cn("text-xs px-3 py-1 rounded-full", dateBadgeBg)}>
-              {format(today, 'MMMM d')}
-            </span>
-          </div>
-        )}
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <div key={message.id} className={cn("flex flex-col", message.isOwn ? "items-end" : "items-start")}>
+            {appearance.showTimestamps && (!index || !isSameDay(new Date(message.timestamp), new Date(messages[index - 1].timestamp))) && (
+              <span className={cn("my-2 self-center rounded-full px-3 py-1 text-xs", dateBadgeBg)}>{format(new Date(message.timestamp), "MMMM d")}</span>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className={cn("max-w-[85%] px-3 py-1.5 rounded-xl cursor-pointer group hover:brightness-95 transition-all outline-none relative", message.isOwn ? cn(ownBubble, "rounded-tr-[4px]") : cn(otherBubble, "rounded-tl-[4px]"))} style={{ wordBreak: 'break-word' }}>
+                <div className={cn("max-w-[85%] px-3 py-1.5 rounded-xl cursor-pointer group hover:brightness-95 transition-all outline-none relative", message.isOwn ? cn(ownBubble, "rounded-br-[4px]") : cn(otherBubble, "rounded-bl-[4px]"))} style={{ wordBreak: 'break-word' }}>
                   {chatType === 'group' && !message.isOwn && <p className="text-[13px] font-medium text-[#6ab2f2] mb-0.5">{getSenderName(message.senderId, people)}</p>}
                   {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
                   {message.isVoiceNote ? (
-                    <VoiceNoteBubble
+                    <div data-reaction={message.reaction || undefined}><VoiceNoteBubble
                       duration={message.voiceDuration || "0:06"}
                       isOwn={message.isOwn}
                       platform="telegram"
                       darkMode={appearance.darkMode}
                       timestamp={appearance.showTimestamps ? formatTime(message.timestamp, appearance.use24HourFormat ?? false) : undefined}
-                    />
+                    /></div>
                   ) : (
                     <div className="flex items-end gap-2">
-                      <p data-chat-message className={cn("text-[15px] leading-[20px]", msgTextColor)}>
+                      <p data-chat-message data-reaction={message.reaction || undefined} className={cn("text-[15px] leading-[20px]", msgTextColor)}>
                         {message.text}
                       </p>
                       <span className={cn("text-[11px] whitespace-nowrap flex items-center gap-0.5", timeColor)}>
                         {appearance.showTimestamps && formatTime(message.timestamp, appearance.use24HourFormat ?? false)}
-                        {message.isOwn && receiptMap.get(message.id) === 'read' && (
+                        {message.isOwn && message.id !== latest?.id && (
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M18 7L9.5 15.5L6 12" stroke="#6ab2f2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             <path d="M22 7L13.5 15.5L10 12" stroke="#6ab2f2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           </svg>
                         )}
-                        {message.isOwn && receiptMap.get(message.id) === 'sent' && (
+                        {message.isOwn && message.id === latest?.id && (
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M18 7L9.5 15.5L6 12" stroke="#aaaaaa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                           </svg>
@@ -160,9 +148,9 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
         )}
       </div>
       <div className={cn("p-2 flex items-center gap-2", inputBg)}>
+        <button className={cn("p-2", iconColor)}><Paperclip className="w-6 h-6" /></button>
+        <div className={cn("flex-1 rounded-full px-4 py-2", inputFieldBg)}><input type="text" placeholder="Message" className={cn("w-full bg-transparent outline-none placeholder:text-[#6b7c85]", inputTextColor)} readOnly /></div>
         <button className={cn("p-2", iconColor)}><Smile className="w-6 h-6" /></button>
-        <div className={cn("flex-1 rounded-xl px-4 py-2", inputFieldBg)}><input type="text" placeholder="Message" className={cn("w-full bg-transparent outline-none placeholder:text-[#6b7c85]", inputTextColor)} readOnly /></div>
-        <button className={cn("p-2", iconColor)}><Plus className="w-6 h-6" /></button>
         <button className={cn("p-2", iconColor)}><Mic className="w-6 h-6" /></button>
       </div>
       {/* Edit Modal */}

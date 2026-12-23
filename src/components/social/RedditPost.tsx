@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowBigUp, ArrowBigDown, MessageSquare, Share2, RotateCcw } from 'lucide-react';
+import { ArrowBigUp, ArrowBigDown, MessageSquare, Share2, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -34,10 +34,10 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
             {/* Post Section */}
             <div className="flex">
                 {/* Left upvote bar */}
-                <div className="flex-1 p-2 pt-2 pb-1 min-w-0">
+                <div className="flex-1 p-4 min-w-0">
                     {/* Header */}
                     <div className="flex items-center gap-1.5 text-xs mb-1.5">
-                        <Avatar className="w-5 h-5 rounded-full">
+                        <Avatar className="w-7 h-7 rounded-full">
                             <AvatarImage src={state.author.avatar} className="object-cover" />
                             <AvatarFallback>{state.author.name[0]}</AvatarFallback>
                         </Avatar>
@@ -73,7 +73,7 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
                             <button aria-label="Downvote" className="flex h-full items-center px-2 hover:bg-indigo-500/15 hover:text-indigo-500"><ArrowBigDown className="h-5 w-5" /></button>
                         </div>
                         <ActionPill icon={MessageSquare} label={`${state.metrics.comments}`} isDark={isDark} />
-                        <ActionPill icon={RotateCcw} label="" isDark={isDark} ariaLabel="Repost" />
+                        <ActionPill icon={Award} label="" isDark={isDark} ariaLabel="Award" />
                         <ActionPill icon={Share2} label="Share" isDark={isDark} />
                     </div>
                 </div>

@@ -1,10 +1,10 @@
-import { Platform } from '@/types/chat';
+import type { Platform } from '@/types/chat';
 
-export const DESKTOP_CHAT_PLATFORMS: Platform[] = [
-  'whatsapp',
-  'telegram',
-  'discord',
+export const CHAT_PLATFORMS: Platform[] = [
+  'whatsapp', 'discord', 'imessage', 'instagram', 'telegram', 'messenger',
+  'tiktok', 'slack', 'reddit', 'snapchat', 'line', 'teams', 'signal',
+  'tinder', 'wechat', 'x',
 ];
 
-export const supportsDesktopChatPreview = (platform: Platform) =>
-  DESKTOP_CHAT_PLATFORMS.includes(platform);
+export const isChatPlatform = (value: string): value is Platform =>
+  CHAT_PLATFORMS.includes(value as Platform);

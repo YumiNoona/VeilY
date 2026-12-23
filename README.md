@@ -18,17 +18,25 @@ Create editable chat, AI conversation, social post, comment, story, email, and g
 ## What Veily includes
 
 - Chat editor for WhatsApp, iMessage, Discord, Instagram, Telegram, Messenger, TikTok, Slack, Reddit, Snapchat, LINE, Teams, Signal, Tinder, WeChat, and X
-- Desktop-style chat previews where the platform supports a distinct web layout
+- iOS, Android and desktop previews across all seven editors, including desktop chat inboxes
 - AI conversation previews for ChatGPT, Claude, Gemini, and Grok, including custom model names
 - Social post previews for X, Instagram, LinkedIn, Facebook, and Reddit
 - Comment previews for Instagram, TikTok, X, and YouTube
 - Story, email, and group-call editors
 - Call layouts for WhatsApp, Discord, FaceTime, Zoom, and Google Meet
 - Editable people, avatars, messages, timestamps, metrics, themes, wallpapers, and device details
-- PNG and WebM export at Standard, HD, or 4K output sizes
+- PNG and browser-dependent video export at Standard, HD, or 4K output sizes
 - Local templates and randomized scenarios with Indian and global conversations
 
 No account is required for the editor. Most work stays in the browser or desktop app.
+
+## Editing and saving
+
+Use the device selector above the preview to change layouts. On a phone, switch between Edit and Preview. Open Design for a frame, gradient, custom background or transparent margins. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
+
+Undo and redo keep up to 50 changes per editor for the current session. Use Ctrl or Command with Z and Shift+Z outside text fields. Projects saves named copies. Opening one replaces the working draft and can be undone. Each editor also restores its latest autosave, including uploaded media, from IndexedDB in the same browser profile. Wait for “Saved locally” before closing. Clearing site data removes these drafts and named copies. Redacting content in the preview does not redact the stored source.
+
+Device previews are approximations. iMessage and FaceTime on Android are marked as concepts. A preview can differ by app build, rollout, system font, language or theme.
 
 ## Template library
 
@@ -61,8 +69,19 @@ The development server opens at `http://localhost:8080` by default.
 
 ```bash
 npm run lint
+node --test tests/smart-fill.test.mjs
+npx tsc --noEmit -p tsconfig.app.json
 npm run build
 ```
+
+Install the test browsers once, then run the production build and browser tests.
+
+```bash
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+The suite checks mobile editing and PNG downloads across all seven editors, chat layouts, email redaction and export controls. Clipboard permission automation runs in Chromium only.
 
 ### Desktop app
 
@@ -71,14 +90,11 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-### Optional Smart Fill keys
+### Optional server-side Smart Fill
 
-Smart Fill can use Groq or Gemini when the corresponding key is available. Keep keys in a local `.env` file; environment files are ignored by Git.
+Deploy `api/smart-fill.js` as a Vercel Function alongside the web build. Set `SMART_FILL_TOKEN` to a long random access code and configure `GROQ_API_KEY`, `GEMINI_API_KEY`, or both in the server environment. Set `GEMINI_MODEL` to override the default model. Remove old `VITE_` provider keys and rotate any previously shipped keys. Keep provider credentials separate from the access code.
 
-```dotenv
-VITE_GROQ_API_KEY=your_key
-VITE_GEMINI_API_KEY=your_key
-```
+Enter only the access code in Smart Fill. A submitted prompt goes to Groq first when configured, then Gemini if Groq fails. Without a code, the editor generates a fixed sample locally. Static Vite preview and standalone desktop builds have no local API server. Test the live route on a function-enabled deployment. Treat the shared access code as private and configure provider spend limits and per-client throttling before wider distribution.
 
 ## Project structure
 
@@ -105,10 +121,10 @@ Veily/
 
 ## Export notes
 
-- Image export creates a PNG from the active preview only.
-- Video export records the active preview as WebM and can restart chat animation before capture.
+- Image export creates a PNG of the active preview and design. Batch export packages Standard, HD and 4K PNGs of that preview into a ZIP. Transparent margins preserve opaque app content. Large canvases are limited to 16 million pixels.
+- Video export uses WebM or MP4 depending on browser support and can restart chat animation before capture.
 - Standard preserves the preview dimensions. HD and 4K scale the longest edge up to 1920 and 3840 pixels.
-- Browser support for WebM recording depends on `MediaRecorder` and canvas capture support.
+- Browsers without compatible `MediaRecorder` and canvas capture support offer PNG only.
 
 ## License
 

@@ -1,3 +1,5 @@
+import { BackIcon, Avatar } from './shared';
+import { Video, Phone } from "lucide-react";
 import {
   AtSign, Bell, ChevronDown, Compass, Gift, Hash, Headphones, HelpCircle, Inbox,
   Mic, Pin, Plus, Search, Settings, Smile, Sticker, Users, Volume2,
@@ -97,11 +99,11 @@ export function DiscordChat({
                 {message.image && <img src={message.image} alt="" className="mt-1 max-w-[240px] rounded-lg" />}
                 {message.isVoiceNote ? (
                   <div className="mt-1">
-                    <VoiceNoteBubble duration={message.voiceDuration || "0:12"} isOwn={message.isOwn} platform="discord" darkMode={dark} />
+                    <div data-reaction={message.reaction || undefined}><VoiceNoteBubble duration={message.voiceDuration || "0:12"} isOwn={message.isOwn} platform="discord" darkMode={dark} /></div>
                   </div>
                 ) : (
-                  <p data-chat-message className={cn("break-words text-[14px] leading-[1.25rem]", subtextColor)}>
-                    <EditableText value={message.text} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline />
+                  <p data-chat-message data-reaction={message.reaction || undefined} className={cn("break-words text-[14px] leading-[1.25rem]", subtextColor)}>
+                    {message.text && <EditableText value={message.text} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline />}
                   </p>
                 )}
               </div>
@@ -147,11 +149,11 @@ export function DiscordChat({
       {chatType === 'group' && <><div className={cn("mx-3 h-5 w-px", dark ? "bg-[#3f4147]" : "bg-[#d6d8db]")} /><span className={cn("truncate text-[11px]", dark ? "text-[#949ba4]" : "text-[#5c5e66]")}>Talk about anything</span></>}
       <div className="ml-auto flex items-center gap-3">
         <Bell className={cn("h-[18px] w-[18px]", iconColor)} />
-        <Pin className={cn("hidden h-[18px] w-[18px] 2xl:block", iconColor)} />
+        <Pin className={cn("h-[18px] w-[18px]", !isDesktop && "hidden", iconColor)} />
         <Users className={cn("h-[18px] w-[18px]", iconColor)} />
-        <div className={cn("hidden h-6 w-36 items-center rounded px-2 text-[11px] 2xl:flex", dark ? "bg-[#1e1f22] text-[#949ba4]" : "bg-[#e3e5e8] text-[#5c5e66]")}><span>Search</span><Search className="ml-auto h-3.5 w-3.5" /></div>
+        <div className={cn("flex h-6 w-32 items-center rounded px-2 text-[11px]", !isDesktop && "hidden", dark ? "bg-[#1e1f22] text-[#949ba4]" : "bg-[#e3e5e8] text-[#5c5e66]")}><span>Search</span><Search className="ml-auto h-3.5 w-3.5" /></div>
         <Inbox className={cn("h-[18px] w-[18px]", iconColor)} />
-        <HelpCircle className={cn("hidden h-[18px] w-[18px] 2xl:block", iconColor)} />
+        <HelpCircle className={cn("h-[18px] w-[18px]", !isDesktop && "hidden", iconColor)} />
       </div>
     </div>
   );
@@ -159,7 +161,11 @@ export function DiscordChat({
   if (!isDesktop) {
     return (
       <div className={cn("flex h-full flex-col", appearance.transparentBackground ? "bg-transparent" : bgColor)}>
-        {chatHeader}
+        <div className={cn("flex h-14 shrink-0 items-center gap-2 border-b px-3",textColor,dark ? "border-white/10":"border-black/10")}>
+          <BackIcon/>{chatType === "group" ? <Hash size={20}/> : <Avatar size="sm" person={displayPerson}/>}
+          <span className="min-w-0 flex-1 truncate font-semibold">{channelName}</span>
+          <Phone size={20}/><Video size={21}/><Search size={21}/>
+        </div>
         {messageList}
         {composer}
       </div>
@@ -236,7 +242,7 @@ export function DiscordChat({
       </section>
 
       {chatType === 'group' && (
-        <aside className={cn("hidden w-[190px] shrink-0 px-3 py-4 2xl:block", panelBg)}>
+        <aside className={cn("w-[170px] shrink-0 px-3 py-4", panelBg)}>
           <div className={cn("mb-2 text-[10px] font-semibold uppercase", dark ? "text-[#949ba4]" : "text-[#5c5e66]")}>Online, {onlineCount}</div>
           {[displayPerson, ...people.filter(person => person.id !== displayPerson?.id)].filter(Boolean).map((person, index) => (
             <div key={person!.id} className={cn("mb-1 flex h-9 items-center gap-2 rounded px-1.5 text-[12px]", dark ? "text-[#b5bac1] hover:bg-[#35373c]" : "text-[#5c5e66] hover:bg-[#e3e5e8]")}>

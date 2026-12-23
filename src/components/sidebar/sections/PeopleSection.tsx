@@ -22,8 +22,8 @@ export function PeopleSection({
     onAddPerson,
     onRemovePerson
 }: PeopleSectionProps) {
-    const senderPerson = people.find(p => p.id === 'user');
-    const receiverPeople = people.filter(p => p.id !== 'user');
+    const senderPerson = people.find(p => p.id === 'friend');
+    const receiverPeople = people.filter(p => p.id !== 'friend');
 
     const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>, person: Person) => {
         const file = e.target.files?.[0];
@@ -54,7 +54,7 @@ export function PeopleSection({
                 {/* Sender Section */}
                 <div>
                     <div className="flex items-center gap-1.5 mb-2 mt-1">
-                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Sender</span>
+                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">You</span>
                         <Tooltip>
                             <TooltipTrigger>
                                 <HelpCircle className="w-3 h-3 text-muted-foreground" />
@@ -96,13 +96,13 @@ export function PeopleSection({
                 {/* Receiver Section */}
                 <div>
                     <div className="flex items-center gap-1.5 mb-2 mt-2">
-                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Receiver</span>
+                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Contacts</span>
                         <Tooltip>
                             <TooltipTrigger>
                                 <HelpCircle className="w-3 h-3 text-muted-foreground" />
                             </TooltipTrigger>
                             <TooltipContent>
-                                <p className="text-xs">The person receiving messages</p>
+                                <p className="text-xs">People you are chatting with</p>
                             </TooltipContent>
                         </Tooltip>
                     </div>

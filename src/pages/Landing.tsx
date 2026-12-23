@@ -43,12 +43,12 @@ const getPlatformPath = (platform: string) =>
     : `/app?platform=${platform}`;
 
 const features = [
-  { icon: Download, title: "HD EXPORT", desc: "4K resolution with zero compression artifacts." },
-  { icon: Palette, title: "DARK MODE", desc: "Toggle between light & dark for every platform." },
+  { icon: Download, title: "HD EXPORT", desc: "Save a PNG or record a video up to 4K." },
+  { icon: Palette, title: "DARK MODE", desc: "Switch chat previews between light and dark." },
   { icon: Globe, title: "CUSTOMIZE", desc: "Change names, avatars, timestamps. Everything." },
   { icon: Sparkles, title: "TEMPLATES", desc: "30 preset conversations ready to go." },
   { icon: Zap, title: "AI FILL", desc: "Let the machine write conversations for you." },
-  { icon: HardDrive, title: "LOCAL", desc: "Nothing leaves your machine. Zero telemetry." },
+  { icon: HardDrive, title: "LOCAL", desc: "Edit locally. Optional AI tools send your prompt to a provider." },
   { icon: Lock, title: "NO PAYWALL", desc: "Every feature. Free. Forever. Period." },
   { icon: Shield, title: "INSTANT", desc: "No account. No signup. Just open and create." },
 ];
@@ -75,13 +75,13 @@ export default function Landing() {
   const handleCombo = () => setCombo(c => Math.min(c + 1, 20));
 
   return (
-    <div className="min-h-screen bg-[#080c10] text-[#c8ffd4] font-mono overflow-hidden relative">
+    <div className="landing min-h-screen bg-[#080c10] text-[#c8ffd4] font-mono overflow-hidden relative">
       <Scanlines />
       <CRT />
       <Grid />
 
       {/* Top bar: arcade stats */}
-      <div className="relative z-20 flex items-center justify-between px-6 py-3 border-b-2 border-[#39ff8a]/15 text-xs">
+      <div className="relative z-20 flex items-center justify-between px-3 sm:px-6 py-3 border-b-2 border-[#39ff8a]/15 text-xs">
         <div className="flex items-center gap-4">
           <span className="text-[#ff6b35] font-bold">1UP</span>
           <span className="tabular-nums text-[#39ff8a]">{String(score).padStart(8, '0')}</span>
@@ -94,29 +94,29 @@ export default function Landing() {
       </div>
 
       {/* Navbar */}
-      <nav className="relative z-20 flex items-center justify-between px-6 py-4">
+      <nav className="relative z-20 flex items-center justify-between px-3 sm:px-6 py-4">
         <Link to="/" className="flex items-center gap-2.5" onClick={handleCombo}>
           <span className="text-2xl">🌕</span>
           <span className="text-lg font-bold tracking-wide text-[#39ff8a]">VEILY</span>
         </Link>
         <div className="flex items-center gap-2">
-          <button onClick={() => setShowSupport(true)} className="px-7 py-2.5 border-2 border-[#ffe566] text-[#ffe566] text-sm font-bold hover:bg-[#ffe566] hover:text-[#080c10] transition-colors pixel-corners flex items-center gap-1.5">
+          <button onClick={() => setShowSupport(true)} className="px-3 sm:px-6 py-2.5 border-2 border-[#ffe566] text-[#ffe566] text-sm font-bold hover:bg-[#ffe566] hover:text-[#080c10] transition-colors pixel-corners flex items-center gap-1.5">
             <Heart className="w-4 h-4 fill-current" /> TIP
           </button>
-          <Link to="/app" className="px-7 py-2.5 border-2 border-[#39ff8a] text-[#39ff8a] text-sm font-bold hover:bg-[#39ff8a] hover:text-[#080c10] transition-colors pixel-corners flex items-center gap-1.5" onClick={handleCombo}>
+          <Link to="/app" className="px-3 sm:px-6 py-2.5 border-2 border-[#39ff8a] text-[#39ff8a] text-sm font-bold hover:bg-[#39ff8a] hover:text-[#080c10] transition-colors pixel-corners flex items-center gap-1.5" onClick={handleCombo}>
             <Play className="w-4 h-4 fill-current" /> PLAY
           </Link>
-          <a href="https://github.com/YumiNoona/VeilY/releases/latest/download/Veily.exe" className="px-7 py-2.5 border-2 border-[#ff6b35] text-[#ff6b35] text-sm font-bold hover:bg-[#ff6b35] hover:text-[#080c10] transition-colors pixel-corners flex items-center gap-1.5">
-            <Download className="w-4 h-4" /> ROM
+          <a href="https://github.com/YumiNoona/VeilY/releases/latest" className="hidden sm:flex px-3 sm:px-6 py-2.5 border-2 border-[#ff6b35] text-[#ff6b35] text-sm font-bold hover:bg-[#ff6b35] hover:text-[#080c10] transition-colors pixel-corners items-center gap-1.5">
+            <Download className="w-4 h-4" /> DESKTOP
           </a>
         </div>
       </nav>
 
       {/* Hero */}
-      <section className="relative z-20 max-w-[1600px] mx-auto px-4 pt-16 pb-12">
+      <section className="relative z-20 max-w-[1600px] mx-auto px-4 pt-4 sm:pt-12 pb-8">
         <div className="flex items-start justify-between gap-6 xl:gap-8">
           {/* Left: Mobile Mockup */}
-          <div className="hidden lg:flex shrink-0 w-[300px] xl:w-[520px] pt-12 justify-start">
+          <div className="hidden lg:flex shrink-0 w-[25%] pt-12 justify-start">
             <div className="relative animate-float">
               <div className="absolute -bottom-6 left-4 right-4 h-6 rounded-full shadow-float" />
               <div className="relative border-[3px] border-[#39ff8a]/20 rounded-[40px] bg-[#0b141a] w-full max-w-[260px] h-[520px] overflow-hidden shadow-2xl shadow-black/50" style={{ transform: 'rotate(-2.5deg)' }}>
@@ -157,27 +157,27 @@ export default function Landing() {
 
           {/* Center: Hero Text */}
           <div className="flex-1 text-center min-w-0 pt-8 px-4 flex flex-col items-center">
-            <p className="text-[#39ff8a]/50 text-xs mb-6 animate-pulse">█ SYSTEM READY █ V2.0 █ NO CARTRIDGE REQUIRED █</p>
+            <p className="text-[#39ff8a]/50 text-xs mb-6 animate-pulse">█ SYSTEM READY █ FREE TO USE █</p>
 
             <div className="inline-block border-2 border-[#ffe566]/30 px-4 py-1.5 mb-8 bg-[#ffe566]/5">
               <span className="text-[#ffe566] text-[10px] font-bold tracking-[0.3em]">PLAYER 1: READY</span>
             </div>
 
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl xl:text-9xl font-black tracking-tighter mb-6 break-words" style={{ fontFamily: '"Press Start 2P", monospace', color: '#39ff8a', textShadow: '3px 3px 0 #0a3d1f, -2px -1px 0 #080c10' }}>
+            <h1 className="text-5xl sm:text-7xl lg:text-[6vw] 2xl:text-8xl font-black tracking-tighter mb-6 break-words" style={{ fontFamily: '"Press Start 2P", monospace', color: '#39ff8a', textShadow: '3px 3px 0 #0a3d1f, -2px -1px 0 #080c10' }}>
               CHAT<br className="sm:hidden" /> MOCKUPS
             </h1>
 
             <p className="text-[#c8ffd4]/60 text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-              Insert coin. Create pixel-perfect chat screenshots for 20+ platforms. No signup. No paywall. Just press start.
+              Design chats, social posts, emails and stories. Edit the details, then save a PNG or video. No signup needed.
             </p>
 
             <div className="flex flex-row items-center justify-center gap-3 flex-wrap">
               <Link to="/app" onClick={handleCombo} className="group inline-flex items-center gap-2 px-7 py-3 border-2 border-[#39ff8a] bg-[#39ff8a]/10 text-[#39ff8a] text-sm font-bold hover:bg-[#39ff8a] hover:text-[#080c10] transition-all pixel-corners whitespace-nowrap">
-                <Play className="w-4 h-4 fill-current group-hover:text-[#080c10]" /> INSERT COIN
+                <Play className="w-4 h-4 fill-current group-hover:text-[#080c10]" /> OPEN EDITOR
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <a href="https://github.com/YumiNoona/VeilY/releases/latest/download/Veily.exe" className="group inline-flex items-center gap-2 px-7 py-3 border-2 border-[#ff6b35] bg-[#ff6b35]/10 text-[#ff6b35] text-sm font-bold hover:bg-[#ff6b35] hover:text-[#080c10] transition-all pixel-corners whitespace-nowrap">
-                <Download className="w-4 h-4 group-hover:text-[#080c10]" /> DOWNLOAD ROM
+              <a href="https://github.com/YumiNoona/VeilY/releases/latest" className="group inline-flex items-center gap-2 px-7 py-3 border-2 border-[#ff6b35] bg-[#ff6b35]/10 text-[#ff6b35] text-sm font-bold hover:bg-[#ff6b35] hover:text-[#080c10] transition-all pixel-corners whitespace-nowrap">
+                <Download className="w-4 h-4 group-hover:text-[#080c10]" /> WINDOWS INSTALLERS
               </a>
             </div>
 
@@ -187,8 +187,8 @@ export default function Landing() {
           </div>
 
           {/* Right: Email Mockup */}
-          <div className="hidden lg:flex shrink-0 w-[300px] xl:w-[520px] pt-28 justify-end animate-drift">
-            <div className="border-[3px] border-[#ff6b35]/20 rounded-xl bg-[#fafafa] overflow-hidden shadow-2xl shadow-black/40 w-[340px]">
+          <div className="hidden lg:flex shrink-0 w-[25%] pt-28 justify-end animate-drift">
+            <div className="border-[3px] border-[#ff6b35]/20 rounded-xl bg-[#fafafa] overflow-hidden shadow-2xl shadow-black/40 w-full max-w-[340px]">
               {/* macOS-style title bar */}
               <div className="bg-[#f6f6f6] border-b border-[#d2d2d2] px-3 py-2 flex items-center gap-2">
                 <div className="flex gap-1.5">
@@ -247,11 +247,11 @@ export default function Landing() {
       <section className="relative z-20 max-w-6xl mx-auto px-6 py-12">
         <div className="text-center mb-8">
           <p className="text-[#ffe566] text-xs tracking-[0.3em] mb-2">▼ SELECT YOUR FIGHTER ▼</p>
-          <h2 className="text-2xl sm:text-3xl text-white font-bold">20+ CHARACTERS</h2>
+          <h2 className="text-2xl sm:text-3xl text-white font-bold">CHOOSE A PLATFORM</h2>
         </div>
         <div className="flex flex-wrap justify-center gap-1.5">
-          {platforms.map((p, i) => (
-            <Link to={getPlatformPath(p)} key={p} className="w-[calc(33.33%-6px)] sm:w-[calc(25%-6px)] md:w-[calc(20%-6px)] border-2 border-[#39ff8a]/20 p-3 text-center hover:border-[#39ff8a] hover:bg-[#39ff8a]/5 transition-all cursor-pointer pixel-corners group" onClick={handleCombo}>
+          {platforms.map((p) => (
+            <Link to={getPlatformPath(p)} key={p} className="w-[calc(50%-6px)] min-[400px]:w-[calc(33.33%-6px)] sm:w-[calc(25%-6px)] md:w-[calc(20%-6px)] border-2 border-[#39ff8a]/20 p-3 text-center hover:border-[#39ff8a] hover:bg-[#39ff8a]/5 transition-all cursor-pointer pixel-corners group" onClick={handleCombo}>
               <div className="w-8 h-8 mx-auto mb-1.5 flex items-center justify-center group-hover:scale-125 transition-transform">
                 <PlatformIcon platform={p} className="w-6 h-6" />
               </div>
@@ -272,7 +272,7 @@ export default function Landing() {
             <div key={i} className="game-card relative overflow-hidden border-2 border-[#39ff8a]/10 p-5 hover:border-[#39ff8a]/30 transition-all pixel-corners group flex flex-col items-center text-center" onClick={handleCombo}>
               <f.icon className="w-7 h-7 text-[#39ff8a] mb-3 group-hover:text-[#ffe566] transition-colors" />
               <h3 className="text-[#39ff8a] font-bold text-sm mb-1.5 group-hover:text-[#ffe566] transition-colors">{f.title}</h3>
-              <p className="text-[#c8ffd4]/40 text-xs leading-relaxed">{f.desc}</p>
+              <p className="text-[#c8ffd4]/75 text-xs leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>
@@ -283,8 +283,8 @@ export default function Landing() {
         <div className="game-card scan-line relative overflow-hidden border-2 border-[#ff6b35]/20 p-8 sm:p-12 bg-[#ff6b35]/[0.02] pixel-corners glow-border">
           <p className="text-[#ff6b35] text-xs tracking-[0.3em] mb-3 animate-pulse">⚠  WARNING  ⚠</p>
           <h2 className="text-3xl sm:text-4xl text-[#ff6b35] font-black mb-4">BOSS LEVEL</h2>
-          <p className="text-[#ff6b35]/80 text-sm font-bold tracking-wide max-w-md mx-auto mb-8 whitespace-nowrap">⚠ BORING MOCKUPS END HERE. NO CONTINUES ⚠</p>
-          <Link to="/app" onClick={handleCombo} className="inline-flex items-center gap-2 px-10 py-4 border-2 border-[#ff6b35] bg-[#ff6b35] text-[#080c10] text-lg font-black hover:bg-[#ff8c5a] hover:border-[#ff8c5a] transition-colors pixel-corners">
+          <p className="text-[#ff6b35]/80 text-sm font-bold tracking-wide max-w-md mx-auto mb-8">⚠ BORING MOCKUPS END HERE. NO CONTINUES ⚠</p>
+          <Link to="/app" onClick={handleCombo} className="inline-flex items-center gap-2 px-5 sm:px-10 py-4 border-2 border-[#ff6b35] bg-[#ff6b35] text-[#080c10] text-lg font-black hover:bg-[#ff8c5a] hover:border-[#ff8c5a] transition-colors pixel-corners">
             <span className="text-xl">⚔️</span> FIGHT
             <ArrowRight className="w-5 h-5" />
           </Link>
@@ -293,9 +293,9 @@ export default function Landing() {
 
       {/* Credits */}
       <footer className="relative z-20 border-t-2 border-[#39ff8a]/10 px-6 py-8 text-center">
-        <div className="text-xs text-[#c8ffd4]/25 space-y-1">
+        <div className="text-xs text-[#c8ffd4]/75 space-y-1">
           <p>Built with 💙 <a href="https://vexo.venusapp.in" target="_blank" rel="noopener" className="text-[#ff4dff]/50 hover:text-[#ff4dff] transition-colors">Made by Veil</a></p>
-          <p className="animate-pulse text-[#39ff8a]/15">INSERT COIN TO CONTINUE...</p>
+          <p className="animate-pulse text-[#39ff8a]/75">INSERT COIN TO CONTINUE...</p>
         </div>
       </footer>
 

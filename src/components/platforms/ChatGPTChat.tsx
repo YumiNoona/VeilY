@@ -2,7 +2,7 @@ import { Message, Person, AppearanceSettings, DeviceView } from "@/types/chat";
 import { cn } from "@/lib/utils";
 import { AlignJustify, Pencil, Plus, Copy, Volume2, ThumbsUp, ThumbsDown, RotateCw, Mic, AudioLines, SlidersHorizontal, Search, Library, Boxes, SquarePen, Clock3, Plug, TerminalSquare, MoreHorizontal } from "lucide-react";
 import { EditableText } from "@/components/ui/EditableText";
-import { getAIModelDisplayName } from "@/lib/ai-models";
+import { AILogo, ModelLabel } from './AIIdentity';
 
 interface ChatProps {
     messages: Message[];
@@ -11,11 +11,12 @@ interface ChatProps {
     appearance: AppearanceSettings;
     deviceView?: DeviceView;
     aiModel?: string;
+    onAiModelChange?: (value: string) => void;
     onUpdateMessage?: (id: string, text: string) => void;
     onUpdatePerson?: (person: Person) => void;
 }
 
-export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
+export function ChatGPTChat({ messages, appearance, aiModel, onAiModelChange, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
     const bgColor = appearance.darkMode ? 'bg-black' : 'bg-white';
     const headerBg = appearance.darkMode ? 'bg-black' : 'bg-white';
     const textColor = appearance.darkMode ? 'text-[#ececec]' : 'text-[#0D0D0D]';
@@ -25,10 +26,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
     const iconColor = appearance.darkMode ? 'text-[#b0b0b0]' : 'text-[#0D0D0D]';
     const isDesktop = deviceView === 'desktop';
 
-    // Format model name for display
-    const getModelDisplayName = () => {
-        return getAIModelDisplayName('chatgpt', aiModel);
-    };
+
 
     // Helper to format text with bold, bullets, and code blocks
     const formatMessageText = (text: string) => {
@@ -97,7 +95,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
         <div className={cn("flex h-full font-sans", appearance.transparentBackground ? 'bg-transparent' : bgColor, textColor)}>
             {isDesktop && (
                 <aside className={cn("flex w-[224px] shrink-0 flex-col border-r p-2.5", appearance.darkMode ? "border-white/10 bg-[#0f0f0f]" : "border-black/5 bg-[#f9f9f9]")}>
-                    <div className="mb-3 flex items-center justify-between px-1.5 py-1 text-sm font-semibold"><span>ChatGPT</span><div className="flex gap-3"><Search className="h-4 w-4"/><PanelIcon /></div></div>
+                    <div className="mb-3 flex items-center justify-between px-1.5 py-1 text-sm font-semibold"><span className="flex items-center gap-2"><AILogo provider="chatgpt" dark={appearance.darkMode}/>ChatGPT</span><div className="flex gap-3"><Search className="h-4 w-4"/><PanelIcon /></div></div>
                     <SidebarItem icon={SquarePen} label="New chat" active dark={appearance.darkMode} />
                     <SidebarItem icon={Library} label="Library" dark={appearance.darkMode} />
                     <SidebarItem icon={Boxes} label="Projects" dark={appearance.darkMode} />
@@ -116,7 +114,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
                 <div className="w-8 flex items-center justify-center">
                     {!isDesktop && <AlignJustify className={cn("w-6 h-6 stroke-[1.5]", iconColor)} />}
                 </div>
-                {isDesktop ? <div className={cn("flex h-8 w-56 items-center rounded-full border p-0.5 text-xs", appearance.darkMode ? "border-white/10 bg-[#171717]" : "border-black/10 bg-gray-100")}><span className={cn("flex-1 rounded-full py-1.5 text-center", appearance.darkMode ? "bg-[#222] text-white" : "bg-white shadow-sm")}>Chat</span><span className="flex-1 text-center text-muted-foreground">✦ Work</span></div> : <div className={cn("flex items-center gap-1 cursor-pointer px-2 py-1 rounded-lg transition-colors", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-gray-100")}><span className="font-semibold text-[16px]">{getModelDisplayName()}</span><span className="text-gray-400 text-[10px] translate-y-px">▼</span></div>}
+                <ModelLabel provider="chatgpt" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
                 <button className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-50 rounded-full transition-colors", iconColor)}>
                     <Pencil className="w-5 h-5" />
                 </button>
@@ -124,7 +122,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
 
             {/* Messages */}
             <div data-chat-scroll className="flex-1 overflow-y-auto scrollbar-none">
-              <div className="mx-auto max-w-[760px] space-y-8 px-5 py-6">
+              <div className="mx-auto max-w-[760px] space-y-6 px-5 py-5">
                 {messages.map((message) => {
                     const isUser = message.isOwn;
 
@@ -134,7 +132,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
                             {!isUser && (
                                 <div className="max-w-[100%] pr-2">
                                     <div className="space-y-1">
-                                        <div data-chat-message className="text-[16px] leading-[1.6]">
+                                        <div data-chat-message data-reaction={message.reaction || undefined} className="text-[16px] leading-[1.6]">
                                             <EditableText
                                                 value={message.text}
                                                 displayValue={formatMessageText(message.text)}
@@ -168,7 +166,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
 
                             {/* User Layout */}
                             {isUser && (
-                                <div data-chat-message className={cn("max-w-[90%] px-5 py-3 rounded-[26px] text-[16px] leading-[1.5] mb-2", userBubble, userText)}>
+                                <div data-chat-message data-reaction={message.reaction || undefined} className={cn("max-w-[90%] px-5 py-3 rounded-[26px] text-[16px] leading-[1.5] mb-2", userBubble, userText)}>
                                     <EditableText
                                         value={message.text}
                                         onSave={(newText) => onUpdateMessage?.(message.id, newText)}
@@ -200,12 +198,12 @@ export function ChatGPTChat({ messages, appearance, aiModel, deviceView = 'mobil
                         <div className={cn("w-8 h-8 flex items-center justify-center cursor-pointer hover:bg-black/5 rounded-full transition-colors", iconColor)}>
                             <Mic className="w-6 h-6 stroke-[1.5]" />
                         </div>
-                        <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
-                            <AudioLines className="w-5 h-5 text-white stroke-[2]" />
+                        <div className="w-10 h-10 rounded-full bg-black dark:bg-white flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
+                            <AudioLines className="w-5 h-5 text-white dark:text-black stroke-[2]" />
                         </div>
                     </div>
                 </div>
-                <p className="mt-2 text-center text-[9px] text-muted-foreground">ChatGPT can make mistakes. Check important information.</p>
+                <p className="mt-2 text-center text-[11px] opacity-60">ChatGPT can make mistakes. Check important information.</p>
             </div>
             </section>
         </div>

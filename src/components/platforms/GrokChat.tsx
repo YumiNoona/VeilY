@@ -1,7 +1,7 @@
 import { Message, Person, AppearanceSettings, DeviceView } from "@/types/chat";
 import { cn } from "@/lib/utils";
 import { AlignJustify, Pencil, RotateCw, Copy, ThumbsUp, ThumbsDown, HelpCircle, Paperclip, Mic, Lightbulb, Search, Image, History, Settings } from "lucide-react";
-import { getAIModelDisplayName } from "@/lib/ai-models";
+import { AILogo, ModelLabel } from './AIIdentity';
 import { EditableText } from "@/components/ui/EditableText";
 
 interface ChatProps {
@@ -11,23 +11,21 @@ interface ChatProps {
     appearance: AppearanceSettings;
     deviceView?: DeviceView;
     aiModel?: string;
+    onAiModelChange?: (value: string) => void;
     onUpdateMessage?: (id: string, text: string) => void;
 }
 
-export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
+export function GrokChat({ messages, appearance, aiModel, onAiModelChange, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
     const bgColor = appearance.darkMode ? 'bg-black' : 'bg-white';
     const headerBg = appearance.darkMode ? 'bg-black' : 'bg-white';
     const textColor = appearance.darkMode ? 'text-[#e0e0e0]' : 'text-[#0D0D0D]';
-    const userBubble = appearance.darkMode ? 'bg-[#3a3a5c] border-[#4a4a6c]' : 'bg-white border-[#E5E5E5]';
+    const userBubble = appearance.darkMode ? 'bg-[#303030] border-[#404040]' : 'bg-white border-[#E5E5E5]';
     const userText = appearance.darkMode ? 'text-[#e0e0e0]' : 'text-[#2D2D2D]';
-    const inputBg = appearance.darkMode ? 'bg-[#2a2a4a] border-[#3a3a5c]' : 'bg-white border-gray-200';
+    const inputBg = appearance.darkMode ? 'bg-[#222222] border-[#303030]' : 'bg-white border-gray-200';
     const iconColor = appearance.darkMode ? 'text-[#b0b0b0]' : 'text-[#0D0D0D]';
     const isDesktop = deviceView === 'desktop';
 
-    // Format model name for display
-    const getModelDisplayName = () => {
-        return getAIModelDisplayName('grok', aiModel);
-    };
+
 
     // Helper to format text with bold and bullets (reuse from ChatGPT)
     const formatMessageText = (text: string) => {
@@ -92,7 +90,7 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
         <div className={cn("flex h-full font-sans", appearance.transparentBackground ? 'bg-transparent' : bgColor, textColor)}>
             {isDesktop && (
                 <aside className={cn("flex w-[216px] shrink-0 flex-col border-r p-3", appearance.darkMode ? "border-white/10 bg-[#0a0a0a]" : "border-black/10 bg-[#f7f7f7]")}>
-                    <div className="mb-4 flex items-center gap-2 px-2 py-1 text-lg font-bold"><span className="text-xl">𝕏</span> Grok</div>
+                    <div className="mb-4 flex items-center gap-2 px-2 py-1 text-lg font-bold"><AILogo provider="grok" dark={appearance.darkMode} size={24}/> Grok</div>
                     <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Pencil className="h-4 w-4" /> New chat</button>
                     <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Search className="h-4 w-4" /> Search</button>
                     <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Image className="h-4 w-4" /> Imagine</button>
@@ -106,11 +104,7 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
                 <div className="w-8 flex items-center justify-center">
                     <AlignJustify className={cn("w-6 h-6 stroke-[1.5]", iconColor)} />
                 </div>
-                <div className={cn("flex items-center gap-2 cursor-pointer px-2 py-1 rounded-lg transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
-                    <div className={cn("flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold", appearance.darkMode ? "bg-white text-black" : "bg-black text-white")}>G</div>
-                    <span className="font-semibold text-[16px]">{getModelDisplayName()}</span>
-                    <span className="text-gray-400 text-[10px] transform translate-y-[1px]">▼</span>
-                </div>
+                <ModelLabel provider="grok" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
                 <button className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-200 rounded-full transition-colors", iconColor)}>
                     <Pencil className="w-5 h-5" />
                 </button>
@@ -118,7 +112,7 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
 
             {/* Messages */}
             <div data-chat-scroll className="flex-1 overflow-y-auto scrollbar-none">
-              <div className="mx-auto max-w-[760px] space-y-8 px-5 py-6">
+              <div className="mx-auto max-w-[760px] space-y-6 px-5 py-5">
                 {messages.map((message) => {
                     const isUser = message.isOwn;
 
@@ -128,26 +122,26 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
                             {!isUser && (
                                 <div className="max-w-[100%] pr-2">
                                     <div className="space-y-1">
-                                        <div data-chat-message className="text-[16px] leading-[1.6]">
+                                        <div data-chat-message data-reaction={message.reaction || undefined} className="text-[16px] leading-[1.6]">
                                             <EditableText value={message.text} displayValue={formatMessageText(message.text)} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline className="block w-full" />
                                         </div>
                                     </div>
 
                                     {/* Action Buttons Row */}
                                     <div className="flex items-center gap-2 mt-2 text-gray-500">
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
+                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <RotateCw className="w-[18px] h-[18px] stroke-[1.5]" />
                                         </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
+                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <Copy className="w-[18px] h-[18px] stroke-[1.5]" />
                                         </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
+                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <ThumbsUp className="w-[18px] h-[18px] stroke-[1.5]" />
                                         </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
+                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <ThumbsDown className="w-[18px] h-[18px] stroke-[1.5]" />
                                         </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#2a2a4a]' : 'hover:bg-gray-200')}>
+                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <HelpCircle className="w-[18px] h-[18px] stroke-[1.5]" />
                                         </button>
                                     </div>
@@ -156,7 +150,7 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
 
                             {/* User Layout */}
                             {isUser && (
-                                <div data-chat-message className={cn("max-w-[85%] border px-4 py-3 rounded-[16px] text-[16px] leading-[1.5]", userBubble, userText)}>
+                                <div data-chat-message data-reaction={message.reaction || undefined} className={cn("max-w-[85%] border px-4 py-2.5 rounded-[22px] text-[16px] leading-[1.5]", userBubble, userText)}>
                                     <EditableText value={message.text} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline className="block" />
                                 </div>
                             )}
@@ -171,7 +165,7 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
                 <div className={cn("border rounded-[24px] px-4 py-3 shadow-sm", inputBg)}>
                     {/* Input Field */}
                     <div className="mb-3">
-                        <span className="text-[#9CA3AF] text-[15px]">Ask Anything</span>
+                        <span className="text-[#9CA3AF] text-[15px]">Ask anything</span>
                     </div>
 
                     {/* Buttons Row */}
@@ -179,18 +173,18 @@ export function GrokChat({ messages, appearance, aiModel, deviceView = 'mobile',
                             <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                 <Paperclip className="w-5 h-5 text-[#6B7280]" />
                             </button>
-                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#2a2a4a] border-[#3a3a5c]' : 'hover:bg-gray-100 border-gray-200')}>
+                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <circle cx="12" cy="12" r="10" />
                                     <path d="M12 6v6l4 2" />
                                 </svg>
-                                <span className="text-sm font-medium text-[#374151]">DeepSearch</span>
+                                <span className="text-[13px] font-medium">DeepSearch</span>
                             </button>
-                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#2a2a4a] border-[#3a3a5c]' : 'hover:bg-gray-100 border-gray-200')}>
+                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
                                 <Lightbulb className="w-4 h-4" />
-                                <span className="text-sm font-medium text-[#374151]">Think</span>
+                                <span className="text-[13px] font-medium">Think</span>
                             </button>
-                            <button className={cn("w-9 h-9 rounded-full flex items-center justify-center transition-colors", appearance.darkMode ? 'bg-[#3a3a5c] hover:bg-[#4a4a6c]' : 'bg-gray-100 hover:bg-gray-200')}>
+                            <button className={cn("ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors", appearance.darkMode ? 'bg-[#303030] hover:bg-[#404040]' : 'bg-gray-100 hover:bg-gray-200')}>
                                 <Mic className="w-5 h-5 text-[#6B7280]" />
                             </button>
                     </div>

@@ -1,10 +1,7 @@
 import React, { useEffect } from "react";
-import { Link, useLocation, Outlet } from "react-router-dom";
-import { cn } from "@/lib/utils";
+import { useLocation, Outlet } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
-import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { MessageSquare, Share2, Bot, MessageCircle, Crown, GalleryVerticalEnd, AtSign, Phone } from "lucide-react";
+import { MessageSquare, Share2, Bot, MessageCircle, GalleryVerticalEnd, AtSign, Phone } from "lucide-react";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { ProfileModal } from "@/components/modals/ProfileModal";
@@ -26,7 +23,6 @@ const EDITOR_TABS = [
 
 export const Layout = () => {
     const location = useLocation();
-    const { user, plan, setUpgradeModalOpen } = useAuth();
     
     const { updateAvailable, currentVersion, latestVersion, dismiss, releasesUrl } = useUpdateChecker();
     
@@ -37,7 +33,7 @@ export const Layout = () => {
     }, [location.pathname]);
 
     return (
-        <div className="h-screen bg-[#F9FAFB] flex flex-col font-sans overflow-hidden">
+        <div className="app-shell h-screen bg-[#F9FAFB] flex flex-col font-sans overflow-hidden">
             {isElectron() && <TitleBar />}
             <AuthModal />
             <UpgradeModal />
@@ -52,7 +48,7 @@ export const Layout = () => {
             />
             <Navbar />
 
-            <main className="flex-1 overflow-hidden relative">
+            <main className="min-h-0 flex-1 overflow-auto relative">
                 <Outlet />
                 
             </main>

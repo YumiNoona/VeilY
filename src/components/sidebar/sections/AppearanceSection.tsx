@@ -11,12 +11,14 @@ import { readFileAsDataURL } from "@/lib/image-utils";
 interface AppearanceSectionProps {
     appearance: AppearanceSettings;
     onAppearanceChange: (appearance: AppearanceSettings) => void;
-    mode?: 'default' | 'ai' | 'call';
+    mode?: 'default' | 'ai' | 'call' | 'email' | 'story';
 }
 
 export function AppearanceSection({ appearance, onAppearanceChange, mode = 'default' }: AppearanceSectionProps) {
     const isChat = mode === 'default';
     const isCall = mode === 'call';
+    const isStory = mode === 'story';
+    const isEmail = mode === 'email';
 
     const handleWallpaperUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -47,7 +49,7 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
             <AccordionContent className="px-3 pb-3 pt-1 space-y-3">
                 {/* Toggle Options */}
                 <div className="space-y-2">
-                    {!isCall && (
+                    {!isCall && !isStory && (
                         <div className="flex items-center justify-between py-1">
                             <Label htmlFor="dark-mode" className="text-sm">Dark mode</Label>
                             <Switch
@@ -58,8 +60,7 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                         </div>
                     )}
 
-                    {isChat && (
-                        <>
+                    {(isChat || isEmail || isStory) && (
                             <div className="flex items-center justify-between py-1">
                                 <Label htmlFor="show-timestamps" className="text-sm">Show timestamps</Label>
                                 <Switch
@@ -68,6 +69,9 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                                     onCheckedChange={(checked) => onAppearanceChange({ ...appearance, showTimestamps: checked })}
                                 />
                             </div>
+                    )}
+                    {isChat && (
+                        <>
                             <div className="flex items-center justify-between py-1">
                                 <Label htmlFor="is-typing" className="text-sm">Show typing indicator</Label>
                                 <Switch
@@ -100,22 +104,22 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                         </>
                     )}
 
-                    <div className="flex items-center justify-between py-1">
+                    {!isStory && <div className="flex items-center justify-between py-1">
                         <Label htmlFor="transparent-bg" className="text-sm">Transparent background</Label>
                         <Switch
                             id="transparent-bg"
                             checked={appearance.transparentBackground ?? false}
                             onCheckedChange={(checked) => onAppearanceChange({ ...appearance, transparentBackground: checked })}
                         />
-                    </div>
-                    {!isCall && (
+                    </div>}
+                    {(isChat || isEmail) && (
                         <div className="flex items-center justify-between py-1">
                             <Label htmlFor="time-format" className="text-sm">Time format</Label>
                             <Select
                                 value={appearance.use24HourFormat ? "24h" : "12h"}
                                 onValueChange={(value) => onAppearanceChange({ ...appearance, use24HourFormat: value === "24h" })}
                             >
-                                <SelectTrigger className="w-24 h-7 text-xs">
+                                <SelectTrigger className="w-32 h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -138,7 +142,7 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                 </div>
 
                 {/* Font / Typography */}
-                {!isCall && <div className="pt-2 border-t border-border">
+                {!isCall && !isStory && <div className="pt-2 border-t border-border">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2 flex items-center gap-1.5">
                         <Type className="w-3.5 h-3.5" /> Typography
                     </p>
@@ -146,13 +150,14 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                         <div className="flex items-center justify-between py-1">
                             <Label htmlFor="font-size" className="text-sm">Font size</Label>
                             <Select
-                                value={appearance.fontSize ?? 'sm'}
-                                onValueChange={(value) => onAppearanceChange({ ...appearance, fontSize: value as any })}
+                                value={appearance.fontSize ?? 'auto'}
+                                onValueChange={(value) => onAppearanceChange({ ...appearance, fontSize: value === 'auto' ? undefined : value as any })}
                             >
-                                <SelectTrigger className="w-24 h-7 text-xs">
+                                <SelectTrigger className="w-32 h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
+                                    <SelectItem value="auto">App default</SelectItem>
                                     <SelectItem value="xs">Extra Small</SelectItem>
                                     <SelectItem value="sm">Small</SelectItem>
                                     <SelectItem value="base">Medium</SelectItem>
@@ -163,13 +168,14 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                         <div className="flex items-center justify-between py-1">
                             <Label htmlFor="font-family" className="text-sm">Font style</Label>
                             <Select
-                                value={appearance.fontFamily ?? 'sans'}
-                                onValueChange={(value) => onAppearanceChange({ ...appearance, fontFamily: value as any })}
+                                value={appearance.fontFamily ?? 'auto'}
+                                onValueChange={(value) => onAppearanceChange({ ...appearance, fontFamily: value === 'auto' ? undefined : value as any })}
                             >
-                                <SelectTrigger className="w-24 h-7 text-xs">
+                                <SelectTrigger className="w-32 h-9 text-xs">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
+                                    <SelectItem value="auto">App default</SelectItem>
                                     <SelectItem value="sans">Sans</SelectItem>
                                     <SelectItem value="serif">Serif</SelectItem>
                                     <SelectItem value="mono">Mono</SelectItem>
@@ -183,7 +189,7 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                                     value={appearance.chatStyle ?? 'mixed'}
                                     onValueChange={(value) => onAppearanceChange({ ...appearance, chatStyle: value as any })}
                                 >
-                                    <SelectTrigger className="w-24 h-7 text-xs">
+                                    <SelectTrigger className="w-32 h-9 text-xs">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -230,8 +236,8 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                     </div>
                 )}
 
-                {/* Mobile Device Options - chat only */}
-                {isChat && (
+                {/* Mobile Device Options */}
+                {!isEmail && !isCall && (
                     <div className="pt-2 border-t border-border">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Device Options</p>
                         <div className="space-y-2">
@@ -258,7 +264,7 @@ export function AppearanceSection({ appearance, onAppearanceChange, mode = 'defa
                                     type="text"
                                     value={appearance.statusBarTime ?? '9:41'}
                                     onChange={(e) => onAppearanceChange({ ...appearance, statusBarTime: e.target.value })}
-                                    className="h-7 w-16 text-xs text-center"
+                                    className="h-9 w-24 text-xs text-center"
                                 />
                             </div>
                         </div>

@@ -1,3 +1,5 @@
+import { useDevice } from './StudioCanvas';
+import { BackIcon } from './platforms/shared';
 import React from "react";
 import { cn } from "@/lib/utils";
 import { AppearanceSettings, CallParticipant, CallPlatform, CallState, DeviceView } from "@/types/chat";
@@ -145,7 +147,7 @@ function ControlButton({ icon: Icon, label, platform, isMobile, danger = false, 
     return (
         <div className={cn("flex flex-col items-center", isMobile ? "min-w-0 flex-1 gap-0" : "min-w-12 gap-1.5")}>
             <div className={cn(
-                "flex items-center justify-center text-white shadow-sm",
+                "call-action flex items-center justify-center text-white shadow-sm",
                 isMobile ? "h-9 w-9" : "h-10 w-10",
                 platform === 'zoom' || platform === 'discord' ? "rounded-xl" : "rounded-full",
                 danger ? "bg-red-500" : active ? "bg-white text-zinc-900" : "bg-white/15 backdrop-blur-md",
@@ -161,6 +163,7 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
     const { platform, participants } = state;
     const meta = platformMeta[platform];
     const isMobile = deviceView === 'mobile';
+    const appleCall = useDevice() === 'ios' && platform === 'facetime';
     const speakingParticipant = participants.find(participant => participant.isSpeaking) ?? participants[0];
     const otherParticipants = participants.filter(participant => participant.id !== speakingParticipant?.id);
     const hasOpenPanel = state.showChatPanel || state.showParticipantPanel;
@@ -313,7 +316,15 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
                 platform === 'meet' && "border-b border-white/10 bg-[#202124]",
                 platform === 'facetime' && "bg-gradient-to-b from-black/45 to-transparent",
             )}>
-                {isMobile && <ArrowLeft className="h-5 w-5 shrink-0" />}
+                {appleCall ? <>
+                  <div className="min-w-0 flex-1"><div className="truncate font-semibold">{state.title || "FaceTime"}</div>
+                    <div className="text-xs text-white/70">{participants.length} people {state.showTimer && " · " + state.duration}</div>
+                  </div>
+                  {state.isRecording && <Disc size={16} className="text-red-400"/>}
+                  {state.isSignalLow && <SignalLow size={18}/>}
+                  <span className="rounded-full bg-[#ff3b30] px-5 py-2 text-sm font-semibold">Leave</span>
+                </> : <>
+                {isMobile && <BackIcon className="h-5 w-5 shrink-0" />}
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
                     {platform === 'whatsapp' || platform === 'discord'
                         ? <PlatformIcon platform={platform} className="h-[18px] w-[18px]" />
@@ -341,6 +352,7 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
                     )}
                     <MoreVertical className="h-5 w-5 text-white/80" />
                 </div>
+                </>}
             </div>
 
             {content}
@@ -388,16 +400,16 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
                 platform === 'meet' && "justify-between border-t border-white/10 bg-[#202124] px-5 pt-0",
             )}>
                 {platform === 'zoom' && !isMobile && (
-                    <div className="hidden items-center gap-2 text-[10px] text-white/60 md:flex">
+                    <div className="flex shrink-0 items-center gap-2 text-[10px] text-white/60">
                         <Lock className="h-3 w-3 text-emerald-400" /> Meeting secured
                     </div>
                 )}
-                {platform === 'meet' && !isMobile && <div className="hidden min-w-32 text-xs text-white/80 md:block"><div className="font-semibold">{state.title}</div><div className="mt-0.5 font-mono text-white/45">{state.meetingCode || 'abc-defg-hij'}</div></div>}
-                <div className={cn("flex w-full items-center justify-center", isMobile ? "gap-1" : "gap-3")}>
-                    {controlSets[platform].map(control => <ControlButton key={control.label} platform={platform} isMobile={isMobile} {...control} />)}
+                {platform === 'meet' && !isMobile && <div className="block min-w-32 text-xs text-white/80"><div className="font-semibold">{state.title}</div><div className="mt-0.5 font-mono text-white/45">{state.meetingCode || 'abc-defg-hij'}</div></div>}
+                <div className={cn("flex w-full items-center justify-center", isMobile ? "gap-1" : "gap-3", appleCall && "w-[260px] rounded-full bg-white/15 p-2")}>
+                    {controlSets[platform].filter(control => !appleCall || control.label !== "End").map(control => <ControlButton key={control.label} platform={platform} isMobile={isMobile} {...control} />)}
                 </div>
-                {platform === 'zoom' && !isMobile && <Settings className="hidden h-4 w-4 text-white/60 md:block" />}
-                {platform === 'meet' && !isMobile && <div className="hidden items-center gap-3 text-white/70 md:flex"><Info className="h-4 w-4" /><Users className="h-4 w-4" /><MessageCircle className="h-4 w-4" /><LayoutDashboard className="h-4 w-4" /></div>}
+                {platform === 'zoom' && !isMobile && <Settings className="block h-4 w-4 text-white/60" />}
+                {platform === 'meet' && !isMobile && <div className="flex items-center gap-3 text-white/70"><Info className="h-4 w-4" /><Users className="h-4 w-4" /><MessageCircle className="h-4 w-4" /><LayoutDashboard className="h-4 w-4" /></div>}
             </div>
 
             <Watermark isDark />

@@ -1,11 +1,12 @@
+import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
-import { useEmailState } from '@/hooks/useEmailState';
-import { Paperclip } from 'lucide-react';
+import type { EmailParticipant, EmailState } from '@/hooks/useEmailState';
+import { cn } from '@/lib/utils';
+import { ChevronLeft, Archive, ArrowLeft, ChevronDown, ExternalLink, FolderInput, Forward, Mail, MoreHorizontal, MoreVertical, OctagonAlert, Paperclip, Printer, Reply, ReplyAll, Star, Trash2, User, X } from 'lucide-react';
 import { Watermark } from '@/components/Watermark';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 import { toast } from 'sonner';
 
-type EmailState = ReturnType<typeof useEmailState>['state'];
 
 interface EmailPreviewProps {
     state: EmailState;
@@ -17,261 +18,134 @@ export interface EmailPreviewRef {
     getRef: () => React.RefObject<HTMLDivElement>;
 }
 
-/** Replaces **text** with black redacted boxes */
-const RedactedText: React.FC<{ text: string }> = ({ text }) => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/g);
-    return (
+const Redaction = ({ length }: { length: number }) => (
+    <span aria-label="Redacted" className="inline-block h-[1em] max-w-full rounded-sm bg-black align-middle"
+        style={{ width: Math.max(30, length * 7) }} />
+);
+
+const RedactedText = ({ text }: { text: string }) => (
+    <>{text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith('**') && part.endsWith('**')
+            ? <Redaction key={i} length={part.length - 4} />
+            : part
+    )}</>
+);
+
+const EmailCard = ({ state }: { state: EmailState }) => {
+    const { appearance, participants, emails, provider } = state;
+    const device = useDevice();
+    const mobile = device !== "desktop";
+    const gmail = provider === 'gmail';
+    const generic = provider === 'generic';
+    const dark = appearance.darkMode;
+    const muted = dark ? 'text-zinc-400' : 'text-[#5f6368]';
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+        hour12: !appearance.use24HourFormat,
+    });
+    const date = (value: string) => {
+        const time = new Date(value);
+        return appearance.showTimestamps && Number.isFinite(time.getTime()) ? formatter.format(time) : '';
+    };
+    const bodyStyle = {
+        fontSize: appearance.fontSize && ({ xs: 12, sm: 14, base: 16, lg: 18 })[appearance.fontSize],
+        fontFamily: appearance.fontFamily && ({
+            sans: 'Arial, sans-serif', serif: 'Georgia, serif', mono: 'monospace',
+        })[appearance.fontFamily],
+    };
+    const contact = (person: EmailParticipant, showAddress = true) => (
         <>
-            {parts.map((part, i) => {
-                if (part.startsWith('**') && part.endsWith('**')) {
-                    const inner = part.slice(2, -2);
-                    return (
-                        <span
-                            key={i}
-                            className="inline-block bg-black text-black select-none rounded-sm mx-0.5"
-                            style={{ minWidth: Math.max(30, inner.length * 7) }}
-                        >
-                            {inner}
-                        </span>
-                    );
-                }
-                return <span key={i}>{part}</span>;
-            })}
+            {person.redactName ? <Redaction length={person.name.length} /> : person.name}
+            {showAddress && <span className="font-normal"> {person.redactEmail
+                ? <Redaction length={person.email.length} />
+                : <>&lt;{person.email}&gt;</>}</span>}
         </>
     );
-};
+    const attachment = state.attachment && <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-[13px]">
+        <Paperclip size={16} className="shrink-0" /><span><RedactedText text={state.attachment} /></span>
+    </div>;
+    const subject = <RedactedText text={state.subject} />;
 
-/** Formats ISO datetime to readable email format */
-const formatEmailDate = (dt: string): string => {
-    try {
-        const d = new Date(dt);
-        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const hours = d.getHours();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        const h = hours % 12 || 12;
-        const min = d.getMinutes().toString().padStart(2, '0');
-        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} ${h}:${min}:00 ${ampm} +0000`;
-    } catch {
-        return dt;
-    }
-};
-
-const EmailCard: React.FC<{ state: EmailState }> = ({ state }) => {
-    // For the header we use the first email's sender and recipients
-    const firstEmail = state.emails[0];
-    const fromP = state.participants.find(p => p.id === firstEmail?.fromParticipantId) || state.participants[0];
-    const toParticipants = state.participants.filter(p => p.id !== fromP?.id);
-
-    const renderName = (p: typeof fromP) => {
-        if (!p) return '';
-        return p.redactName ? <span className="inline-block bg-black text-black rounded-sm px-2">{p.name}</span> : <>{p.name}</>;
-    };
-
-    const renderEmail = (p: typeof fromP) => {
-        if (!p) return '';
-        return p.redactEmail ? <span className="inline-block bg-black text-black rounded-sm px-2">{p.email}</span> : <>&lt;{p.email}&gt;</>;
-    };
-
-    if (state.provider === 'gmail') {
-        return (
-            <div
-                className="bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden"
-                style={{ width: 600, fontFamily: '"Google Sans", Roboto, sans-serif' }}
-            >
-                {/* Gmail Style Header */}
-                <div className="px-6 pt-6 pb-4">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold text-lg">
-                            {fromP?.name[0] || 'G'}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
-                                <span className="font-bold text-sm text-gray-900">{renderName(fromP)}</span>
-                                <span className="text-[11px] text-gray-500">{firstEmail ? formatEmailDate(firstEmail.dateTime).split(' ').slice(0, 4).join(' ') : ''}</span>
-                            </div>
-                            <div className="text-[12px] text-gray-500 truncate">
-                                to {toParticipants.map((p, i) => (
-                                    <span key={p.id}>{i > 0 && ', '}{p.name}</span>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                    <h1 className="text-xl font-medium text-gray-900 mb-4 ml-1">
-                        <RedactedText text={state.subject} />
-                    </h1>
-                </div>
-
-                <div className="px-6 pb-8 ml-1">
-                    <div className="text-[14px] text-gray-800 leading-[1.5] whitespace-pre-wrap">
-                        {state.emails.map((email, idx) => {
-                            const sender = state.participants.find(p => p.id === email.fromParticipantId);
-                            return (
-                                <div key={email.id} className={idx > 0 ? 'mt-8 pt-8 border-t border-gray-100' : ''}>
-                                    <div className="mb-4">
-                                        {email.body.split('\n').map((line, li) => (
-                                            <p key={li} className={line === '' ? 'h-3' : 'mb-1'}>
-                                                {line !== '' && <RedactedText text={line} />}
-                                            </p>
-                                        ))}
-                                    </div>
-                                    {state.attachment && idx === 0 && (
-                                        <div className="mt-6 p-3 border border-gray-200 rounded-lg flex items-center gap-3 w-fit bg-gray-50/50">
-                                            <div className="w-8 h-8 bg-red-100 rounded flex items-center justify-center">
-                                                <Paperclip className="w-4 h-4 text-red-600" />
-                                            </div>
-                                            <div className="text-xs">
-                                                <p className="font-medium text-gray-700 underline"><RedactedText text={state.attachment} /></p>
-                                                <p className="text-gray-400">1.2 MB</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (state.provider === 'outlook') {
-        return (
-            <div
-                className="bg-white rounded-md shadow-2xl border border-gray-300 overflow-hidden"
-                style={{ width: 620, fontFamily: '"Segoe UI", sans-serif' }}
-            >
-                {/* Outlook Header */}
-                <div className="bg-[#0078d4] px-4 py-2 flex items-center justify-between text-white">
-                    <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-white/20 rounded-sm flex items-center justify-center">
-                            <span className="font-bold text-xs">O</span>
-                        </div>
-                        <span className="text-sm font-semibold">Outlook</span>
-                    </div>
-                </div>
-
-                <div className="p-6">
-                    <h1 className="text-2xl font-light text-gray-900 mb-6 border-b pb-4">
-                        <RedactedText text={state.subject} />
-                    </h1>
-
-                    <div className="flex items-start gap-3 mb-6">
-                        <div className="w-10 h-10 rounded-full bg-[#0078d4] flex items-center justify-center text-white font-semibold">
-                            {fromP?.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-                        </div>
-                        <div className="flex-1">
-                            <div className="font-bold text-[15px]">{renderName(fromP)} &lt;{fromP?.email}&gt;</div>
-                            <div className="text-[13px] text-gray-600 mt-0.5">
-                                To: {toParticipants.map((p, i) => (
-                                    <span key={p.id}>{i > 0 && '; '}{p.name} &lt;{p.email}&gt;</span>
-                                ))}
-                            </div>
-                            <div className="text-[12px] text-gray-500 mt-1">{firstEmail ? formatEmailDate(firstEmail.dateTime) : ''}</div>
-                        </div>
-                    </div>
-
-                    <div className="text-[15px] text-gray-800 leading-relaxed whitespace-pre-wrap min-h-[200px]">
-                        {state.emails[0]?.body.split('\n').map((line, li) => (
-                            <p key={li} className={line === '' ? 'h-4' : 'mb-1'}>
-                                {line !== '' && <RedactedText text={line} />}
-                            </p>
-                        ))}
-                    </div>
-
-                    {state.attachment && (
-                        <div className="mt-8 pt-4 border-t border-gray-100 italic text-[13px] text-gray-500 flex items-center gap-2">
-                            <Paperclip className="w-4 h-4" />
-                            <span>Attachment: </span>
-                            <span className="text-[#0078d4] hover:underline cursor-pointer font-medium"><RedactedText text={state.attachment} /></span>
-                        </div>
-                    )}
-                </div>
-            </div>
-        );
-    }
-
-    // Generic (Matched to user's provided reference image)
     return (
-        <div
-            className="bg-white p-12 shadow-sm"
-            style={{ width: 680, fontFamily: 'Georgia, serif' }}
-        >
-            {/* Header Table */}
-            <table className="text-[15px] leading-[22px] text-gray-900 w-full mb-4" style={{ borderCollapse: 'collapse' }}>
-                <tbody>
-                    <tr>
-                        <td className="pr-4 py-0.5 font-bold text-right" style={{ width: 120 }}>From:</td>
-                        <td className="py-0.5">
-                            {renderName(fromP)} {renderEmail(fromP)}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td className="pr-4 py-0.5 font-bold text-right">To:</td>
-                        <td className="py-0.5">
-                            {toParticipants.length > 0 ? (
-                                <>"{renderName(toParticipants[0])}" {renderEmail(toParticipants[0])}</>
-                            ) : (
-                                <span className="text-gray-400">...</span>
-                            )}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td className="pr-4 py-0.5 font-bold text-right">Subject:</td>
-                        <td className="py-0.5"><RedactedText text={state.subject} /></td>
-                    </tr>
-                    {firstEmail && (
-                        <tr>
-                            <td className="pr-4 py-0.5 font-bold text-right">Date:</td>
-                            <td className="py-0.5">{formatEmailDate(firstEmail.dateTime)}</td>
-                        </tr>
-                    )}
-                    {state.attachment && (
-                        <tr>
-                            <td className="pr-4 py-0.5 font-bold text-right">Attachment:</td>
-                            <td className="py-0.5">
-                                <span className="text-blue-600 underline cursor-pointer">
-                                    <RedactedText text={state.attachment} />
-                                </span>
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-
-            {/* Thick Black Divider line match user image */}
-            <div className="border-t-[2px] border-black mt-2 mb-8" />
-
-            {/* Bodies */}
-            <div className="space-y-8">
-                {state.emails.map((email, idx) => {
-                    const sender = state.participants.find(p => p.id === email.fromParticipantId);
-                    return (
-                        <div key={email.id}>
-                            {idx > 0 && sender && (
-                                <p className="text-[13px] text-gray-500 mb-4 italic opacity-80">
-                                    · {sender.redactName
-                                        ? <span className="inline-block bg-black text-black rounded-sm px-1">{sender.name}</span>
-                                        : sender.name
-                                    } on {formatEmailDate(email.dateTime)} wrote:
-                                </p>
-                            )}
-                            <div className="text-[16px] text-gray-900 leading-[1.6] whitespace-pre-wrap">
-                                {email.body.split('\n').map((line, li) => (
-                                    <p key={li} className={line === '' ? 'h-4' : 'mb-1'}>
-                                        {line !== '' && <RedactedText text={line} />}
-                                    </p>
-                                ))}
+        <article className={cn('rounded-xl [overflow-wrap:anywhere]', mobile ? device === 'ios' ? 'w-[375px]' : 'w-[392px]' : 'w-[640px]',
+            dark ? 'text-zinc-100' : 'text-[#202124]',
+            !appearance.transparentBackground && (dark ? 'bg-[#202124]' : 'bg-white'),
+            mobile ? 'p-4' : generic ? 'p-10' : 'p-5')}
+            style={{ fontFamily: generic ? 'Georgia, serif' : gmail ? 'Roboto, Arial, sans-serif' : '"Segoe UI", sans-serif' }}>
+            {!generic && <>
+                {mobile && <div className={cn("mb-6 flex items-center gap-5", !gmail && "text-[#0f6cbd]")}>
+                    {device === "ios" ? <ChevronLeft size={24}/> : <ArrowLeft size={22}/>}
+                    <span className="flex-1"/><Archive size={20}/><Trash2 size={20}/><Mail size={20}/>
+                    {device === "ios" ? <MoreHorizontal/> : <MoreVertical/>}
+                </div>}
+                {gmail && !mobile && <div className={cn('mb-6 flex items-center gap-5', muted)}>
+                    <ArrowLeft size={19} /><Archive size={18} /><OctagonAlert size={18} /><Trash2 size={18} />
+                    <span className="h-5 border-l border-current opacity-30" />
+                    <Mail size={18} /><FolderInput size={18} /><MoreVertical size={18} />
+                </div>}
+                <div className={cn('flex items-start gap-3 pb-4', !gmail && 'border-b border-current/20')}>
+                    <h1 className={cn('min-w-0 flex-1 text-[22px] leading-7', !gmail && 'font-semibold')}>
+                        {subject}
+                        {gmail && <span className={cn('ml-3 inline-flex items-center gap-1 rounded px-1 text-xs align-middle', dark ? 'bg-zinc-700' : 'bg-[#e0e0e0]')}>Inbox <X size={11} /></span>}
+                    </h1>
+                    {gmail && mobile && <Star size={20}/>}
+                    {gmail && !mobile && <><Printer size={18} /><ExternalLink size={18} /></>}
+                </div>
+            </>}
+            {emails.map((email, index) => {
+                const sender = participants.find(p => p.id === email.fromParticipantId) ?? participants[0];
+                const recipients = participants.filter(p => p.id !== sender?.id);
+                const to = recipients.map((person, i) => (
+                    <React.Fragment key={person.id}>{i > 0 && ', '}{contact(person, !gmail)}</React.Fragment>
+                ));
+                return (
+                    <section key={email.id} className={cn('py-4', index > 0 && 'border-t border-current/20')}>
+                        {generic ? (
+                            <div className="mb-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-b-2 border-current pb-4 text-[15px]">
+                                <strong>From</strong><span>{sender && contact(sender)}</span>
+                                <strong>To</strong><span>{to}</span>
+                                {!index && <><strong>Subject</strong><span>{subject}</span></>}
+                                {date(email.dateTime) && <><strong>Date</strong><span>{date(email.dateTime)}</span></>}
+                                {!index && state.attachment && <><strong>Attachment</strong><u><RedactedText text={state.attachment} /></u></>}
                             </div>
+                        ) : (
+                            <header className="mb-4 flex items-start gap-3">
+                                <div className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-white', gmail ? 'bg-[#7e57c2]' : 'bg-[#0f6cbd]')}>
+                                    {sender && !sender.redactName ? sender.name.charAt(0).toUpperCase() : <User size={19} />}
+                                </div>
+                                <div className="min-w-0 flex-1 text-sm">
+                                    <strong>{sender && contact(sender)}</strong>
+                                    <div className={cn('mt-0.5 text-xs', muted)}>{gmail ? 'to ' : 'To  '}{to}
+                                        {gmail && <ChevronDown size={12} className="ml-1 inline" />}
+                                    </div>
+                                    {(!gmail || mobile) && <div className={cn('mt-1 text-xs', muted)}>{date(email.dateTime)}</div>}
+                                </div>
+                                <div className={cn('flex items-center gap-3', muted)}>
+                                    {gmail && !mobile && <><span className="text-xs">{date(email.dateTime)}</span><Star size={17} /></>}
+                                    <Reply size={18} />
+                                    {mobile ? <MoreHorizontal size={18}/> : gmail ? <MoreVertical size={18} /> : <><ReplyAll size={18} /><Forward size={18} className="text-[#0f6cbd]" /><MoreHorizontal size={18} /></>}
+                                </div>
+                            </header>
+                        )}
+                        <div className={cn('whitespace-pre-wrap leading-[1.5]', gmail && !mobile && 'ml-[52px] text-[14px]', !generic && !gmail && 'text-[15px]')} style={bodyStyle}>
+                            <RedactedText text={email.body} />
                         </div>
-                    );
-                })}
-            </div>
-        </div>
+                        {!generic && !index && <div className={gmail && !mobile ? 'ml-[52px]' : ''}>{attachment}</div>}
+                    </section>
+                );
+            })}
+            {!emails.length && generic && <h1>{subject}</h1>}
+            {!generic && <div className={cn('mt-3 flex gap-2 text-sm font-medium', gmail && !mobile && 'ml-[52px]')}>
+                {['Reply', 'Forward'].map((label, i) => <div key={label} className={cn('flex items-center gap-2 border border-current/40 px-4 py-2', gmail ? 'rounded-full' : 'rounded')}>
+                    {i ? <Forward size={16} /> : <Reply size={16} />}{label}
+                </div>)}
+            </div>}
+        </article>
     );
 };
 
 export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>(({ state }, ref) => {
+    const device = useDevice();
     const captureRef = useRef<HTMLDivElement>(null);
 
     React.useImperativeHandle(ref, () => ({
@@ -301,10 +175,10 @@ export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>
     }));
 
     return (
-        <div ref={captureRef} data-export-root className="inline-block p-8">
+        <div ref={captureRef} data-export-root data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" ? "p-4" : ""}>
             <div className="relative">
                 <EmailCard state={state} />
-                <Watermark isDark={false} />
+                <Watermark isDark={state.appearance.darkMode} />
             </div>
         </div>
     );

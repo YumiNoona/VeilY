@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSocialPostState, SocialPlatform, ThreadItem } from '@/hooks/useSocialPostState';
 import { formatMetric } from '@/lib/utils';
-import { SOCIAL_TEMPLATES } from '@/lib/templates';
+import { SOCIAL_TEMPLATES } from '@/lib/templates/template_files/social';
 import { v4 as uuidv4 } from 'uuid';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -131,7 +131,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
         const newItem: ThreadItem = {
             id: uuidv4(),
             parentId,
-            author: { name: 'New User', handle: 'user123', avatar: 'https://github.com/shadcn.png', verified: false },
+            author: { name: 'New User', handle: 'user123', avatar: '/avatars/maya-chen.png', verified: false },
             content: { text: 'Adding a new thought here...', image: null, date: new Date() },
             metrics: { likes: '0' },
             depth: type === 'reply' ? 1 : 0,
@@ -162,10 +162,10 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
     };
 
     return (
-        <aside className="w-full lg:w-[450px] bg-sidebar-bg border-r border-sidebar-border h-full flex flex-col overflow-hidden">
+        <div className="editor-settings flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
-                <div className="flex items-center gap-1.5 flex-1 line-clamp-1">
-                    <Select onValueChange={(val) => {
+                <div className="flex items-center gap-1.5 min-w-0 flex-1 line-clamp-1">
+                    <Select value="" onValueChange={(val) => {
                         const template = SOCIAL_TEMPLATES[val as keyof typeof SOCIAL_TEMPLATES];
                         if (template) loadTemplate(template);
                     }}>
@@ -585,6 +585,6 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
 
                 </Accordion>
             </div>
-        </aside>
+        </div>
     );
 };

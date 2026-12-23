@@ -11,7 +11,8 @@ import { AppearanceSection } from "./sidebar/sections/AppearanceSection";
 import { AIModelSection } from "./sidebar/sections/AIModelSection";
 import { CallSection } from "./sidebar/sections/CallSection";
 import { CallPlatformSection } from "./sidebar/sections/CallPlatformSection";
-import { CHAT_TEMPLATES, AI_CHAT_TEMPLATES } from "@/lib/templates";
+import { CHAT_TEMPLATES } from "@/lib/templates/template_files/chat";
+import { AI_CHAT_TEMPLATES } from "@/lib/templates/template_files/ai";
 import { SmartFillModal } from "./modals/SmartFillModal";
 import {
   Select,
@@ -64,7 +65,7 @@ interface SidebarProps {
   onCallToggleRecording?: () => void;
   onPlatformChange: (platform: ChatState['platform']) => void;
   onChatTypeChange: (type: ChatType) => void;
-  onAddMessage: (text: string, isOwn: boolean, image?: string) => void;
+  onAddMessage: (text: string, isOwn: boolean, image?: string, isVoiceNote?: boolean, voiceDuration?: string, senderId?: string) => void;
   onRemoveMessage: (id: string) => void;
   onUpdatePerson: (person: Person) => void;
   onUpdateMessage: (id: string, newText: string, newTimestamp?: Date, newImage?: string, isOwn?: boolean) => void;
@@ -111,11 +112,11 @@ export function Sidebar({
   const [isSmartFillOpen, setIsSmartFillOpen] = React.useState(false);
 
   return (
-      <aside className="w-full md:w-[390px] xl:w-[430px] h-[48%] md:h-full shrink-0 bg-sidebar-bg border-b md:border-b-0 md:border-r border-sidebar-border flex flex-col">
+      <div className="editor-settings flex min-h-0 flex-1 flex-col">
         <div className="shrink-0 border-b border-sidebar-border p-3">
           <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 flex-1">
-            <Select onValueChange={(val) => {
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <Select value="" onValueChange={(val) => {
               if (mode === 'call') {
                 const preset = CALL_PRESETS[val as keyof typeof CALL_PRESETS];
                 if (preset) {
@@ -342,13 +343,14 @@ export function Sidebar({
               <AIModelSection
                 platform={chatState.platform}
                 onPlatformChange={onPlatformChange}
-                model={chatState.aiModel || 'gpt-5.6-sol'}
+                model={chatState.aiModel ?? ''}
                 onModelChange={onAiModelChange || (() => { })}
               />
             )}
 
             {mode !== 'call' && (
               <MessagesSection
+                group={chatState.chatType === "group"}
                 messages={chatState.messages}
                 people={chatState.people}
                 mode={mode}
@@ -367,6 +369,6 @@ export function Sidebar({
             />
           </Accordion>
         </div>
-      </aside>
+      </div>
   );
 }

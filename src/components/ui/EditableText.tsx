@@ -45,6 +45,7 @@ export const EditableText: React.FC<EditableTextProps> = ({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.nativeEvent.isComposing) return;
         if (e.key === 'Enter' && (!multiline || e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             handleBlur();
@@ -94,6 +95,11 @@ export const EditableText: React.FC<EditableTextProps> = ({
 
     return (
         <span
+            role="button"
+            tabIndex={0}
+            onKeyDown={event => {
+                if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setIsEditing(true); }
+            }}
             onClick={() => setIsEditing(true)}
             className={cn(
                 "cursor-text hover:bg-black/5 dark:hover:bg-white/5 rounded transition-colors inline-block min-w-[1ch]",

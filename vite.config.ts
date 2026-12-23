@@ -4,7 +4,7 @@ import path from "node:path";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    base: './',
+    base: process.env.TAURI_ENV_PLATFORM ? './' : '/',
     server: {
       host: "::",
       port: 8080,

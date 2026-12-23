@@ -7,7 +7,7 @@ const UpgradeSuccess = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-100px)] px-4">
+        <div className="flex flex-col items-center justify-center min-h-full p-4">
             <div className="w-full max-w-md bg-white border border-border shadow-xl rounded-2xl p-8 text-center animate-in zoom-in-95 duration-500">
                 <div className="flex flex-col items-center gap-6 py-6">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
@@ -19,7 +19,7 @@ const UpgradeSuccess = () => {
                     </div>
                     <Button
                         className="w-full mt-4 bg-zinc-950 hover:bg-zinc-800 text-white font-semibold"
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate('/app')}
                     >
                         Start Creating
                     </Button>

@@ -36,6 +36,7 @@ export interface Message {
   timestamp: Date;
   isOwn: boolean;
   image?: string;
+  reaction?: string;
   isVoiceNote?: boolean;
   voiceDuration?: string;
 }
@@ -53,6 +54,7 @@ export interface AppearanceSettings {
   statusText?: string;
   // Wallpaper
   wallpaperUrl?: string;
+  inboxOverrides?: Record<string, {name?: string; snippet?: string}>;
   transparentBackground: boolean;
   isTyping: boolean;
   // Typography
@@ -69,6 +71,7 @@ export interface ChatState {
   messages: Message[];
   appearance: AppearanceSettings;
   aiModel?: string;
+  modelLabels?: Partial<Record<Platform, string>>;
 }
 export type CallPlatform = 'whatsapp' | 'discord' | 'facetime' | 'zoom' | 'meet';
 export type CallLayout = 'grid' | 'speaker' | 'sidebar';
@@ -84,6 +87,7 @@ export interface CallParticipant {
 }
 
 export interface CallState {
+  appearance?: AppearanceSettings;
   platform: CallPlatform;
   participants: CallParticipant[];
   title: string;

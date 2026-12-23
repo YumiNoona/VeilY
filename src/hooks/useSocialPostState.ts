@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import { createEditorDraft } from "./useEditorDraft";
+import { useCallback } from "react";
 import { toast } from 'sonner';
 import { socialScenarios } from './scenarios/social';
 import { getAvatarUrl } from '@/lib/avatar-utils';
@@ -64,8 +65,8 @@ const defaultState: SocialPostState = {
     verified: false,
   },
   content: {
-    text: "The first rain after a week of heat. Pune needed this.",
-    image: 'https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=1200&h=900&fit=crop',
+    text: "Pune at sunset. A quiet moment above the city.",
+    image: '/stories/rooftop-evening.png',
     date: new Date(),
   },
   metrics: {
@@ -81,69 +82,20 @@ const defaultState: SocialPostState = {
   threadItems: [],
 };
 
-const hydrateState = (): SocialPostState => {
-  try {
-    const saved = localStorage.getItem('veily_social_state');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.content?.text?.includes("designers if you haven't tried Veily")) {
-        return defaultState;
-      }
-      // Revive dates safely
-      if (parsed.content?.date) {
-          parsed.content.date = new Date(parsed.content.date);
-      }
-      // Revive thread dates safely
-      if (Array.isArray(parsed.threadItems)) {
-        parsed.threadItems = parsed.threadItems.map((item: any) => ({
-          ...item,
-          content: { 
-              ...item.content, 
-              date: item.content?.date ? new Date(item.content.date) : new Date() 
-          }
-        }));
-      }
-      return { ...defaultState, ...parsed };
-    }
-  } catch (error) {
-    console.warn('Unable to restore social post settings:', error);
-  }
-  return defaultState;
-};
+const useDraft = createEditorDraft<SocialPostState>('SocialPost');
 
 export const useSocialPostState = () => {
-  const [state, setState] = useState<SocialPostState>(hydrateState);
+  const [state, setState, studio] = useDraft(defaultState);
 
   // Auto-save
-  React.useEffect(() => {
-    const persistableState: SocialPostState = {
-      ...state,
-      content: {
-        ...state.content,
-        image: state.content.image?.startsWith('data:') ? null : state.content.image,
-      },
-      threadItems: state.threadItems.map(item => ({
-        ...item,
-        content: {
-          ...item.content,
-          image: item.content.image?.startsWith('data:') ? null : item.content.image,
-        },
-      })),
-    };
 
-    try {
-      localStorage.setItem('veily_social_state', JSON.stringify(persistableState));
-    } catch (error) {
-      console.warn('Unable to persist social post settings:', error);
-    }
-  }, [state]);
 
   const handleResetState = () => {
     setState(defaultState);
   };
 
   const setPlatform = useCallback((platform: SocialPlatform) =>
-    setState(prev => prev.platform === platform ? prev : ({ ...prev, platform })), []);
+    setState(prev => prev.platform === platform ? prev : ({ ...prev, platform })), [setState]);
 
   const setAuthor = (author: Partial<SocialPostState['author']>) => 
     setState(prev => ({ ...prev, author: { ...prev.author, ...author } }));
@@ -200,6 +152,7 @@ export const useSocialPostState = () => {
   };
 
   return {
+    studio,
     state,
     setPlatform,
     setAuthor,

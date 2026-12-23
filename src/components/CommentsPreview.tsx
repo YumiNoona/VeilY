@@ -1,3 +1,5 @@
+import { FeedHeader } from './FeedHeader';
+import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
 import { useCommentState } from '@/hooks/useCommentState';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,7 @@ export interface CommentsPreviewRef {
 
 export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPreviewProps>(({ state }, ref) => {
     const previewRef = useRef<HTMLDivElement>(null);
+    const device = useDevice();
 
 
     React.useImperativeHandle(ref, () => ({
@@ -68,22 +71,20 @@ export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPrev
     };
 
     return (
-        <main className="flex-1 h-full bg-gray-50/50 dark:bg-[#09090b] flex flex-col overflow-hidden relative">
-            <div className="flex-1 overflow-auto flex items-center justify-center p-8">
-                <div
-                    ref={previewRef}
-                    data-export-root
-                    data-export-theme={state.config.theme}
-                    className="transition-all duration-300 ease-in-out"
-                    // Add some spacing around the preview for export capture
-                    style={{ padding: '2rem' }}
-                >
-                    <div className="relative">
-                        {renderPlatformPreview()}
-                        <Watermark isDark={state.config.theme === 'dark'} />
-                    </div>
-                </div>
+        <div
+            ref={previewRef}
+            data-export-root
+            data-export-theme={state.config.theme}
+            className="[overflow-wrap:anywhere]"
+            style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, tiktok: 400, youtube: 800 })[state.platform] + 32,
+            }}
+        >
+            <div className={device === "desktop" ? "relative p-4" : "relative"}>
+                <FeedHeader platform={state.platform} dark={state.config.theme === "dark"} comments />
+                {renderPlatformPreview()}
+                <Watermark isDark={state.config.theme === 'dark'} />
             </div>
-        </main>
+        </div>
+
     );
 });

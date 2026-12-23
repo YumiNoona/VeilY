@@ -31,10 +31,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 interface MessagesSectionProps {
+    group?: boolean;
     messages: Message[];
     people: Person[];
     mode?: 'default' | 'ai';
-    onAddMessage: (text: string, isOwn: boolean, image?: string, isVoiceNote?: boolean, voiceDuration?: string) => void;
+    onAddMessage: (text: string, isOwn: boolean, image?: string, isVoiceNote?: boolean, voiceDuration?: string, senderId?: string) => void;
     onRemoveMessage: (id: string) => void;
     onUpdateMessage: (id: string, newText: string, newTimestamp?: Date, newImage?: string, isOwn?: boolean) => void;
     onReorderMessages?: (newMessages: Message[]) => void;
@@ -43,6 +44,7 @@ interface MessagesSectionProps {
 
 export function MessagesSection({
     messages,
+    group,
     people,
     mode = 'default',
     onAddMessage,
@@ -51,6 +53,9 @@ export function MessagesSection({
     onReorderMessages,
     onBulkImport,
 }: MessagesSectionProps) {
+    const [senderId, setSenderId] = useState('user');
+    const contacts = people.filter(person => person.id !== 'friend');
+    const activeSender = group && contacts.some(person => person.id === senderId) ? senderId : 'user';
     const [newMessage, setNewMessage] = useState("");
     const [isOwnMessage, setIsOwnMessage] = useState(true);
     const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
@@ -67,7 +72,7 @@ export function MessagesSection({
     const [tempTime, setTempTime] = useState<string>("");
 
     const sensors = useSensors(
-        useSensor(PointerSensor),
+        useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
         })
@@ -91,7 +96,8 @@ export function MessagesSection({
                 isOwnMessage, 
                 messageImage || undefined,
                 isVoiceNote,
-                voiceDuration
+                voiceDuration,
+                activeSender
             );
             setNewMessage("");
             setMessageImage(null);
@@ -162,7 +168,7 @@ export function MessagesSection({
 
     const getDateValue = (timestamp: Date) => {
         const d = timestamp instanceof Date ? timestamp : new Date(timestamp);
-        return d.toISOString().split('T')[0];
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     };
 
     const getTimeValue = (timestamp: Date) => {
@@ -240,6 +246,14 @@ export function MessagesSection({
                         </div>
                     )}
 
+                    {group && !isOwnMessage && contacts.length > 1 && (
+                        <select aria-label="Message sender" value={activeSender}
+                            onChange={event => setSenderId(event.target.value)}
+                            className="h-10 w-full rounded-lg border bg-background px-3 text-sm">
+                            {contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+                        </select>
+                    )}
+
                     {/* Image Preview */}
                     {messageImage && (
                         <div className="relative inline-block">
@@ -259,15 +273,15 @@ export function MessagesSection({
                                 placeholder="Duration (e.g. 0:45)"
                                 value={voiceDuration}
                                 onChange={(e) => setVoiceDuration(e.target.value)}
-                                className="flex-1 h-9 text-sm border-blue-400 focus:ring-blue-400"
+                                className="min-w-0 flex-1 h-9 text-sm border-blue-400 focus:ring-blue-400"
                             />
                         ) : (
                             <Input
                                 placeholder={mode === 'ai' ? "Add a message..." : "Type a message..."}
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                                className="flex-1 h-9 text-sm"
+                                onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSendMessage()}
+                                className="min-w-0 flex-1 h-9 text-sm"
                             />
                         )}
                         <input
@@ -282,6 +296,7 @@ export function MessagesSection({
                                 <Button
                                     size="icon"
                                     variant="outline"
+                                    aria-label="Attach an image"
                                     onClick={() => imageInputRef.current?.click()}
                                     className="h-9 w-9"
                                     disabled={isVoiceNote}
@@ -299,7 +314,7 @@ export function MessagesSection({
                                 </Button>
                             </div>
                         )}
-                        <Button size="icon" onClick={handleSendMessage} className="flex-shrink-0 h-9 w-9">
+                        <Button aria-label="Add message" size="icon" onClick={handleSendMessage} className="flex-shrink-0 h-9 w-9">
                             <Plus className="w-4 h-4" />
                         </Button>
                     </div>
@@ -328,7 +343,7 @@ export function MessagesSection({
                 </div>
 
                 {/* Message List */}
-                <div className="space-y-2 max-h-[400px] overflow-y-auto scrollbar-thin pr-1">
+                <div className="space-y-2 md:max-h-[400px] md:overflow-y-auto scrollbar-thin pr-1">
                     <DndContext
                         sensors={sensors}
                         collisionDetection={closestCenter}
@@ -343,6 +358,7 @@ export function MessagesSection({
                                     key={message.id}
                                     message={message}
                                     people={people}
+                                    reactTo={reaction => onReorderMessages?.(messages.map(m => m.id === message.id ? {...m,reaction} : m))}
                                     mode={mode}
                                     onUpdateMessage={onUpdateMessage}
                                     onRemoveMessage={onRemoveMessage}
@@ -369,6 +385,7 @@ export function MessagesSection({
 }
 
 interface SortableMessageItemProps {
+    reactTo: (emoji: string) => void;
     message: Message;
     people: Person[];
     mode: 'default' | 'ai';
@@ -389,6 +406,7 @@ interface SortableMessageItemProps {
 }
 
 function SortableMessageItem({
+    reactTo,
     message,
     people,
     mode,
@@ -437,13 +455,13 @@ function SortableMessageItem({
                 {/* Drag Handle */}
                 <div
                     {...attributes}
-                    {...listeners}
-                    className="mt-1 text-muted-foreground/30 hover:text-muted-foreground cursor-grab active:cursor-grabbing shrink-0"
+                    {...listeners} aria-label="Drag to reorder message"
+                    className="mt-1 text-muted-foreground/30 hover:text-muted-foreground touch-none cursor-grab active:cursor-grabbing shrink-0"
                 >
                     <GripVertical className="w-4 h-4" />
                 </div>
 
-                <div className="flex-1 space-y-3">
+                <div className="min-w-0 flex-1 space-y-3">
                     {/* Header */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -479,7 +497,11 @@ function SortableMessageItem({
                             Switch to {isUser ? "Assistant" : "User"}
                         </button>
                         <div className="h-3 w-px bg-border/50" />
-                        <button
+                        <select aria-label="Message reaction" className="w-12 rounded-lg border bg-background p-1 text-sm" value={message.reaction || ""} onChange={e => reactTo(e.target.value)}>
+                              <option value="">☺</option>{["❤️","👍","😂","😮","😢","🔥","👏"].map(emoji => <option key={emoji}>{emoji}</option>)}
+                            </select>
+                            <button
+                            aria-label="Delete message"
                             onClick={() => onRemoveMessage(message.id)}
                             className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                         >
@@ -500,8 +522,8 @@ function SortableMessageItem({
         >
             <div
                 {...attributes}
-                {...listeners}
-                className="absolute left-1 top-2 p-1 text-muted-foreground/0 group-hover:text-muted-foreground/30 cursor-grab active:cursor-grabbing transition-colors z-20"
+                {...listeners} aria-label="Drag to reorder message"
+                className="absolute left-1 top-2 p-1 text-muted-foreground/60 group-hover:text-muted-foreground touch-none cursor-grab active:cursor-grabbing transition-colors z-20"
             >
                 <GripVertical className="w-3 h-3" />
             </div>
@@ -546,10 +568,10 @@ function SortableMessageItem({
 
                     {/* Message Text */}
                     <p
-                        className="text-sm cursor-pointer hover:bg-muted/50 rounded px-1.5 py-0.5 -mx-1.5 transition-colors"
+                        className="text-sm whitespace-pre-wrap [overflow-wrap:anywhere] cursor-pointer hover:bg-muted/50 rounded px-1.5 py-0.5 -mx-1.5 transition-colors"
                         onClick={() => setEditingMessageId(message.id)}
                     >
-                        {message.text}
+                        {message.isVoiceNote ? "Voice note · " + message.voiceDuration : message.text || "Image"}
                     </p>
 
                     {/* Timestamp Editor */}
@@ -591,8 +613,15 @@ function SortableMessageItem({
                     )}
 
                     {/* Actions */}
-                    <div className="flex items-center justify-end pt-1">
-                        <button
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                        <button onClick={toggleMessageRole} className="flex items-center gap-1 rounded p-1.5 text-xs font-medium text-muted-foreground hover:bg-muted">
+                            <RefreshCw size={13} /> Move to {message.isOwn ? "received" : "sent"}
+                        </button>
+                        <select aria-label="Message reaction" className="w-12 rounded-lg border bg-background p-1 text-sm" value={message.reaction || ""} onChange={e => reactTo(e.target.value)}>
+                              <option value="">☺</option>{["❤️","👍","😂","😮","😢","🔥","👏"].map(emoji => <option key={emoji}>{emoji}</option>)}
+                            </select>
+                            <button
+                            aria-label="Delete message"
                             onClick={() => onRemoveMessage(message.id)}
                             className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                         >

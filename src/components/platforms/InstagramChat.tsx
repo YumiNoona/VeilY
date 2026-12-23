@@ -1,7 +1,8 @@
-import { ArrowLeft, Phone, Video, Mic, Image, Heart, Users, Edit2, Trash2 } from "lucide-react";
+import { BackIcon } from './shared';
+import { Camera, Phone, Video, Mic, Image, Heart, Users, Edit2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EditableText } from "@/components/ui/EditableText";
-import { PlatformChatProps, formatTime, isSameDay, formatDateSeparator, getWallpaperStyle } from "./shared";
+import { MessageContent, PlatformChatProps, formatTime, isSameDay, formatDateSeparator, getWallpaperStyle } from "./shared";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,12 +20,11 @@ export function InstagramChat({ messages, people, activePerson, chatType, appear
   const otherBubble = appearance.darkMode ? 'bg-[#262626]' : 'bg-[#efefef]';
   const [editingMessage, setEditingMessage] = useState<{ id: string, text: string } | null>(null);
 
-  const lastOwnIdx = messages.map((m, i) => ({ m, i })).filter(x => x.m.isOwn).pop()?.i ?? -1;
 
   return (
     <div className={cn("flex flex-col h-full font-instagram", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-3 py-2 flex items-center shadow-sm z-10", bgColor)}>
-        <button className="p-1"><ArrowLeft className={cn("w-6 h-6", textColor)} /></button>
+        <button className="p-1"><BackIcon className={cn("w-6 h-6", textColor)} /></button>
         <div className="ml-2 flex items-center gap-3 flex-1">
           {displayPerson?.avatar ? (
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888] p-[2px]">
@@ -55,26 +55,30 @@ export function InstagramChat({ messages, people, activePerson, chatType, appear
           <Video className={cn("w-6 h-6", textColor)} />
         </div>
       </div>
-      <div className={cn("flex-1 overflow-y-auto px-4 py-2 space-y-1 mt-1", bgColor)} style={getWallpaperStyle(appearance)}>
+      <div data-chat-scroll className={cn("flex-1 overflow-y-auto px-4 py-2 space-y-1 mt-1", bgColor)} style={getWallpaperStyle(appearance)}>
         {messages.map((message, i) => {
           const msgDate = new Date(message.timestamp);
           const prevMsgDate = i > 0 ? new Date(messages[i - 1].timestamp) : null;
           const showDateSeparator = !prevMsgDate || !isSameDay(msgDate, prevMsgDate);
-          const isLastOwn = message.isOwn && i === lastOwnIdx;
+          const isLastOwn = message.isOwn && i === messages.length - 1;
+          const startsRun = showDateSeparator || messages[i - 1]?.senderId !== message.senderId;
+          const endsRun = messages[i + 1]?.senderId !== message.senderId || !isSameDay(msgDate, new Date(messages[i + 1].timestamp));
+          const sender = people.find(person => person.id === message.senderId);
           return (
-            <div key={message.id} className="flex flex-col mb-1.5">
-              {showDateSeparator && (
+            <div key={message.id} className="flex flex-col" style={{ marginTop: startsRun ? 8 : 2 }}>
+              {appearance.showTimestamps && (showDateSeparator || (prevMsgDate && +msgDate - +prevMsgDate > 900000)) && (
                 <div className="flex justify-center my-4">
-                  <span className={cn("text-[11px] font-medium opacity-60 uppercase tracking-tighter", textColor)}>{formatDateSeparator(msgDate)}</span>
+                  <span className={cn("text-[11px] font-medium opacity-60 uppercase tracking-tighter", textColor)}>{formatDateSeparator(msgDate)} · {formatTime(msgDate, appearance.use24HourFormat)}</span>
                 </div>
               )}
-              <div className={cn("flex flex-col", message.isOwn ? "items-end" : "items-start")}>
+              <div className={cn("relative flex flex-col", message.isOwn ? "items-end" : "items-start pl-9")}>
+                {!message.isOwn && endsRun && sender?.avatar && <img src={sender.avatar} alt="" className="absolute bottom-0 left-0 h-7 w-7 rounded-full object-cover" />}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <div className={cn("max-w-[80%] px-4 py-2 rounded-[22px] cursor-pointer group hover:brightness-95 transition-all outline-none relative", message.isOwn ? "bg-[#3797f0] text-white" : cn(otherBubble, textColor))} style={{ wordBreak: 'break-word' }}>
+                    <div className={cn("max-w-[80%] px-4 py-2 rounded-[22px] cursor-pointer group hover:brightness-95 transition-all outline-none relative", message.isOwn ? "bg-gradient-to-tr from-[#5561f6] to-[#9b35ef] text-white" : cn(otherBubble, textColor), !startsRun && (message.isOwn ? "rounded-tr-md" : "rounded-tl-md"), !endsRun && (message.isOwn ? "rounded-br-md" : "rounded-bl-md"))} style={{ wordBreak: 'break-word' }}>
                       {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
-                      <p data-chat-message className="text-[15px] leading-[20px]">
-                        {message.text}
+                      <p data-chat-message data-reaction={message.reaction || undefined} className="text-[15px] leading-[20px]">
+                        <MessageContent message={message} />
                       </p>
                     </div>
                   </DropdownMenuTrigger>
@@ -97,14 +101,9 @@ export function InstagramChat({ messages, people, activePerson, chatType, appear
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                {appearance.showTimestamps && (
+                {appearance.showStatus && isLastOwn && (
                   <span className={cn("text-[10px] mt-0.5 px-2 opacity-60", subtextColor)}>
-                    {formatTime(message.timestamp, appearance.use24HourFormat ?? false)}
-                  </span>
-                )}
-                {isLastOwn && (
-                  <span className={cn("text-[10px] mt-0.5 px-2 opacity-60", subtextColor)}>
-                    Seen · {formatTime(new Date(), appearance.use24HourFormat ?? false)}
+                    Seen
                   </span>
                 )}
               </div>
@@ -122,7 +121,8 @@ export function InstagramChat({ messages, people, activePerson, chatType, appear
         )}
       </div>
       <div className={cn("p-3", bgColor)}>
-        <div className={cn("flex items-center gap-3 rounded-full border px-4 py-2", appearance.darkMode ? "border-[#363636]" : "border-[#dbdbdb]")}>
+        <div className={cn("flex items-center gap-3 rounded-full border pl-1 pr-4 py-1", appearance.darkMode ? "border-[#363636]" : "border-[#dbdbdb]")}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#3797f0] text-white"><Camera size={21} /></span>
           <input type="text" placeholder="Message..." className={cn("flex-1 bg-transparent text-[15px] outline-none", textColor, "placeholder:text-[#a8a8a8]")} readOnly />
           <div className="flex gap-4">
             <Mic className={cn("w-5 h-5", textColor)} />

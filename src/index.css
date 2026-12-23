@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800;900&display=swap');
+@import '@fontsource-variable/inter/index.css';
 
 @tailwind base;
 @tailwind components;
@@ -117,7 +117,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter Variable', system-ui, sans-serif;
   }
 }
 
@@ -185,8 +185,11 @@
   }
 }
 
-.chat-preview-shell [data-chat-message] {
+.chat-preview-shell [data-chat-message] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-preview-shell[data-custom-size] [data-chat-message] {
   font-size: var(--chat-message-font-size) !important;
+}
+.chat-preview-shell[data-custom-font] [data-chat-message] {
   font-family: var(--chat-message-font-family) !important;
 }
 
@@ -202,3 +205,78 @@
 .font-instagram {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+
+.app-shell {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.editor-workspace > aside { overflow-wrap: anywhere; }
+.editor-workspace > aside > .overflow-y-auto { overscroll-behavior: contain; }
+.preview-panel {
+  background: radial-gradient(#cfd8e4 0.8px, transparent 1px) 0 0 / 18px 18px, #f1f5f9;
+  container-type: inline-size;
+}
+.preview-stage { scrollbar-width: thin; }
+.preview-stage [data-export-root] { overflow-wrap: anywhere; }
+.preview-frame { border-radius: 0.65rem; box-shadow: 0 8px 24px rgb(15 23 42 / 0.10); }
+.app-dialog[role] {
+  width: min(calc(100vw - 1.25rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 100%);
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-dialog > * { min-width: 0; }
+@media (max-width: 767px) {
+  .editor-workspace > aside { flex: 1; }
+  .editor-workspace[data-editing="false"] > aside,
+  .editor-workspace[data-editing="true"] > .preview-panel { display: none; }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([readonly]), select, textarea { font-size: 16px !important; }
+  [role="option"], [role="menuitem"] { min-height: 42px; }
+  button, a { touch-action: manipulation; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.landing { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+.wa-in { border-top-left-radius: 0; }
+.wa-out { border-top-right-radius: 0; }
+.wa-in::before, .wa-out::before, .im-in::before, .im-out::before {
+  content: "";
+  position: absolute;
+  background: inherit;
+  pointer-events: none;
+}
+.wa-in::before, .wa-out::before {
+  top: 0;
+  width: 9px;
+  height: 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.wa-in::before { left: -8px; }
+.wa-out::before { right: -8px; transform: scaleX(-1); }
+.im-in::before, .im-out::before {
+  bottom: 0;
+  width: 17px;
+  height: 17px;
+  clip-path: path("M0 17 Q5 14 5 0 L17 12 Q11 17 0 17 Z");
+}
+.im-in::before { left: -5px; }
+.im-out::before { right: -5px; transform: scaleX(-1); }
+
+.editor-workspace > aside input { min-width: 0; }
+
+.chat-preview-shell input[readonly] { min-width: 0; pointer-events: none; }
+.chat-preview-shell [data-chat-scroll] { overscroll-behavior: contain; }
+
+/* Passive notifications must not block a second export or a tap on navigation. */
+.toaster [data-sonner-toast]:not(:has(button)) { pointer-events: none; }

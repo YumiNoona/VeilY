@@ -24,7 +24,7 @@ import {
 import { AppearanceSection } from './sidebar/sections/AppearanceSection';
 import { PlatformIcon } from './icons/PlatformIcons';
 import { cn } from '@/lib/utils';
-import { STORIES_TEMPLATES } from '@/lib/templates';
+import { STORIES_TEMPLATES } from '@/lib/templates/template_files/stories';
 import { AppearanceSettings } from '@/types/chat';
 
 type StoriesState = ReturnType<typeof useStoriesState>['state'];
@@ -67,10 +67,10 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
     const activeSlide = state.slides[state.activeSlideIndex];
 
     return (
-        <aside className="w-full lg:w-[450px] bg-sidebar-bg border-r border-sidebar-border h-full flex flex-col overflow-hidden">
+        <div className="editor-settings flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
-                <div className="flex items-center gap-1.5 flex-1">
-                    <Select onValueChange={(val) => {
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <Select value="" onValueChange={(val) => {
                         if (onTemplateLoad) {
                             const template = STORIES_TEMPLATES[val as keyof typeof STORIES_TEMPLATES];
                             if (template) onTemplateLoad(template);
@@ -234,7 +234,7 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                                     type="button"
                                                     aria-label={`Remove slide ${i + 1}`}
                                                     onClick={ev => { ev.stopPropagation(); removeSlide(i); }}
-                                                    className="absolute inset-0 bg-black/60 hidden group-hover:flex items-center justify-center text-white"
+                                                    className="absolute right-0 top-0 h-6 w-6 rounded-bl-lg bg-black/60 flex items-center justify-center text-white"
                                                 >
                                                     <Trash2 className="w-3 h-3" />
                                                 </button>
@@ -306,13 +306,13 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                     </AccordionItem>
                     
                     {/* APPEARANCE SECTION */}
-                    <AppearanceSection 
+                    <AppearanceSection mode="story"
                         appearance={state.appearance}
                         onAppearanceChange={setAppearance}
                     />
 
                 </Accordion>
             </div>
-        </aside>
+        </div>
     );
 };

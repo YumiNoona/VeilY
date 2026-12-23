@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
 import { toast } from 'sonner';
-import { STORIES_TEMPLATES } from '@/lib/templates';
 import { AppearanceSettings } from '@/types/chat';
 import { storyScenarios } from './scenarios/stories';
 
@@ -47,8 +46,10 @@ const INITIAL_STATE: StoriesState = {
     },
 };
 
+const useDraft = createEditorDraft<StoriesState>('Stories');
+
 export const useStoriesState = () => {
-    const [state, setState] = useState<StoriesState>(INITIAL_STATE);
+    const [state, setState, studio] = useDraft(INITIAL_STATE);
 
     const setPlatform = (platform: StoryPlatform) =>
         setState(prev => ({ ...prev, platform }));
@@ -90,7 +91,7 @@ export const useStoriesState = () => {
             return {
                 ...prev,
                 slides,
-                activeSlideIndex: Math.min(prev.activeSlideIndex, slides.length - 1),
+                activeSlideIndex: index < prev.activeSlideIndex ? prev.activeSlideIndex - 1 : Math.min(prev.activeSlideIndex, slides.length - 1),
             };
         });
     };
@@ -104,6 +105,7 @@ export const useStoriesState = () => {
         setState(prev => ({
             ...prev,
             ...template,
+            activeSlideIndex: template.activeSlideIndex ?? 0,
             slides: template.slides?.map(s => ({ ...s, id: uuidv4() })) || prev.slides,
             appearance: { ...prev.appearance, ...(template.appearance || {}) }
         }));
@@ -129,6 +131,7 @@ export const useStoriesState = () => {
     };
 
     return {
+        studio,
         state,
         setPlatform,
         setUsername,

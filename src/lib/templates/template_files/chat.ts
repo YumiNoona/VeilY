@@ -1,3 +1,4 @@
+import { getAvatarUrl } from '@/lib/avatar-utils';
 import { ChatState, AppearanceSettings } from "@/types/chat";
 
 const createChatAppearance = (darkMode = false): AppearanceSettings => ({
@@ -19,8 +20,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Sarah', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Mike', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop', isOnline: false }
+      { id: 'p1', name: 'Sarah', avatar: getAvatarUrl('Sarah'), isOnline: true },
+      { id: 'p2', name: 'Mike', avatar: getAvatarUrl('Mike'), isOnline: false }
     ],
     messages: [
       { id: 'm1', text: "did u guys see what they posted", senderId: 'p1', timestamp: new Date(Date.now() - 300000), isOwn: false },
@@ -36,7 +37,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Naomi', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Naomi', avatar: getAvatarUrl('Naomi'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "coffee later? my treat ☕️", senderId: 'p1', timestamp: new Date(Date.now() - 600000), isOwn: false },
@@ -51,8 +52,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Jake', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Emily', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Jake', avatar: getAvatarUrl('Jake'), isOnline: true },
+      { id: 'p2', name: 'Emily', avatar: getAvatarUrl('Emily'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "yo found a villa for bali check this", senderId: 'p1', timestamp: new Date(Date.now() - 1000000), isOwn: false },
@@ -83,7 +84,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Boutique Store', isOnline: true },
-      { id: 'p1', name: 'Ishita Rao', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Ishita Rao', avatar: getAvatarUrl('Ishita Rao'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "hi do u have the blue dress in size M?", senderId: 'p1', timestamp: new Date(Date.now() - 600000), isOwn: false },
@@ -98,7 +99,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Nikhil', isOnline: true },
-      { id: 'p1', name: 'Aarav', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Aarav', avatar: getAvatarUrl('Aarav'), isOnline: true }
     ],
     messages: [
        { id: 'm1', text: "did you read the new tax rules for mutual funds?", senderId: 'p1', timestamp: new Date(Date.now() - 60000), isOwn: false },
@@ -112,7 +113,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Zoya', isOnline: true },
-      { id: 'p1', name: 'Rhea', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Rhea', avatar: getAvatarUrl('Rhea'), isOnline: true }
     ],
     messages: [
        { id: 'm1', text: "i left the spare key with the neighbour in 4B", senderId: 'p1', timestamp: new Date(Date.now() - 600000), isOwn: false },
@@ -126,7 +127,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Seller', isOnline: true },
-      { id: 'p1', name: 'Dylan Brooks', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Dylan Brooks', avatar: getAvatarUrl('Dylan Brooks'), isOnline: true }
     ],
     messages: [
        { id: 'm1', text: "would you take $280 if i collect it this evening?", senderId: 'p1', timestamp: new Date(Date.now() - 3600000), isOwn: false },
@@ -140,8 +141,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Tyler', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Chloe', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Tyler', avatar: getAvatarUrl('Tyler'), isOnline: true },
+      { id: 'p2', name: 'Chloe', avatar: getAvatarUrl('Chloe'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "who's ready for tonight 🍸", senderId: 'me', timestamp: new Date(Date.now() - 3600000), isOwn: true },
@@ -156,8 +157,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Mod', isOnline: true },
-      { id: 'p1', name: 'Jordan', avatar: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Mei', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Jordan', avatar: getAvatarUrl('Jordan'), isOnline: true },
+      { id: 'p2', name: 'Mei', avatar: getAvatarUrl('Mei'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "anyone for a raid? need 2 more", senderId: 'p1', timestamp: new Date(Date.now() - 600000), isOwn: false },
@@ -171,8 +172,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Sam', isOnline: true },
-      { id: 'p1', name: 'Nora', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Caleb', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Nora', avatar: getAvatarUrl('Nora'), isOnline: true },
+      { id: 'p2', name: 'Caleb', avatar: getAvatarUrl('Caleb'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "everyone on? boss fight in 5 ⚔️", senderId: 'me', timestamp: new Date(Date.now() - 300000), isOwn: true },
@@ -201,7 +202,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'HR Dept', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'HR Dept', avatar: getAvatarUrl('HR Dept'), isOnline: true }
     ],
     messages: [
         { id: 'm1', text: "free pizza in the kitchen at 12 🍕", senderId: 'p1', timestamp: new Date(Date.now() - 3600000), isOwn: false },
@@ -215,7 +216,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Support', isOnline: true },
-      { id: 'p1', name: 'Yuki Morita', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Yuki Morita', avatar: getAvatarUrl('Yuki Morita'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "are u guys open on holidays?", senderId: 'p1', timestamp: new Date(Date.now() - 3600000), isOwn: false },
@@ -229,7 +230,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Priya', isOnline: true },
-      { id: 'p1', name: 'Aditya', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Aditya', avatar: getAvatarUrl('Aditya'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "did the landlord confirm the plumber?", senderId: 'p1', timestamp: new Date(Date.now() - 60000), isOwn: false },
@@ -243,8 +244,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Project Lead', isOnline: true },
-      { id: 'p1', name: 'Sarah (PM)', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Dave (Eng)', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop', isOnline: false }
+      { id: 'p1', name: 'Sarah (PM)', avatar: getAvatarUrl('Sarah (PM)'), isOnline: true },
+      { id: 'p2', name: 'Dave (Eng)', avatar: getAvatarUrl('Dave (Eng)'), isOnline: false }
     ],
     messages: [
       { id: 'm1', text: "lets sync on Q4 roadmap tmrw at 10", senderId: 'p1', timestamp: new Date(Date.now() - 300000), isOwn: false },
@@ -258,7 +259,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Lily', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Lily', avatar: getAvatarUrl('Lily'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "look at this view 🌅", senderId: 'p1', timestamp: new Date(Date.now() - 120000), isOwn: false },
@@ -272,7 +273,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'You', isOnline: true },
-      { id: 'p1', name: 'Sophia', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Sophia', avatar: getAvatarUrl('Sophia'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "ok but do u actually like hiking or is that just for the app 😂", senderId: 'me', timestamp: new Date(Date.now() - 600000), isOwn: true },
@@ -287,7 +288,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Kevin', isOnline: true },
-      { id: 'p1', name: 'Mom', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Mom', avatar: getAvatarUrl('Mom'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "you eat yet?? sent some red envelopes 🧧", senderId: 'p1', timestamp: new Date(Date.now() - 1000000), isOwn: false },
@@ -301,7 +302,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Marcus', isOnline: true },
-      { id: 'p1', name: 'Zoe', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Zoe', avatar: getAvatarUrl('Zoe'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "that brunch spot i was telling u about has a 2hr wait 💀", senderId: 'p1', timestamp: new Date(Date.now() - 900000), isOwn: false },
@@ -317,7 +318,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Jenna', isOnline: true },
-      { id: 'p1', name: 'Aria', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Aria', avatar: getAvatarUrl('Aria'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "have u seen that dance trend everyone's doing??", senderId: 'p1', timestamp: new Date(Date.now() - 1800000), isOwn: false },
@@ -350,7 +351,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'DevRel Dan', isOnline: true },
-      { id: 'p1', name: 'Techie Tara', avatar: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Techie Tara', avatar: getAvatarUrl('Techie Tara'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "are you still going to the design systems meetup?", senderId: 'p1', timestamp: new Date(Date.now() - 3600000), isOwn: false },
@@ -366,9 +367,9 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Alex', isOnline: true },
-      { id: 'p1', name: 'Mom', avatar: 'https://images.unsplash.com/photo-1598550874175-4d0ef436c909?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Uncle Rob', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop', isOnline: false },
-      { id: 'p3', name: 'Cousin Mia', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Mom', avatar: getAvatarUrl('Mom'), isOnline: true },
+      { id: 'p2', name: 'Uncle Rob', avatar: getAvatarUrl('Uncle Rob'), isOnline: false },
+      { id: 'p3', name: 'Cousin Mia', avatar: getAvatarUrl('Cousin Mia'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "dad's 60th is on the 18th! who's coming to the dinner?", senderId: 'p1', timestamp: new Date(Date.now() - 86400000), isOwn: false },
@@ -384,7 +385,7 @@ export const CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Studio Admin', isOnline: true },
-      { id: 'p1', name: 'Amanda Keller', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Amanda Keller', avatar: getAvatarUrl('Amanda Keller'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "hi! i'm interested in the branding package. do u work with startups?", senderId: 'p1', timestamp: new Date(Date.now() - 14400000), isOwn: false },
@@ -401,8 +402,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Editor-in-Chief', isOnline: true },
-      { id: 'p1', name: 'Nora', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Vikram', avatar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Nora', avatar: getAvatarUrl('Nora'), isOnline: true },
+      { id: 'p2', name: 'Vikram', avatar: getAvatarUrl('Vikram'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "the neighbourhood cycling story is ready for friday", senderId: 'me', timestamp: new Date(Date.now() - 1800000), isOwn: true },
@@ -420,7 +421,7 @@ export const CHAT_TEMPLATES = {
     people: [
       { id: 'me', name: 'HeadMod', isOnline: true },
       { id: 'p1', name: 'AutoMod', isOnline: true },
-      { id: 'p2', name: 'Sentinel', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p2', name: 'Sentinel', avatar: getAvatarUrl('Sentinel'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "@everyone user DarkPhantom69 has been spamming in #general. 14 reports in 10 min", senderId: 'p2', timestamp: new Date(Date.now() - 600000), isOwn: false },
@@ -437,9 +438,9 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Scrum Master', isOnline: true },
-      { id: 'p1', name: 'Priya (FE)', avatar: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Carlos (BE)', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p3', name: 'Jess (QA)', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Priya (FE)', avatar: getAvatarUrl('Priya (FE)'), isOnline: true },
+      { id: 'p2', name: 'Carlos (BE)', avatar: getAvatarUrl('Carlos (BE)'), isOnline: true },
+      { id: 'p3', name: 'Jess (QA)', avatar: getAvatarUrl('Jess (QA)'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "daily standup, go ahead and drop your updates here", senderId: 'me', timestamp: new Date(Date.now() - 1800000), isOwn: true },
@@ -456,8 +457,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Design Lead', isOnline: true },
-      { id: 'p1', name: 'Nina (UX)', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Troy (Brand)', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop', isOnline: false }
+      { id: 'p1', name: 'Nina (UX)', avatar: getAvatarUrl('Nina (UX)'), isOnline: true },
+      { id: 'p2', name: 'Troy (Brand)', avatar: getAvatarUrl('Troy (Brand)'), isOnline: false }
     ],
     messages: [
       { id: 'm1', text: "uploaded the new dashboard mockups to Figma. link in thread", senderId: 'p1', timestamp: new Date(Date.now() - 7200000), isOwn: false },
@@ -474,8 +475,8 @@ export const CHAT_TEMPLATES = {
     chatType: 'group',
     people: [
       { id: 'me', name: 'Hana', isOnline: true },
-      { id: 'p1', name: 'Rina', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop', isOnline: true },
-      { id: 'p2', name: 'Yuto', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'p1', name: 'Rina', avatar: getAvatarUrl('Rina'), isOnline: true },
+      { id: 'p2', name: 'Yuto', avatar: getAvatarUrl('Yuto'), isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "group order for boba? im craving brown sugar milk tea rn 🧋", senderId: 'p1', timestamp: new Date(Date.now() - 3600000), isOwn: false },

@@ -1,7 +1,7 @@
 import { Message, Person, AppearanceSettings, DeviceView } from "@/types/chat";
 import { cn } from "@/lib/utils";
-import { AlignJustify, Sparkles, ThumbsUp, ThumbsDown, Share2, Copy, MoreVertical, Mic, Camera, ArrowUp, Plus, Gem, History, Settings } from "lucide-react";
-import { getAIModelDisplayName } from "@/lib/ai-models";
+import { AlignJustify, SlidersHorizontal, AudioLines, Sparkles, ThumbsUp, ThumbsDown, Share2, Copy, MoreVertical, Mic, Camera, ArrowUp, Plus, Gem, History, Settings } from "lucide-react";
+import { AILogo, ModelLabel } from './AIIdentity';
 import { EditableText } from "@/components/ui/EditableText";
 
 interface ChatProps {
@@ -11,10 +11,11 @@ interface ChatProps {
     appearance: AppearanceSettings;
     deviceView?: DeviceView;
     aiModel?: string;
+    onAiModelChange?: (value: string) => void;
     onUpdateMessage?: (id: string, text: string) => void;
 }
 
-export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
+export function GeminiChat({ messages, appearance, aiModel, onAiModelChange, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
     const bgColor = appearance.darkMode ? 'bg-[#131314]' : 'bg-white';
     const headerBg = appearance.darkMode ? 'bg-[#131314]' : 'bg-white';
     const textColor = appearance.darkMode ? 'text-[#e0e0e0]' : 'text-[#2D2D2D]';
@@ -24,10 +25,7 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
     const iconColor = appearance.darkMode ? 'text-[#b0b0b0]' : 'text-[#2D2D2D]';
     const isDesktop = deviceView === 'desktop';
 
-    // Format model name for display
-    const getModelDisplayName = () => {
-        return getAIModelDisplayName('gemini', aiModel);
-    };
+
 
     // Helper to format text with bold and bullets (reuse from ChatGPT)
     const formatMessageText = (text: string) => {
@@ -92,7 +90,7 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
         <div className={cn("flex h-full font-sans", appearance.transparentBackground ? 'bg-transparent' : bgColor, textColor)}>
             {isDesktop && (
                 <aside className={cn("flex w-[220px] shrink-0 flex-col p-3", appearance.darkMode ? "bg-[#1e1f20]" : "bg-[#f0f4f9]")}>
-                    <div className="mb-4 flex items-center gap-2 px-2 py-1 text-base font-semibold"><Sparkles className="h-5 w-5 text-[#7c5cff]" /> Gemini</div>
+                    <div className="mb-4 flex items-center gap-2 px-2 py-1 text-base font-semibold"><AILogo provider="gemini"/> Gemini</div>
                     <button className={cn("mb-3 flex h-10 items-center gap-2 rounded-2xl px-3 text-xs font-medium", appearance.darkMode ? "bg-[#282a2c]" : "bg-[#dde3ea]")}><Plus className="h-4 w-4" /> New chat</button>
                     <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><Gem className="h-4 w-4" /> Explore Gems</button>
                     <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><History className="h-4 w-4" /> Activity</button>
@@ -107,10 +105,7 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
                 <div className="w-8 flex items-center justify-center">
                     <AlignJustify className={cn("w-6 h-6 stroke-[1.5]", iconColor)} />
                 </div>
-                <div className="flex items-center gap-1 cursor-pointer hover:bg-gray-50 px-2 py-1 rounded-lg transition-colors">
-                    <span className="bg-gradient-to-r from-[#4285f4] via-[#9b72cb] to-[#d96570] bg-clip-text font-semibold text-[16px] text-transparent">{getModelDisplayName()}</span>
-                    <span className="text-gray-400 text-[10px] transform translate-y-[1px]">▼</span>
-                </div>
+                <ModelLabel provider="gemini" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
                 <div className="w-10 h-10 rounded-full bg-[#8E5CF7] flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
                     <Sparkles className="w-5 h-5 text-white" />
                 </div>
@@ -118,7 +113,7 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
 
             {/* Messages */}
             <div data-chat-scroll className="flex-1 overflow-y-auto scrollbar-none">
-              <div className="mx-auto max-w-[780px] space-y-8 px-5 py-6">
+              <div className="mx-auto max-w-[780px] space-y-6 px-5 py-5">
                 {messages.map((message) => {
                     const isUser = message.isOwn;
 
@@ -129,10 +124,10 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
                                 <div className="max-w-[100%] pr-2">
                                     <div className="flex gap-3">
                                         <div className="w-6 h-6 flex items-center justify-center shrink-0 mt-1">
-                                            <Sparkles className={cn("w-5 h-5", iconColor)} />
+                                            <AILogo provider="gemini" size={22}/>
                                         </div>
                                         <div className="flex-1">
-                                            <div data-chat-message className="text-[16px] leading-[1.6]">
+                                            <div data-chat-message data-reaction={message.reaction || undefined} className="text-[16px] leading-[1.6]">
                                                 <EditableText value={message.text} displayValue={formatMessageText(message.text)} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline className="block w-full" />
                                             </div>
 
@@ -166,7 +161,7 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
 
                             {/* User Layout */}
                             {isUser && (
-                                <div data-chat-message className={cn("max-w-[85%] px-4 py-3 rounded-[20px] text-[16px] leading-[1.5]", userBubble, userText)}>
+                                <div data-chat-message data-reaction={message.reaction || undefined} className={cn("max-w-[85%] px-4 py-3 rounded-[20px] text-[16px] leading-[1.5]", userBubble, userText)}>
                                     <EditableText value={message.text} onSave={(text) => onUpdateMessage?.(message.id, text)} multiline className="block" />
                                 </div>
                             )}
@@ -178,21 +173,11 @@ export function GeminiChat({ messages, appearance, aiModel, deviceView = 'mobile
 
             {/* Input Area */}
             <div className="mx-auto w-full max-w-[820px] px-4 pb-5 pt-2">
-                <div className={cn("rounded-[28px] flex items-center px-4 py-3 gap-3 shadow-sm border", inputBg)}>
-                    <div className="flex-1">
-                        <span className="text-[#5F6368] text-[16px]">Ask Gemini</span>
-                    </div>
-
-                    <div className="flex gap-2 shrink-0 items-center">
-                        <button className={cn("w-9 h-9 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors", iconColor)}>
-                            <Mic className="w-5 h-5" />
-                        </button>
-                        <button className={cn("w-9 h-9 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors", iconColor)}>
-                            <Camera className="w-5 h-5" />
-                        </button>
-                        <div className="w-10 h-10 rounded-full bg-[#4285F4] flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity">
-                            <ArrowUp className="w-5 h-5 text-white stroke-[2.5]" />
-                        </div>
+                <div className={cn("rounded-[28px] px-5 py-4 shadow-sm border", inputBg)}>
+                    <div className="mb-5 text-base opacity-60">Ask Gemini</div>
+                    <div className="flex items-center gap-4 text-sm">
+                        <Plus size={22}/><span className="flex items-center gap-2"><SlidersHorizontal size={18}/>Tools</span>
+                        <Mic className="ml-auto" size={20}/><AudioLines size={22}/>
                     </div>
                 </div>
             </div>

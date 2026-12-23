@@ -1,4 +1,6 @@
-import { useState, useCallback, useEffect } from "react";
+import { AI_PROVIDER_CONFIG, isAIPlatform } from '@/lib/ai-models';
+import { useEditorDraft } from "./useEditorDraft";
+import { useCallback } from "react";
 import { ChatState, Message, Person, Platform, ChatType, AppearanceSettings } from "@/types/chat";
 import { ParsedChat } from "@/lib/parsers";
 import { getAvatarUrl } from '@/lib/avatar-utils';
@@ -8,7 +10,13 @@ import { globalScenarios, indianScenarios } from './scenarios-natural';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-const sanitizeMessageText = (text: string) => text.replace(/[—–]/g, ',');
+// Templates use me/p1/ai. Normalize them to the IDs used by the editor and imports.
+const editorId = (id: string) => id === 'me' ? 'friend' : id === 'p1' || id === 'ai' ? 'user' : id;
+
+const ensureParticipants = (people: Person[]) => {
+    const ids = new Set(people.map(person => person.id));
+    return [...people, ...initialPeople.filter(person => !ids.has(person.id))];
+};
 
 const getConversationTimestamp = (index: number, total: number, now = Date.now()): Date => {
     const olderExchangeEnd = Math.min(4, Math.max(2, total - 7));
@@ -60,83 +68,32 @@ const initialChatState: ChatState = {
     people: initialPeople,
     messages: initialMessages,
     appearance: initialAppearance,
-    aiModel: 'claude-opus-5',
-};
-
-const loadStateFromLocalStorage = (storageKey: string, fallbackState: ChatState): ChatState => {
-    try {
-        const serializedState = localStorage.getItem(storageKey);
-        if (serializedState === null) {
-            return fallbackState;
-        }
-        let storedState: ChatState = JSON.parse(serializedState);
-
-        // Migrate the old ambiguous "Family group" random scenario into a clearly
-        // identified direct conversation instead of preserving it indefinitely.
-        if (storedState.messages?.some(message => message.text.includes('mummy ne kheer banayi hai'))) {
-            const dinnerScenario = indianScenarios.find(scenario => scenario.name === 'Dinner at home');
-            if (dinnerScenario) {
-                storedState = {
-                    ...storedState,
-                    chatType: 'direct',
-                    people: [
-                        { id: 'friend', name: 'You', isOnline: true },
-                        { id: 'user', name: 'Mom', isOnline: true, avatar: getAvatarUrl('Mom') },
-                    ],
-                    messages: dinnerScenario.messages.map((message, index) => ({
-                        id: `dinner-${index + 1}`,
-                        text: message.text,
-                        senderId: message.isOwn ? 'friend' : 'user',
-                        timestamp: getConversationTimestamp(index, dinnerScenario.messages.length),
-                        isOwn: message.isOwn,
-                    })),
-                };
-            }
-        }
-
-        // Ensure timestamps are Date objects
-        const messagesWithDates = storedState.messages.map(msg => ({
-            ...msg,
-            text: sanitizeMessageText(msg.text),
-            timestamp: new Date(msg.timestamp),
-        }));
-
-        return {
-            ...fallbackState, // Use the requested editor defaults as a base to pick up new fields
-            ...storedState,
-            messages: messagesWithDates,
-        };
-    } catch (error) {
-        console.error("Error loading state from localStorage:", error);
-        return fallbackState;
-    }
+    aiModel: 'Claude Opus 5',
 };
 
 export const useChatState = (storageKey: string = 'chatState', fallbackState: ChatState = initialChatState) => {
-    const [chatState, setChatState] = useState<ChatState>(() => loadStateFromLocalStorage(storageKey, fallbackState));
+    const [chatState, setChatState, studio] = useEditorDraft<ChatState>(storageKey, fallbackState);
 
-    useEffect(() => {
-        try {
-            const serializedState = JSON.stringify(chatState);
-            localStorage.setItem(storageKey, serializedState);
-        } catch (error) {
-            console.error("Error saving state to localStorage:", error);
-        }
-    }, [chatState, storageKey]);
+
 
     const handlePlatformChange = useCallback((platform: Platform) => {
-        setChatState(prev => prev.platform === platform ? prev : ({ ...prev, platform }));
-    }, []);
+        setChatState(prev => {
+            if (prev.platform === platform) return prev;
+            if (!isAIPlatform(platform)) return { ...prev, platform };
+            const modelLabels = { ...prev.modelLabels, [prev.platform]: prev.aiModel };
+            return { ...prev, platform, modelLabels, aiModel: modelLabels[platform] ?? AI_PROVIDER_CONFIG[platform].label };
+        });
+    }, [setChatState]);
 
     const handleChatTypeChange = useCallback((chatType: ChatType) => {
         setChatState(prev => ({ ...prev, chatType }));
-    }, []);
+    }, [setChatState]);
 
-    const handleAddMessage = useCallback((text: string, isOwn: boolean, image?: string, isVoiceNote?: boolean, voiceDuration?: string) => {
+    const handleAddMessage = useCallback((text: string, isOwn: boolean, image?: string, isVoiceNote?: boolean, voiceDuration?: string, senderId = 'user') => {
         const newMessage: Message = {
             id: crypto.randomUUID(),
-            text: sanitizeMessageText(text),
-            senderId: isOwn ? 'friend' : 'user',
+            text,
+            senderId: isOwn ? 'friend' : senderId,
             timestamp: new Date(),
             isOwn,
             image,
@@ -144,11 +101,11 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
             voiceDuration,
         };
         setChatState(prev => ({ ...prev, messages: [...prev.messages, newMessage] }));
-    }, []);
+    }, [setChatState]);
 
     const handleRemoveMessage = useCallback((id: string) => {
         setChatState(prev => ({ ...prev, messages: prev.messages.filter(m => m.id !== id) }));
-    }, []);
+    }, [setChatState]);
 
     const handleUpdatePerson = useCallback((updatedPerson: Person) => {
         setChatState(prev => ({
@@ -166,7 +123,7 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
                 };
             }),
         }));
-    }, []);
+    }, [setChatState]);
 
     const handleAddPerson = useCallback(() => {
         setChatState(prev => {
@@ -178,7 +135,7 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
             };
             return { ...prev, people: [...prev.people, newPerson] };
         });
-    }, []); // No dependencies needed as prev state is used
+    }, [setChatState]);
 
     const handleRemovePerson = useCallback((id: string) => {
         setChatState(prev => {
@@ -187,76 +144,82 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
                 toast.error("Cannot remove more people. At least two people are required.");
                 return prev;
             }
-            return { ...prev, people: prev.people.filter(p => p.id !== id) };
+            const remaining = prev.people.filter(p => p.id !== id);
+            const replacement = remaining.find(p => p.id !== 'friend')!;
+            return {
+                ...prev,
+                people: remaining.map(p => id === 'user' && p === replacement ? { ...p, id: 'user' } : p),
+                messages: prev.messages.map(m => m.senderId === id || (id === 'user' && m.senderId === replacement.id)
+                    ? { ...m, senderId: 'user' } : m),
+            };
         });
-    }, []); // No dependencies needed as prev state is used
+    }, [setChatState]);
 
     const handleUpdateMessage = useCallback((id: string, newText: string, newTimestamp?: Date, newImage?: string, isOwn?: boolean, isVoiceNote?: boolean, voiceDuration?: string) => {
         setChatState(prev => ({
             ...prev,
             messages: prev.messages.map(m => m.id === id ? {
                 ...m,
-                text: sanitizeMessageText(newText),
+                text: newText,
                 ...(newTimestamp && { timestamp: newTimestamp }),
                 ...(newImage !== undefined && { image: newImage }),
-                ...(isOwn !== undefined && { isOwn }),
+                ...(isOwn !== undefined && isOwn !== m.isOwn && { isOwn, senderId: isOwn ? 'friend' : 'user' }),
                 ...(isVoiceNote !== undefined && { isVoiceNote }),
                 ...(voiceDuration !== undefined && { voiceDuration }),
             } : m),
         }));
-    }, []);
+    }, [setChatState]);
 
     const handleAppearanceChange = useCallback((appearance: AppearanceSettings) => {
         setChatState(prev => ({ ...prev, appearance }));
-    }, []);
+    }, [setChatState]);
 
     const handleAiModelChange = useCallback((aiModel: string) => {
         setChatState(prev => ({ ...prev, aiModel }));
-    }, []);
+    }, [setChatState]);
 
     const handleReorderMessages = useCallback((newMessages: Message[]) => {
         setChatState(prev => ({ ...prev, messages: newMessages }));
-    }, []);
+    }, [setChatState]);
 
     const globalReplaceSenderName = useCallback((oldName: string, newName: string) => {
         setChatState(prev => ({
             ...prev,
             people: prev.people.map(p => p.name === oldName ? { ...p, name: newName } : p)
         }));
-    }, []);
+    }, [setChatState]);
 
     const handleResetState = useCallback(() => {
         setChatState(fallbackState);
-        localStorage.removeItem(storageKey);
         toast.success("Chat state reset to defaults.");
-    }, [fallbackState, storageKey]);
+    }, [setChatState, fallbackState]);
 
     const handleLoadTemplate = useCallback((template: ChatState) => {
         // Revive timestamps
         const messagesWithDates = template.messages.map(msg => ({
             ...msg,
+            senderId: editorId(msg.senderId),
             timestamp: new Date(msg.timestamp),
         }));
-        setChatState({ ...template, messages: messagesWithDates });
+        setChatState({ ...template, people: template.people.map(p => ({ ...p, id: editorId(p.id) })), messages: messagesWithDates });
         toast.success("Template loaded successfully.");
-    }, []);
+    }, [setChatState]);
 
     const handleBulkDataImport = useCallback((data: ParsedChat) => {
         setChatState(prev => ({
             ...prev,
-            people: data.participants.length > 0 ? data.participants : prev.people,
+            people: data.participants.length > 0 ? ensureParticipants(data.participants) : prev.people,
             messages: data.messages,
         }));
-    }, []);
+    }, [setChatState]);
 
     const handleSmartFill = useCallback((data: ParsedChat) => {
         setChatState(prev => ({
             ...prev,
-            people: data.participants.length > 0 ? data.participants : prev.people,
+            people: data.participants.length > 0 ? ensureParticipants(data.participants) : prev.people,
             messages: data.messages,
         }));
-        toast.success("AI Conversation generated!");
-    }, []);
+    }, [setChatState]);
 
     const randomizeState = useCallback(() => {
         const isAIPlatform = ['chatgpt', 'claude', 'gemini', 'grok'].includes(chatState.platform);
@@ -343,9 +306,10 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
 
             toast.success(`Randomized: ${scenario.name}`);
         }
-    }, [chatState.appearance.chatStyle, chatState.platform]);
+    }, [setChatState, chatState.appearance.chatStyle, chatState.platform]);
 
     return {
+        studio,
         chatState,
         handlePlatformChange,
         handleChatTypeChange,

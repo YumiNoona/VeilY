@@ -1,3 +1,6 @@
+import { DeviceStatusBar } from "./DeviceStatusBar";
+import { useDevice } from './StudioCanvas';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React, { useRef } from 'react';
 import { useStoriesState } from '@/hooks/useStoriesState';
 import { cn } from '@/lib/utils';
@@ -20,23 +23,8 @@ export interface StoriesPreviewRef {
     getRef: () => React.RefObject<HTMLDivElement>;
 }
 
-const StatusBar = () => (
-    <div className="h-6 px-5 flex items-center justify-between text-[12px] font-medium bg-black text-white absolute top-0 left-0 right-0 z-30">
-        <span>9:41</span>
-        <div className="flex items-center gap-1">
-            <Signal className="w-4 h-4" />
-            <Wifi className="w-4 h-4" />
-            <div className="flex items-center gap-0.5">
-                <div className="w-6 h-3 rounded-sm border border-white relative">
-                    <div className="absolute left-0.5 top-0.5 bottom-0.5 rounded-[2px] bg-white" style={{ width: '80%' }} />
-                </div>
-                <div className="w-1 h-1.5 rounded-r-sm bg-white" />
-            </div>
-        </div>
-    </div>
-);
-
 const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number) => void }> = ({ state, onSlideChange }) => {
+    const device = useDevice();
     const slide = state.slides[state.activeSlideIndex];
     const isSnap = state.platform === 'snapchat';
     const isWhatsapp = state.platform === 'whatsapp';
@@ -88,13 +76,14 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
     };
 
     return (
-        <div className="w-[375px] h-[812px] overflow-hidden shadow-2xl rounded-[40px] border-[8px] border-black bg-black relative select-none group/frame text-white font-sans">
-            <div className="w-full h-full rounded-[32px] overflow-hidden relative">
-                <StatusBar />
-                <div className="absolute top-7 left-0 right-0 z-50 flex gap-1 px-3">
+        <div className={cn("w-[375px] h-[812px] overflow-hidden bg-black relative select-none group/frame text-white font-sans", device !== "desktop" && state.appearance.showDeviceFrame && "rounded-[40px] border-[8px] border-black")}>
+            <div className={cn("w-full h-full overflow-hidden relative", device !== "desktop" && state.appearance.showDeviceFrame && "rounded-[32px]")}>
+                {device !== "desktop" && state.appearance.showDeviceStatusBar && <div className="absolute inset-x-0 top-0 z-30"><DeviceStatusBar appearance={{...state.appearance,darkMode:true}} android={device === "android"}/></div>}
+                <div style={{ top: device !== "desktop" && state.appearance.showDeviceStatusBar ? 28 : 8 }} className="absolute left-0 right-0 z-50 flex gap-1 px-3">
                     {state.slides.map((_, i) => (
                         <button
                             key={i}
+                            aria-label={"Show slide " + (i + 1)}
                             className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden relative cursor-pointer group-hover/frame:h-2 transition-all duration-200"
                             onClick={(e) => { e.stopPropagation(); onSlideChange?.(i); }}
                         >
@@ -116,15 +105,15 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
                     <div className="flex-1 h-full cursor-pointer" onClick={handleNext} />
                 </div>
 
-                <div className="absolute top-11 left-0 right-0 z-40 flex items-center justify-between px-3">
-                    <div className="flex items-center gap-2">
+                <div style={{ top: device !== "desktop" && state.appearance.showDeviceStatusBar ? 44 : 24 }} className="absolute left-0 right-0 z-40 flex items-center justify-between px-3">
+                    <div className="flex min-w-0 items-center gap-2">
                         {getAvatarContainer()}
-                        <div className="flex flex-col">
+                        <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-1">
-                                <span className="text-white text-[13px] font-semibold tracking-tight">{state.username}</span>
+                                <span className="truncate text-white text-[13px] font-semibold tracking-tight">{state.username}</span>
                                 {state.verified && <VerifiedBadge platform={state.platform} />}
                             </div>
-                            <span className="text-white/60 text-[11px] font-medium -mt-0.5">{state.timeAgo}</span>
+                            {state.appearance.showTimestamps && <span className="text-white/90 text-[11px] font-medium -mt-0.5">{state.timeAgo}</span>}
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -144,6 +133,7 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
                     )}
                 </div>
 
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/40" />
                 <Watermark isDark={true} />
 
                 <div className="absolute bottom-6 left-0 right-0 z-40 px-4 flex flex-col items-center gap-2">
@@ -172,6 +162,7 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
 };
 
 export const StoriesPreview = React.forwardRef<StoriesPreviewRef, StoriesPreviewProps>(({ state, onSlideChange }, ref) => {
+    const device = useDevice();
     const captureRef = useRef<HTMLDivElement>(null);
 
 
@@ -202,8 +193,10 @@ export const StoriesPreview = React.forwardRef<StoriesPreviewRef, StoriesPreview
     }));
 
     return (
-        <div ref={captureRef} data-export-root data-export-theme="dark" className="inline-block relative">
+        <div ref={captureRef} data-export-root data-export-theme="dark" className={device === "desktop" ? "flex w-[1040px] items-center justify-center gap-10 bg-[#151515] text-white" : "block relative"}>
+            {device === "desktop" && <button aria-label="Previous story" disabled={state.activeSlideIndex === 0} onClick={() => onSlideChange?.(state.activeSlideIndex-1)} className="rounded-full bg-white/30 p-2 disabled:opacity-25"><ChevronLeft/></button>}
             <StoryFrame state={state} onSlideChange={onSlideChange} />
+            {device === "desktop" && <button aria-label="Next story" disabled={state.activeSlideIndex >= state.slides.length-1} onClick={() => onSlideChange?.(state.activeSlideIndex+1)} className="rounded-full bg-white/30 p-2 disabled:opacity-25"><ChevronRight/></button>}
         </div>
     );
 });

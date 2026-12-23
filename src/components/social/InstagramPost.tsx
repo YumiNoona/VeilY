@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal } from 'lucide-react';
+import { Heart, Repeat2, MessageCircle, Send, Bookmark, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { formatDistanceToNow } from 'date-fns';
@@ -26,13 +26,13 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
 
     return (
         <div className={cn(
-            "w-full max-w-[400px] border rounded-xl overflow-hidden shadow-sm font-sans",
+            "w-full max-w-[400px] border rounded-xl overflow-hidden shadow-sm font-instagram",
             isDark ? "bg-black border-zinc-800 text-white" : "bg-white border-gray-200 text-black"
         )}>
             {/* Header */}
             <div className="flex items-center justify-between p-3">
                 <div className="flex items-center gap-3">
-                    <div className="bg-gradient-to-tr from-yellow-400 to-purple-600 p-[2px] rounded-full">
+                    <div className="bg-gradient-to-tr from-yellow-400 via-rose-500 to-purple-600 p-[2px] rounded-full">
                         <Avatar className={cn("w-8 h-8 ring-2", isDark ? "ring-black" : "ring-white")}>
                             <AvatarImage src={state.author.avatar} className="object-cover" />
                             <AvatarFallback>{state.author.name[0]}</AvatarFallback>
@@ -65,6 +65,7 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
                     <div className="flex items-center gap-4">
                         <Heart className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
                         <MessageCircle className="w-6 h-6 -rotate-90 hover:text-gray-500 cursor-pointer transition-colors" />
+                        <Repeat2 className="h-6 w-6" />
                         <Send className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
                     </div>
                     <Bookmark className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
@@ -74,7 +75,7 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
                 <div className="font-semibold text-[15px] mb-2">{state.metrics.likes} likes</div>
 
                 {/* Caption */}
-                <div className="text-[15px] mb-2">
+                <div className="whitespace-pre-wrap text-[14px] leading-5 mb-2">
                     <span className="font-semibold mr-2">{state.author.handle}</span>
                     <span className="whitespace-pre-wrap">{state.content.text}</span>
                 </div>
@@ -94,7 +95,7 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
 
                 {/* Date */}
                 <div className="mt-2 text-xs uppercase tracking-wide text-gray-500">
-                    {formatDistanceToNow(state.content.date)} ago
+                    {formatDistanceToNow(state.content.date, { addSuffix: true })}
                 </div>
             </div>
         </div>

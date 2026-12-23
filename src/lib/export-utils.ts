@@ -1,7 +1,15 @@
-import { domToCanvas } from 'modern-screenshot';
+export const getVideoFormat = () => {
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported ||
+        typeof HTMLCanvasElement.prototype.captureStream !== 'function') return null;
+    const mimeType = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
+        .find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) return null;
+    return { mimeType, extension: mimeType === 'video/mp4' ? 'mp4' : 'webm' };
+};
 
 export interface ExportOptions {
     scale?: number;
+    targetLongEdge?: number | null;
     filename?: string;
     format?: 'png' | 'jpg';
     captureMode?: 'viewport' | 'full';
@@ -37,15 +45,22 @@ const findChatScroller = (element: HTMLElement): HTMLElement | null => {
 };
 
 const waitForAssets = async (element: HTMLElement) => {
-    await document.fonts?.ready;
-    await Promise.all(Array.from(element.querySelectorAll('img')).map((image) => {
-        if (image.complete) return Promise.resolve();
-        return new Promise<void>((resolve) => {
-            image.addEventListener('load', () => resolve(), { once: true });
-            image.addEventListener('error', () => resolve(), { once: true });
-        });
-    }));
-    await nextPaint();
+    const pending = Array.from(element.querySelectorAll('img')).filter(image => !image.complete);
+    let timer: number | undefined;
+    try {
+        await Promise.race([
+            Promise.all([document.fonts?.ready, ...pending.map(image => image.decode().catch(() => undefined))]),
+            new Promise<never>((_, reject) => {
+                timer = window.setTimeout(() => reject(new Error('Images took too long to load. Check your connection and retry.')), 12000);
+            }),
+        ]);
+        if (Array.from(element.querySelectorAll('img')).some(image => image.src && !image.naturalWidth)) {
+            throw new Error('An image failed to load. Replace it or check your connection before exporting.');
+        }
+        await nextPaint();
+    } finally {
+        clearTimeout(timer);
+    }
 };
 
 const prepareFullConversationClone = async (element: HTMLElement) => {
@@ -81,6 +96,8 @@ const prepareFullConversationClone = async (element: HTMLElement) => {
     host.appendChild(clone);
     document.body.appendChild(host);
 
+    const inner = clone.querySelector<HTMLElement>('[data-export-root]');
+    if (inner) inner.style.height = (element.querySelector<HTMLElement>('[data-export-root]')!.offsetHeight + overflowHeight) + 'px';
     const scroller = findChatScroller(clone);
     if (scroller && sourceScroller) {
         scroller.scrollTop = 0;
@@ -95,27 +112,37 @@ const prepareFullConversationClone = async (element: HTMLElement) => {
 
     }
 
-    await waitForAssets(clone);
-    return { clone, host, width: sourceWidth, height: exportHeight };
+    try {
+        await waitForAssets(clone);
+        return { clone, host, width: sourceWidth, height: exportHeight };
+    } catch (error) {
+        host.remove();
+        throw error;
+    }
 };
 
 const getSafeCanvasScale = (width: number, height: number, requestedScale: number) => {
     const maxDimension = 32760;
-    const maxArea = 64_000_000;
-    return Math.max(0.1, Math.min(
+    const maxArea = 16_000_000;
+    return Math.min(
         requestedScale,
         maxDimension / width,
         maxDimension / height,
         Math.sqrt(maxArea / (width * height)),
-    ));
+    );
 };
 
 const captureElement = async (
     element: HTMLElement,
     scale: number,
     captureMode: CaptureMode = 'viewport',
+    targetLongEdge?: number | null,
 ) => {
-    await waitForAssets(element);
+    if (!element.isConnected || !element.offsetWidth || !element.offsetHeight) {
+        throw new Error('Preview unavailable. Open the preview and retry.');
+    }
+    const [{ domToCanvas }] = await Promise.all([import('modern-screenshot'), waitForAssets(element)]);
+    element = element.closest<HTMLElement>('[data-canvas]') ?? element;
     let captureTarget = element;
     let cleanup: (() => void) | undefined;
     const sourceRect = element.getBoundingClientRect();
@@ -130,7 +157,9 @@ const captureElement = async (
         height = cloneHeight;
     }
 
-    const safeScale = getSafeCanvasScale(width, height, scale);
+    // Measure after expanding the conversation. Keep text at least native size on very long threads.
+    const requestedScale = targetLongEdge ? Math.max(1, targetLongEdge / Math.max(width, height)) : scale;
+    const safeScale = getSafeCanvasScale(width, height, requestedScale);
 
     try {
         return await domToCanvas(captureTarget, {
@@ -139,7 +168,7 @@ const captureElement = async (
             height,
             backgroundColor: null,
             timeout: 15000,
-            maximumCanvasSize: 64_000_000,
+            maximumCanvasSize: 32760,
             filter: (node) => !(node instanceof HTMLElement && node.hasAttribute('data-html2canvas-ignore')),
             features: { restoreScrollPosition: true },
             onCloneEachNode: (node) => {
@@ -162,7 +191,7 @@ const captureElement = async (
 const isTauri = () =>
     typeof window !== 'undefined' && typeof window.__TAURI_INTERNALS__ !== 'undefined';
 
-const saveBlob = async (blob: Blob, filename: string): Promise<boolean> => {
+export const saveBlob = async (blob: Blob, filename: string): Promise<boolean> => {
     if (isTauri()) {
         const [{ save }, { writeFile }] = await Promise.all([
             import('@tauri-apps/plugin-dialog'),
@@ -172,7 +201,7 @@ const saveBlob = async (blob: Blob, filename: string): Promise<boolean> => {
         const path = await save({
             defaultPath: filename,
             filters: [{
-                name: extension === 'webm' ? 'WebM video' : extension === 'jpg' ? 'JPEG image' : 'PNG image',
+                name: extension === 'zip' ? 'ZIP archive' : extension === 'mp4' ? 'MP4 video' : extension === 'webm' ? 'WebM video' : extension === 'jpg' ? 'JPEG image' : 'PNG image',
                 extensions: [extension],
             }],
         });
@@ -189,7 +218,7 @@ const saveBlob = async (blob: Blob, filename: string): Promise<boolean> => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
     return true;
 };
 
@@ -210,17 +239,19 @@ export const exportAsImage = async (
         captureMode = 'viewport',
     } = options;
 
+    const canvas = await captureElement(element, scale, captureMode, options.targetLongEdge);
+    return saveBlob(await encodeImage(canvas, format), filename);
+};
+
+const encodeImage = async (canvas: HTMLCanvasElement, format: 'png' | 'jpg' = 'png') => {
     try {
-        const canvas = await captureElement(element, scale, captureMode);
-        const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
-        const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, mimeType, format === 'jpg' ? 0.9 : undefined)
+        const blob = await new Promise<Blob | null>(resolve =>
+            canvas.toBlob(resolve, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.9)
         );
-        if (!blob) throw new Error('The image encoder returned an empty file.');
-        return await saveBlob(blob, filename);
-    } catch (error) {
-        console.error('Failed to export image:', error);
-        throw error;
+        if (!blob?.size) throw new Error('Image encoding failed. Try Standard quality.');
+        return blob;
+    } finally {
+        canvas.width = canvas.height = 0;
     }
 };
 
@@ -236,108 +267,97 @@ export const copyToClipboard = async (
         if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
             throw new Error('Copying images is not supported by this browser.');
         }
-        const canvas = await captureElement(element, scale, captureMode);
-
-        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (blob) {
-            await navigator.clipboard.write([
-                new ClipboardItem({ 'image/png': blob })
-            ]);
-            return true;
-        }
-        return false;
+        // WebKit requires the write itself to start during the click gesture.
+        const png = captureElement(element, scale, captureMode).then(canvas => encodeImage(canvas));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        return true;
     } catch (error) {
         console.error('Failed to copy to clipboard:', error);
         return false;
     }
 };
 
-/**
- * Record a preview as a WebM video. The DOM is re-rendered during capture so
- * typing indicators, message reveals, story progress, and call UI changes are
- * included in the exported clip.
- */
-export const exportAsVideo = async (
-    element: HTMLElement,
-    options: VideoExportOptions = {}
-): Promise<boolean> => {
-    const {
-        scale = 1.5,
-        filename = `mockup-${Date.now()}.webm`,
-        durationMs = 6000,
-        fps = 30,
-        autoScroll = false,
-        onProgress,
-    } = options;
-
-    if (typeof MediaRecorder === 'undefined') {
-        throw new Error('Video export is not supported by this browser.');
-    }
-
-    const mimeType = [
-        'video/webm;codecs=vp9',
-        'video/webm;codecs=vp8',
-        'video/webm',
-    ].find((type) => MediaRecorder.isTypeSupported(type));
-
-    if (!mimeType) throw new Error('No supported WebM encoder was found.');
-
+/** Record the active preview with the best supported browser encoder. */
+export const exportAsVideo = async (element: HTMLElement, options: VideoExportOptions = {}) => {
+    const { scale = 1.5, durationMs = 6000, fps = 30, autoScroll, onProgress } = options;
+    const format = getVideoFormat();
+    if (!format) throw new Error('Video recording is unavailable in this browser.');
     const scroller = autoScroll ? findChatScroller(element) : null;
     const originalScrollTop = scroller?.scrollTop ?? 0;
-    if (scroller) {
-        scroller.scrollTop = 0;
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    }
-
-    const firstFrame = await captureElement(element, scale);
     const output = document.createElement('canvas');
-    output.width = firstFrame.width;
-    output.height = firstFrame.height;
-    const context = output.getContext('2d');
-    if (!context) throw new Error('Could not create the video canvas.');
-    context.drawImage(firstFrame, 0, 0);
-
-    const stream = output.captureStream(fps);
-    const pixelCount = output.width * output.height;
-    const recorder = new MediaRecorder(stream, {
-        mimeType,
-        videoBitsPerSecond: pixelCount >= 8_000_000 ? 24_000_000 : pixelCount >= 2_000_000 ? 12_000_000 : 6_000_000,
-    });
-    const chunks: BlobPart[] = [];
-    recorder.addEventListener('dataavailable', (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
-    });
-
-    const recordingComplete = new Promise<Blob>((resolve, reject) => {
-        recorder.addEventListener('stop', () => resolve(new Blob(chunks, { type: mimeType })));
-        recorder.addEventListener('error', () => reject(new Error('The video recorder stopped unexpectedly.')));
-    });
-
-    recorder.start(500);
-    const start = performance.now();
-    const captureIntervalMs = 180;
-
+    let stream: MediaStream | undefined;
+    let recorder: MediaRecorder | undefined;
     try {
-        while (performance.now() - start < durationMs) {
-            const elapsed = performance.now() - start;
-            if (scroller) {
-                const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-                scroller.scrollTop = maxScroll * Math.min(1, elapsed / durationMs);
-            }
-            const frame = await captureElement(element, scale);
+        if (scroller) scroller.scrollTop = 0;
+        const first = await captureElement(element, scale);
+        // H.264 requires even dimensions.
+        output.width = first.width + first.width % 2;
+        output.height = first.height + first.height % 2;
+        const context = output.getContext('2d');
+        if (!context) throw new Error('Could not create the video canvas.');
+        const draw = (frame: HTMLCanvasElement) => {
             context.clearRect(0, 0, output.width, output.height);
             context.drawImage(frame, 0, 0, output.width, output.height);
+            frame.width = frame.height = 0;
+        };
+        draw(first);
+        stream = output.captureStream(fps);
+        const pixels = output.width * output.height;
+        recorder = new MediaRecorder(stream, {
+            mimeType: format.mimeType,
+            videoBitsPerSecond: pixels >= 8_000_000 ? 24_000_000 : pixels >= 2_000_000 ? 12_000_000 : 6_000_000,
+        });
+        const chunks: Blob[] = [];
+        let failed = false;
+        recorder.ondataavailable = event => {
+            if (event.data.size) chunks.push(event.data);
+        };
+        const recording = recorder;
+        const stopped = new Promise<void>(resolve => {
+            recording.onstop = () => resolve();
+            recording.onerror = () => { failed = true; resolve(); };
+        });
+        recorder.start(500);
+        const start = performance.now();
+        const scrollDistance = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
+        while (!failed && performance.now() - start < durationMs) {
+            const elapsed = performance.now() - start;
+            if (scroller) scroller.scrollTop = scrollDistance * Math.min(1, elapsed / (durationMs * 0.88));
+            // Static previews only need a heartbeat. Animated chats and stories need fresh frames.
+            if (scrollDistance || !autoScroll) {
+                draw(await captureElement(element, scale));
+            } else {
+                context.drawImage(output, 0, 0);
+            }
             onProgress?.(Math.min(0.98, elapsed / durationMs));
-            await new Promise((resolve) => window.setTimeout(resolve, captureIntervalMs));
+            await new Promise(resolve => window.setTimeout(resolve, 60));
         }
-    } finally {
         if (recorder.state !== 'inactive') recorder.stop();
-        stream.getTracks().forEach((track) => track.stop());
+        await stopped;
+        if (failed || !chunks.length) throw new Error('Video encoding failed. Try Standard quality or a different browser.');
+        const video = new Blob(chunks, { type: format.mimeType.split(';')[0] });
+        onProgress?.(1);
+        const name = (options.filename || 'mockup-' + Date.now()).replace(/\.(webm|mp4)$/i, '');
+        return await saveBlob(video, name + '.' + format.extension);
+    } finally {
+        if (recorder && recorder.state !== 'inactive') recorder.stop();
+        stream?.getTracks().forEach(track => track.stop());
+        output.width = output.height = 0;
         if (scroller) scroller.scrollTop = originalScrollTop;
     }
-
-    const video = await recordingComplete;
-    if (!video.size) throw new Error('The video encoder returned an empty file.');
-    onProgress?.(1);
-    return await saveBlob(video, filename.endsWith('.webm') ? filename : `${filename}.webm`);
 };
+
+
+// Encode one canvas at a time. PNG files are already compressed.
+export async function exportImageSet(element: HTMLElement, name: string, mode: CaptureMode, progress: (fraction: number) => void) {
+    const { zipSync } = await import('fflate');
+    const files: Record<string, Uint8Array> = {};
+    for (const [label, edge] of [['standard', null], ['hd', 1920], ['4k', 3840]] as const) {
+        const canvas = await captureElement(element, 1, mode, edge);
+        const blob = await encodeImage(canvas);
+        files[name + '-' + label + '.png'] = new Uint8Array(await blob.arrayBuffer());
+        progress(Object.keys(files).length / 3);
+    }
+    const zip = zipSync(files, { level: 0 });
+    return saveBlob(new Blob([zip.buffer as ArrayBuffer], { type: 'application/zip' }), name + '.zip');
+}

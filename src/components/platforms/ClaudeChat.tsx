@@ -1,8 +1,8 @@
 import { Message, Person, AppearanceSettings, DeviceView } from "@/types/chat";
 import { cn } from "@/lib/utils";
-import { Mic, Pencil, Plus, ArrowUp, Settings, PanelLeft, FolderKanban, Palette, Code2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Mic, Pencil, Plus, Copy, ThumbsUp, ThumbsDown, RotateCw, ArrowUp, Settings, PanelLeft, FolderKanban, Palette, Code2, SlidersHorizontal, Sparkles } from "lucide-react";
 import { EditableText } from "@/components/ui/EditableText";
-import { getAIModelDisplayName } from "@/lib/ai-models";
+import { AILogo, ModelLabel } from './AIIdentity';
 
 interface ChatProps {
     messages: Message[];
@@ -11,11 +11,12 @@ interface ChatProps {
     appearance: AppearanceSettings;
     deviceView?: DeviceView;
     aiModel?: string;
+    onAiModelChange?: (value: string) => void;
     onUpdateMessage?: (id: string, text: string) => void;
     onUpdatePerson?: (person: Person) => void;
 }
 
-export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
+export function ClaudeChat({ messages, appearance, aiModel, onAiModelChange, deviceView = 'mobile', onUpdateMessage }: ChatProps) {
     const bgColor = appearance.darkMode ? 'bg-[#141414]' : 'bg-[#fbfbfa]';
     const headerBg = appearance.darkMode ? 'bg-[#141414]' : 'bg-[#fbfbfa]';
     const textColor = appearance.darkMode ? 'text-[#e0d6cc]' : 'text-stone-900';
@@ -35,16 +36,13 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
         </span>
     ));
 
-    // Format model name for display
-    const getModelDisplayName = () => {
-        return getAIModelDisplayName('claude', aiModel);
-    };
+
 
     return (
         <div className={cn("flex h-full font-[Inter,sans-serif]", appearance.transparentBackground ? 'bg-transparent' : bgColor, textColor)}>
             {isDesktop && (
                 <aside className={cn("flex w-[232px] shrink-0 flex-col border-r p-2.5", appearance.darkMode ? "border-white/10 bg-[#0f0f0f]" : "border-[#e8e5df] bg-[#f5f3ee]")}>
-                    <div className="mb-3 px-1.5 py-1 font-serif text-lg font-semibold">Claude</div>
+                    <div className="mb-3 px-1.5 py-1 font-serif text-lg font-semibold flex items-center gap-2"><AILogo provider="claude"/>Claude</div>
                     <ClaudeNav icon={Plus} label="New" active dark={appearance.darkMode} />
                     <ClaudeNav icon={FolderKanban} label="Projects" dark={appearance.darkMode} />
                     <ClaudeNav icon={Sparkles} label="Artifacts" dark={appearance.darkMode} />
@@ -66,7 +64,7 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
                         <div className={cn("w-4 h-0.5", appearance.darkMode ? 'bg-[#e0d6cc]' : 'bg-stone-900')}></div>
                     </div>}
                 </button>
-                {isDesktop ? <div className="rounded-lg bg-black/10 px-2.5 py-1 text-xs text-muted-foreground">Free plan · <span className="text-blue-500 underline">Upgrade</span></div> : <div className={cn("flex items-center gap-1 cursor-pointer px-2 py-1 rounded-lg transition-colors", appearance.darkMode ? 'hover:bg-[#2a2420]' : 'hover:bg-[#f5f5f0]')}><span className="font-semibold text-[15px]">{getModelDisplayName()}</span><span className="text-gray-400 text-[10px] translate-y-px">▼</span></div>}
+                <ModelLabel provider="claude" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
                 <div className="w-9 h-9 rounded-full bg-[#D97757]/10 flex items-center justify-center text-[#D97757] hover:bg-[#D97757]/20 transition-colors cursor-pointer">
                     <Pencil className="w-[18px] h-[18px]" />
                 </div>
@@ -74,7 +72,7 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
 
             {/* Messages */}
             <div data-chat-scroll className="flex-1 overflow-y-auto scrollbar-none">
-              <div className="mx-auto max-w-[760px] space-y-8 px-5 py-6">
+              <div className="mx-auto max-w-[760px] space-y-6 px-5 py-5">
                 {messages.map((message) => {
                     const isUser = message.isOwn;
 
@@ -83,7 +81,7 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
                             {/* Assistant Layout */}
                             {!isUser && (
                                 <div className="space-y-1.5 max-w-[95%]">
-                                    <div data-chat-message className="text-[17px] leading-relaxed font-serif tracking-[0.01em]">
+                                    <div data-chat-message data-reaction={message.reaction || undefined} className="claude-answer text-[17px] leading-[1.65]">
                                         <EditableText
                                             value={message.text}
                                             displayValue={formatMessageText(message.text)}
@@ -92,12 +90,13 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
                                             className="block w-full"
                                         />
                                     </div>
+                                    <div className="mt-2 flex gap-4 opacity-60"><Copy size={16}/><ThumbsUp size={16}/><ThumbsDown size={16}/><RotateCw size={16}/></div>
                                 </div>
                             )}
 
                             {/* User Layout */}
                             {isUser && (
-                                <div data-chat-message className={cn("max-w-[85%] px-5 py-3 rounded-[24px] text-[16px] leading-[1.6]", userBubble, userText)}>
+                                <div data-chat-message data-reaction={message.reaction || undefined} className={cn("max-w-[85%] px-5 py-3 rounded-[24px] text-[16px] leading-[1.6]", userBubble, userText)}>
                                     <EditableText
                                         value={message.text}
                                         displayValue={formatMessageText(message.text)}
@@ -121,7 +120,7 @@ export function ClaudeChat({ messages, appearance, aiModel, deviceView = 'mobile
                     </button>
 
                     <div className="flex-1">
-                        <span className="text-[#9CA3AF] text-[16px] font-normal">Reply to Claude...</span>
+                        <span className="text-[#9CA3AF] text-[16px] font-normal">Reply to Claude…</span>
                     </div>
 
                     <div className="flex gap-2 shrink-0 items-center">

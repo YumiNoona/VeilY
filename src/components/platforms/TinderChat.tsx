@@ -1,6 +1,7 @@
-import { ArrowLeft, Send } from "lucide-react";
+import { BackIcon } from './shared';
+import { Send } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
+import { MessageContent, PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
 
 export function TinderChat({ messages, people, activePerson, chatType, appearance, onUpdateMessage, onUpdatePerson }: PlatformChatProps) {
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
@@ -12,7 +13,7 @@ export function TinderChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center border-b", headerBg, appearance.darkMode ? "border-[#2d3139]" : "border-[#e4e4e4]")}>
-        <button><ArrowLeft className={cn("w-6 h-6", textColor)} /></button>
+        <button><BackIcon className={cn("w-6 h-6", textColor)} /></button>
         {displayPerson?.avatar ? (
           <img src={displayPerson.avatar} alt="" className="w-12 h-12 rounded-full ml-3 object-cover" />
         ) : (
@@ -25,12 +26,12 @@ export function TinderChat({ messages, people, activePerson, chatType, appearanc
           {appearance.showStatus && <p className={cn("text-sm", subtextColor)}>You matched!</p>}
         </div>
       </div>
-      <div className={cn("flex-1 overflow-y-auto p-4 space-y-3", bgColor)} style={getWallpaperStyle(appearance)}>
+      <div data-chat-scroll className={cn("flex-1 overflow-y-auto p-4 space-y-3", bgColor)} style={getWallpaperStyle(appearance)}>
         {messages.map((message) => (
           <div key={message.id} className={cn("flex flex-col", message.isOwn ? "items-end" : "items-start")}>
-            <div className={cn("max-w-[75%] px-4 py-3 rounded-2xl", message.isOwn ? "bg-gradient-to-r from-[#fd267a] to-[#ff6036] text-white" : appearance.darkMode ? "bg-[#2d3139] text-white" : "bg-[#f0f2f4] text-[#21262e]")} style={{ wordBreak: 'break-word' }}>
+            <div className={cn("max-w-[76%] px-4 py-2 rounded-[19px]", message.isOwn ? "bg-[#1786ff] text-white" : appearance.darkMode ? "bg-[#2d3139] text-white" : "bg-[#f0f2f4] text-[#21262e]")} style={{ wordBreak: 'break-word' }}>
               {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
-              <p data-chat-message className="text-[15px]">{message.text}</p>
+              <p data-chat-message data-reaction={message.reaction || undefined} className="text-[15px]"><MessageContent message={message} onUpdateMessage={onUpdateMessage} /></p>
             </div>
             {appearance.showTimestamps && <span className={cn("text-[10px] mt-1", subtextColor)}>{formatTime(message.timestamp, appearance.use24HourFormat ?? false)}</span>}
           </div>

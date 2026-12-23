@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Copy, Check, Heart, Loader2 } from 'lucide-react';
 import { cn } from "@/lib/utils";
@@ -20,11 +20,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onOpenChange
   const upiLink = `upi://pay?pa=${upiId}&pn=VeilySupport&tid=VeilyDonation`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(upiLink)}`;
 
-  useEffect(() => {
-    const img = new Image();
-    img.src = qrUrl;
-    img.onload = () => setQrLoaded(true);
-  }, [qrUrl]);
+  const [qrFailed, setQrFailed] = useState(false);
 
   const handleCopy = async () => {
     setIsCopying(true);
@@ -60,7 +56,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onOpenChange
           <p className="text-sm font-semibold text-zinc-700 text-center">Donate QR Code</p>
           <div className="flex justify-center">
             <div className="rounded-2xl border border-zinc-200 shadow-sm bg-white inline-block">
-              {!qrLoaded && (
+              {qrFailed ? <p className="p-3 text-sm">QR unavailable. Use the UPI ID below.</p> : !qrLoaded && (
                 <div className="w-60 h-60 flex items-center justify-center">
                   <Loader2 className="w-8 h-8 text-zinc-300 animate-spin" />
                 </div>
@@ -70,6 +66,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onOpenChange
                 alt="Veily UPI QR Code"
                 className={cn("w-60 h-60 block", qrLoaded ? "" : "hidden")}
                 onLoad={() => setQrLoaded(true)}
+                onError={() => setQrFailed(true)}
               />
             </div>
           </div>
@@ -79,7 +76,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onOpenChange
         <div className="space-y-3 mb-6">
           <p className="text-sm font-semibold text-zinc-700 text-center">Direct UPI Payment</p>
           <div className="flex items-center gap-2">
-            <div className="flex-1 border border-zinc-200 rounded-xl px-4 py-3 text-sm font-mono bg-zinc-50 text-center text-zinc-700 select-all cursor-pointer">
+            <div className="min-w-0 break-all flex-1 border border-zinc-200 rounded-xl px-4 py-3 text-sm font-mono bg-zinc-50 text-center text-zinc-700 select-all cursor-pointer">
               {upiId}
             </div>
             <button

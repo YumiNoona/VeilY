@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageCircle, Repeat2, BarChart2, Share, MoreHorizontal } from 'lucide-react';
+import { Heart, Bookmark, MessageCircle, Repeat2, BarChart2, Share, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { format } from 'date-fns';
@@ -14,38 +14,38 @@ export const TwitterPost: React.FC<TwitterPostProps> = ({ state }) => {
     const isDark = state.config.theme === 'dark';
 
     const renderActionIcons = () => (
-        <div className="flex items-center justify-between mt-3 max-w-[420px]">
-            <div className="flex items-center gap-2 group cursor-pointer">
-                <div className={cn("p-2 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
+        <div className="flex items-center justify-between mt-2 text-[13px]">
+            <div className="flex items-center gap-1 group cursor-pointer">
+                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
                     <MessageCircle className="w-[18px] h-[18px]" />
                 </div>
-                <span className={cn("text-[15px]", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.comments}</span>
+                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.comments}</span>
             </div>
 
-            <div className="flex items-center gap-2 group cursor-pointer">
-                <div className={cn("p-2 rounded-full group-hover:bg-green-500/10", isDark ? "text-zinc-500 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>
+            <div className="flex items-center gap-1 group cursor-pointer">
+                <div className={cn("p-1 rounded-full group-hover:bg-green-500/10", isDark ? "text-zinc-500 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>
                     <Repeat2 className="w-[18px] h-[18px]" />
                 </div>
-                <span className={cn("text-[15px]", isDark ? "text-zinc-500 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>{state.metrics.reposts}</span>
+                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>{state.metrics.reposts}</span>
             </div>
 
-            <div className="flex items-center gap-2 group cursor-pointer">
-                <div className={cn("p-2 rounded-full group-hover:bg-pink-500/10", isDark ? "text-zinc-500 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>
+            <div className="flex items-center gap-1 group cursor-pointer">
+                <div className={cn("p-1 rounded-full group-hover:bg-pink-500/10", isDark ? "text-zinc-500 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>
                     <Heart className="w-[18px] h-[18px]" />
                 </div>
-                <span className={cn("text-[15px]", isDark ? "text-zinc-500 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>{state.metrics.likes}</span>
+                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>{state.metrics.likes}</span>
             </div>
 
-            <div className="flex items-center gap-2 group cursor-pointer">
-                <div className={cn("p-2 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
+            <div className="flex items-center gap-1 group cursor-pointer">
+                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
                     <BarChart2 className="w-[18px] h-[18px]" />
                 </div>
-                <span className={cn("text-[15px]", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.views}</span>
+                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.views}</span>
             </div>
 
-            <div className="flex items-center gap-2 group cursor-pointer">
-                <div className={cn("p-2 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
-                    <Share className="w-[18px] h-[18px]" />
+            <div className="flex items-center gap-1 group cursor-pointer">
+                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
+                    <Bookmark className="mr-3 inline h-[18px] w-[18px]" /><Share className="inline w-[18px] h-[18px]" />
                 </div>
             </div>
         </div>
@@ -53,7 +53,7 @@ export const TwitterPost: React.FC<TwitterPostProps> = ({ state }) => {
 
     return (
         <div className={cn(
-            "w-full max-w-[600px] border rounded-xl overflow-hidden shadow-sm",
+            "w-full max-w-[600px] border overflow-hidden font-instagram text-[15px]",
             isDark ? "bg-black border-zinc-800 text-white" : "bg-white border-gray-100 text-black"
         )}>
             <div className="p-4">
@@ -83,7 +83,7 @@ export const TwitterPost: React.FC<TwitterPostProps> = ({ state }) => {
                         </div>
 
                         {/* Content */}
-                        <div className="mt-1 whitespace-pre-wrap text-[15px] leading-normal">
+                        <div className="mt-1 whitespace-pre-wrap text-[15px] leading-5">
                             {state.content.text}
                         </div>
 
@@ -163,7 +163,7 @@ const TwitterThreadNode = React.memo(({ item, isDark, isLast }: { item: ThreadIt
                 <div className="flex items-center justify-between mt-3 max-w-[420px]">
                     <div className="flex items-center gap-2 group"><MessageCircle className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} /></div>
                     <div className="flex items-center gap-2 group"><Repeat2 className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} /></div>
-                    <div className="flex items-center gap-2 group cursor-pointer">
+                    <div className="flex items-center gap-1 group cursor-pointer">
                         <Heart className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} />
                         {parseInt(item.metrics.likes) > 0 && <span className={cn("text-[15px]", isDark ? "text-zinc-600" : "text-gray-400")}>{item.metrics.likes}</span>}
                     </div>

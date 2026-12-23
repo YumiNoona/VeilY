@@ -64,8 +64,11 @@ export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
             {/* Stats Line */}
             <div className={cn("flex items-center justify-between px-4 py-2.5 text-[15px]", isDark ? "text-gray-400" : "text-gray-500")}>
                 <div className="flex items-center gap-1.5 cursor-pointer hover:underline">
-                    <div className="p-1 bg-blue-500 rounded-full">
+                    <div className="flex -space-x-1">
+                    <div className="z-10 rounded-full bg-blue-500 p-1">
                         <ThumbsUp className="w-2.5 h-2.5 text-white fill-current" />
+                    </div>
+                    <div className="grid h-[18px] w-[18px] place-items-center rounded-full bg-rose-500 text-[11px] text-white">♥</div>
                     </div>
                     <span>{state.metrics.likes}</span>
                 </div>

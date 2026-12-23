@@ -15,7 +15,7 @@ import {
     X,
     Zap,
 } from 'lucide-react';
-import { exportAsImage, exportAsVideo } from '@/lib/export-utils';
+import { exportImageSet, exportAsImage, exportAsVideo, getVideoFormat } from '@/lib/export-utils';
 import { toast } from 'sonner';
 
 type ExportType = 'image' | 'video';
@@ -45,8 +45,9 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     getPreviewElement,
     onPrepareVideo,
 }) => {
-    const { isDownloadModalOpen, setDownloadModalOpen, setSupportModalOpen } = useAuth();
+    const { isDownloadModalOpen, setDownloadModalOpen } = useAuth();
     const [exportType, setExportType] = useState<ExportType>('image');
+    const [batch, setBatch] = useState(false);
     const [quality, setQuality] = useState<ExportQuality>('hd');
     const [imageCaptureMode, setImageCaptureMode] = useState<ImageCaptureMode>('viewport');
     const [autoScrollVideo, setAutoScrollVideo] = useState(true);
@@ -56,6 +57,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     const [progress, setProgress] = useState(0);
     const exportLockRef = useRef(false);
 
+    const videoFormat = useMemo(getVideoFormat, []);
     const availableQualities = useMemo(() => qualityOptions, []);
 
     const handleTypeChange = (type: ExportType) => {
@@ -66,6 +68,8 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     const resolvePreview = () => {
         const candidate = getPreviewElement?.() ?? previewRef?.current ?? null;
         if (!candidate) return null;
+        const canvas = candidate.closest<HTMLElement>('[data-canvas]');
+        if (canvas) return canvas;
         if (candidate.matches('[data-export-root]')) return candidate;
         return candidate.querySelector<HTMLElement>('[data-export-root]') ?? candidate;
     };
@@ -76,7 +80,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
         return Math.min(8, Math.max(1, preset.targetLongEdge / longestEdge));
     };
     const hasConversation = isDownloadModalOpen && !!resolvePreview()?.querySelector('[data-chat-scroll], [data-chat-message]');
-    const safeFilename = filename.trim().replace(/[<>:"/\\|?*]+/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-') || 'veily-mockup';
+    const safeFilename = filename.trim().replace(/\.(png|webm|mp4|zip)$/i, '').slice(0, 120).replace(/[<>:"/\\|?*]+/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-') || 'veily-mockup';
 
     const handleDownload = async () => {
         if (exportLockRef.current) return;
@@ -101,15 +105,18 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                 }
                 saved = await exportAsVideo(element, {
                     scale: exportScale,
-                    filename: `${safeFilename}.webm`,
+                    filename: `${safeFilename}.${videoFormat?.extension}`,
                     durationMs,
                     autoScroll: hasConversation && autoScrollVideo,
                     onProgress: setProgress,
                 });
+            } else if (batch) {
+                saved = await exportImageSet(element, safeFilename, hasConversation ? imageCaptureMode : "viewport", setProgress);
             } else {
                 saved = await exportAsImage(element, {
                     scale: exportScale,
                     filename: `${safeFilename}.png`,
+                    targetLongEdge: selectedQuality.targetLongEdge,
                     captureMode: hasConversation ? imageCaptureMode : 'viewport',
                 });
                 setProgress(1);
@@ -120,9 +127,8 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                 return;
             }
 
-            toast.success(exportType === 'video' ? 'Video exported as WebM.' : 'Image exported successfully.');
+            toast.success(exportType === 'video' ? 'Video exported successfully.' : 'Image exported successfully.');
             setDownloadModalOpen(false);
-            window.setTimeout(() => setSupportModalOpen(true), 220);
         } catch (error) {
             console.error('Export failed:', error);
             toast.error(error instanceof Error ? error.message : 'The export could not be completed.');
@@ -135,7 +141,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     return (
         <Dialog open={isDownloadModalOpen} onOpenChange={(open) => !isExporting && setDownloadModalOpen(open)}>
             <DialogContent hideClose className="max-h-[92vh] overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-0 shadow-2xl sm:max-w-[620px]">
-                <div className="relative p-5 sm:p-7">
+                <div className="relative p-3 sm:p-7">
                     <button
                         type="button"
                         onClick={() => setDownloadModalOpen(false)}
@@ -153,10 +159,10 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                         </DialogDescription>
                     </div>
 
-                    <div className="mt-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Export format">
+                    <div className="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Export format">
                         {([
                             { id: 'image' as const, label: 'Image', detail: 'PNG', icon: ImageIcon },
-                            { id: 'video' as const, label: 'Video', detail: 'WebM', icon: Film },
+                            { id: 'video' as const, label: 'Video', detail: videoFormat?.extension.toUpperCase() ?? 'Unavailable', icon: Film },
                         ]).map((option) => {
                             const Icon = option.icon;
                             const active = exportType === option.id;
@@ -167,13 +173,13 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                                     role="radio"
                                     aria-checked={active}
                                     onClick={() => handleTypeChange(option.id)}
-                                    disabled={isExporting}
+                                    disabled={isExporting || (option.id === 'video' && !videoFormat)}
                                     className={cn(
-                                        'flex min-h-20 items-center gap-3 rounded-2xl border p-4 text-left transition',
+                                        'flex min-h-16 items-center gap-1.5 sm:gap-3 rounded-2xl border p-2 sm:p-4 text-left transition disabled:opacity-50',
                                         active ? 'border-zinc-900 bg-zinc-950 text-white shadow-lg' : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400',
                                     )}
                                 >
-                                    <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl', active ? 'bg-white/15' : 'bg-zinc-100')}>
+                                    <span className={cn('hidden sm:flex h-10 w-10 items-center justify-center rounded-xl', active ? 'bg-white/15' : 'bg-zinc-100')}>
                                         <Icon className="h-5 w-5" />
                                     </span>
                                     <span>
@@ -186,23 +192,25 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                         })}
                     </div>
 
-                    <div className="mt-6">
+                    {!videoFormat && <p className="mt-2 text-xs text-zinc-600">This browser can save PNG images only.</p>}
+                    <div className="mt-4">
                         <div className="mb-3 flex items-center justify-between">
                             <label className="text-sm font-semibold text-zinc-900">Quality</label>
                             <span className="text-xs font-medium text-zinc-500">Longest-edge output size</span>
                         </div>
-                        <div className="grid gap-2 sm:grid-cols-3">
+                        <div className="grid gap-1.5 grid-cols-3">
                             {availableQualities.map((option) => {
                                 const Icon = option.icon;
-                                const active = quality === option.id;
+                                const active = (batch && exportType === "image") || quality === option.id;
                                 return (
                                     <button
                                         key={option.id}
                                         type="button"
-                                        onClick={() => setQuality(option.id)}
+                                        aria-pressed={active}
+                                        onClick={() => { setBatch(false); setQuality(option.id); }}
                                         disabled={isExporting}
                                         className={cn(
-                                            'rounded-2xl border p-3 text-left transition',
+                                            'rounded-xl border p-2 sm:p-3 text-left transition',
                                             active ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900' : 'border-zinc-200 hover:border-zinc-400',
                                         )}
                                     >
@@ -215,13 +223,14 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                         </div>
                     </div>
 
+                    {exportType === "image" && <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={batch} onChange={e => setBatch(e.target.checked)} disabled={isExporting}/>Batch export all three sizes as ZIP</label>}
                     {hasConversation && (
                         <div className="mt-6">
                             <div className="mb-3 flex items-center justify-between">
                                 <label className="text-sm font-semibold text-zinc-900">
                                     {exportType === 'image' ? 'Conversation capture' : 'Conversation motion'}
                                 </label>
-                                <span className="text-xs font-medium text-zinc-500">
+                                <span className="hidden sm:inline text-xs font-medium text-zinc-500">
                                     {exportType === 'image' ? 'Choose the output shape' : 'Keep the device ratio'}
                                 </span>
                             </div>
@@ -237,14 +246,15 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                                             <button
                                                 key={option.id}
                                                 type="button"
+                                                aria-pressed={active}
                                                 onClick={() => setImageCaptureMode(option.id)}
                                                 disabled={isExporting}
                                                 className={cn(
-                                                    'flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition',
+                                                    'flex min-h-16 items-center gap-2 rounded-xl border p-2 sm:p-3 text-left transition',
                                                     active ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900' : 'border-zinc-200 hover:border-zinc-400',
                                                 )}
                                             >
-                                                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-500')}>
+                                                <span className={cn('hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-500')}>
                                                     {active ? <Check className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}
                                                 </span>
                                                 <span>
@@ -300,7 +310,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                                 ))}
                             </div>
                             <p className="mt-3 text-xs leading-5 text-zinc-500">
-                                {hasConversation && autoScrollVideo
+                                {!hasConversation ? 'Keep this tab open until recording finishes.' : autoScrollVideo
                                     ? 'The video starts at the first message and smoothly scrolls to the latest one.'
                                     : 'For chats, recording restarts the typing animation so messages appear naturally in the clip.'}
                             </p>
@@ -317,7 +327,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                                 disabled={isExporting}
                                 className="h-12 rounded-xl border-zinc-200 pr-20 text-sm font-medium focus-visible:ring-zinc-900"
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-zinc-400">.{exportType === 'image' ? 'png' : 'webm'}</span>
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-zinc-400">.{exportType === 'image' ? batch ? 'zip' : 'png' : videoFormat?.extension}</span>
                         </div>
                     </div>
 
@@ -333,13 +343,13 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                         </div>
                     )}
 
-                    <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <div className="sticky -bottom-3 sm:-bottom-7 mt-4 flex justify-end gap-2 bg-white py-3">
                         <Button variant="ghost" onClick={() => setDownloadModalOpen(false)} disabled={isExporting} className="h-11 rounded-xl px-5">Cancel</Button>
                         <Button onClick={handleDownload} disabled={isExporting} className="h-11 rounded-xl bg-zinc-950 px-6 font-semibold text-white hover:bg-zinc-800">
                             {isExporting ? (
                                 <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> Processing</>
                             ) : (
-                                <><Download className="h-4 w-4" /> Export {exportType}</>
+                                <><Download className="h-4 w-4" /> Export {batch && exportType === "image" ? "ZIP" : exportType}</>
                             )}
                         </Button>
                     </div>

@@ -11,7 +11,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Loader2, Wand2 } from "lucide-react";
-import { generateSmartFill } from "@/lib/ai-utils";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Platform } from "@/types/chat";
@@ -25,19 +24,10 @@ interface SmartFillModalProps {
 }
 
 export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFillModalProps) {
-    const { plan, aiFillsUsed, refetchUserStatus } = useAuth();
+    const [accessCode, setAccessCode] = useState("");
     const [prompt, setPrompt] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
-    const AI_LIMITS = {
-        free: 0,
-        pro: 20,
-        premium: 100
-    };
-
-    const currentLimit = AI_LIMITS[plan] || 0;
-    const isLimitReached = aiFillsUsed >= currentLimit;
 
     const getPlaceholder = () => {
         if (platform === 'social_post') return "e.g., A viral tech news post about a new AI discovery, with high engagement metrics.";
@@ -49,11 +39,6 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
     const handleGenerate = async () => {
         if (!prompt.trim()) {
             toast.error("Please enter a scenario prompt first!");
-            return;
-        }
-
-        if (isLimitReached) {
-            toast.error(`Daily limit reached (${currentLimit} generations). Please try again tomorrow or upgrade!`);
             return;
         }
 
@@ -70,12 +55,13 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                 enhancedPrompt = `[MODE: EMAIL_THREAD] Generate a professional email thread with subject and participants. Scenario: ${prompt}`;
             }
 
-            const data = await generateSmartFill(enhancedPrompt, platform);
-            await refetchUserStatus(); // Sync total usage
+            const { generateSmartFill } = await import("@/lib/ai-utils");
+            const data = await generateSmartFill(enhancedPrompt, platform, accessCode);
             onSuccess(data);
             onClose();
             setPrompt("");
-            toast.success("AI Generation successful!");
+            if (data.sample) toast.info("AI unavailable. Loaded a local sample instead.");
+            else toast.success("Content generated.");
         } catch (err: any) {
             const msg = err.message || "Failed to generate AI content.";
             setError(msg);
@@ -109,14 +95,10 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                                  platform === 'comment_thread' ? "Comment Vibe" :
                                  "Conversation Scenario"}
                             </label>
-                            <span className={cn(
-                                "text-xs font-bold px-2 py-0.5 rounded-full uppercase",
-                                isLimitReached ? "bg-red-100 text-red-600" : "bg-purple-100 text-purple-600"
-                            )}>
-                                {aiFillsUsed} / {currentLimit} Daily Uses
-                            </span>
+
                         </div>
                         <Textarea
+                            maxLength={1700}
                             placeholder={getPlaceholder()}
                             className={cn(
                                 "min-h-[120px] resize-none",
@@ -127,7 +109,7 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                                 setPrompt(e.target.value);
                                 if (error) setError(null);
                             }}
-                            disabled={isLoading || isLimitReached}
+                            disabled={isLoading}
                         />
                         {error && (
                             <p className="text-xs text-red-500 mt-1.5 font-medium flex items-center gap-1">
@@ -135,6 +117,10 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                             </p>
                         )}
                     </div>
+                    <label className="block text-sm font-medium">Smart Fill access code
+                        <input className="mt-1 block h-10 w-full rounded-lg border px-3" type="password" autoComplete="off" value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Optional · provided by site owner"/>
+                    </label>
+                    <p className="text-xs text-slate-500">With a code, your prompt goes to the server and its AI provider. Leave blank for a fixed offline sample.</p>
                 </div>
 
                 <DialogFooter>
@@ -143,10 +129,9 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                     </Button>
                     <Button 
                         onClick={handleGenerate} 
-                        disabled={isLoading || isLimitReached || !prompt.trim()}
+                        disabled={isLoading || !prompt.trim()}
                         className={cn(
                             "bg-purple-600 hover:bg-purple-700 text-white gap-2",
-                            isLimitReached && "bg-zinc-400 hover:bg-zinc-400 cursor-not-allowed"
                         )}
                     >
                         {isLoading ? (
@@ -154,7 +139,7 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                         ) : (
                             <Wand2 className="w-4 h-4" />
                         )}
-                        {isLoading ? "Generating..." : error ? "Try Again" : isLimitReached ? "Daily Limit Reached" : "Generate Magic"}
+                        {isLoading ? "Generating..." : error ? "Try Again" : accessCode.trim() ? "Generate" : "Load local sample"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

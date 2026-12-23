@@ -1,9 +1,10 @@
-import { ChevronLeft, Send, Smile, Plus } from "lucide-react";
+import { BackIcon } from './shared';
+import { ChevronLeft, Send, Smile, Plus, Headphones, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EditableText } from "@/components/ui/EditableText";
-import { PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
+import { formatDateSeparator, MessageContent, PlatformChatProps, formatTime, getWallpaperStyle } from "./shared";
 
-export function SlackChat({ messages, people, activePerson, chatType, appearance, onUpdateMessage, onUpdatePerson }: PlatformChatProps) {
+export function SlackChat({ deviceView, messages, people, activePerson, chatType, appearance, onUpdateMessage, onUpdatePerson }: PlatformChatProps) {
   const displayPerson = activePerson || people.find(p => p.id !== 'user');
   const bgColor = appearance.darkMode ? 'bg-[#1a1d21]' : 'bg-white';
   const textColor = appearance.darkMode ? 'text-white' : 'text-[#1d1c1d]';
@@ -15,19 +16,23 @@ export function SlackChat({ messages, people, activePerson, chatType, appearance
   return (
     <div className={cn("flex flex-col h-full font-lato", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 border-b flex items-center shadow-sm z-10", bgColor, borderColor)}>
+        {deviceView !== "desktop" && <BackIcon className={cn("mr-3", textColor)}/>}
         <h3 className={cn("font-black text-[18px]", textColor)}>
           {chatType === 'group' ? '# general' : (
             <EditableText value={displayPerson?.name || 'Contact'} onSave={(newName) => displayPerson && onUpdatePerson?.({ ...displayPerson, name: newName })} />
           )}
         </h3>
         <ChevronLeft className={cn("w-3 h-3 rotate-[270deg] ml-1 mt-1", subtextColor)} />
+        <Headphones className={cn("ml-auto",textColor)} size={20}/>
       </div>
-      <div className={cn("flex-1 overflow-y-auto p-4 space-y-5", bgColor)} style={getWallpaperStyle(appearance)}>
-        <div className="flex items-center gap-4 my-2">
-          <div className={cn("h-[1px] flex-1", borderColor)} />
-          <div className={cn("px-3 py-1 rounded-full border text-xs font-bold", borderColor, subtextColor)}>Today</div>
-          <div className={cn("h-[1px] flex-1", borderColor)} />
-        </div>
+      <div data-chat-scroll className={cn("flex-1 overflow-y-auto p-4 space-y-5", bgColor)} style={getWallpaperStyle(appearance)}>
+        {appearance.showTimestamps && messages.length > 0 && (
+          <div className="flex items-center gap-4 my-2">
+            <div className={cn("h-[1px] flex-1", borderColor)} />
+            <div className={cn("px-3 py-1 rounded-full border text-xs font-bold", borderColor, subtextColor)}>{formatDateSeparator(new Date(messages[0].timestamp))}</div>
+            <div className={cn("h-[1px] flex-1", borderColor)} />
+          </div>
+        )}
         {messages.map((message) => {
           const sender = people.find(p => p.id === message.senderId);
           const isOwn = message.isOwn;
@@ -45,11 +50,11 @@ export function SlackChat({ messages, people, activePerson, chatType, appearance
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2">
                   <span className={cn("font-black text-[15px]", textColor)}>{isOwn ? 'You' : (sender?.name || 'User')}</span>
-                  <span className={cn("text-[12px]", subtextColor)}>{formatTime(message.timestamp, true)}</span>
+                  {appearance.showTimestamps && <span className={cn("text-[12px]", subtextColor)}>{formatTime(message.timestamp, appearance.use24HourFormat)}</span>}
                 </div>
-                <div data-chat-message className={cn("text-[15px] leading-[1.46668]", textColor)}>
-                  {message.image && <img src={message.image} alt="" className="max-w-[300px] rounded-lg mb-1 mt-1 border" />}
-                  <EditableText value={message.text} onSave={(newText) => onUpdateMessage?.(message.id, newText)} multiline />
+                <div data-chat-message data-reaction={message.reaction || undefined} className={cn("text-[15px] leading-[1.46668]", textColor)}>
+                  {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1 mt-1 border" />}
+                  <MessageContent message={message} onUpdateMessage={onUpdateMessage} />
                 </div>
               </div>
             </div>
@@ -65,7 +70,9 @@ export function SlackChat({ messages, people, activePerson, chatType, appearance
           </div>
         )}
       </div>
-      <div className={cn("p-4", bgColor)}>
+      {deviceView !== "desktop" ? <div className={cn("mx-3 mb-2 flex items-center gap-3 rounded-xl border p-3",inputBorder,subtextColor)}>
+        <Plus size={18}/><span className="min-w-0 flex-1 truncate text-[15px]">Message {displayPerson?.name}</span><Mic size={18}/>
+      </div> : <div className={cn("p-4", bgColor)}>
         <div className={cn("border rounded-xl shadow-sm", inputBorder)}>
           <div className={cn("flex items-center gap-1 p-1 bg-gray-50/50 rounded-t-xl border-b", borderColor)}>
             <button className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="font-bold text-xs serif">B</span></button>
@@ -80,7 +87,7 @@ export function SlackChat({ messages, people, activePerson, chatType, appearance
             <button className="p-1.5 rounded bg-[#007a5a]"><Send className="w-3 h-3 text-white" /></button>
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,7 +1,8 @@
+import { chooseDevice, editors } from './editors.js';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-import { editors } from './editors.js';
+
 for (const [route, apps] of Object.entries(editors)) {
   for (const device of ['ios','android','desktop']) {
     test('PNG downloads ' + (route || '/chat') + ' ' + device, async ({page}) => {
@@ -11,7 +12,7 @@ for (const [route, apps] of Object.entries(editors)) {
       page.on('pageerror', e=>errors.push(e.message));
       await page.goto('/app' + route);
       const sidebar = page.locator('.editor-workspace > aside');
-      await page.getByLabel('Preview device').selectOption(device);
+      await chooseDevice(page, device);
       const canvas = page.locator('[data-canvas]');
       await expect(canvas).toHaveAttribute('data-device',device);
       for (const app of apps) await test.step(app, async () => {

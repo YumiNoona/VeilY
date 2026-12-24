@@ -278,7 +278,6 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           {sidebarChats.map(chat => (
             <div
               key={chat.id}
-              title="Click the contact name or message preview to edit"
               className={cn(
                 "h-[72px] px-3 flex items-center gap-3 border-b cursor-default group/chat",
                 appearance.darkMode ? "border-[#222d34]" : "border-[#f0f2f5]",

@@ -2,7 +2,7 @@ import React from 'react';
 import { CommentsState, Comment } from '@/hooks/useCommentState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
-import { Heart } from 'lucide-react';
+import { Heart, AtSign, Smile, Image as Photo } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface TikTokCommentsProps {
@@ -12,13 +12,13 @@ interface TikTokCommentsProps {
 export const TikTokComments: React.FC<TikTokCommentsProps> = ({ state }) => {
     const isDark = state.config.theme === 'dark';
 
-    const renderComment = (comment: Comment, depth = 0) => {
+    const renderComment = (comment: Comment, depth = 0): React.ReactNode => {
         const profile = state.profiles.find(p => p.id === comment.userId);
         if (!profile) return null;
 
         return (
-            <div key={comment.id} className="flex gap-3 mb-5 font-sans">
-                <Avatar className="w-10 h-10 shrink-0">
+            <div key={comment.id} className="comment-row flex gap-3 mb-5 last:mb-0" data-nested={depth>0}>
+                <Avatar className={depth ? "size-6 shrink-0" : "size-10 shrink-0"}>
                     <AvatarImage src={profile.avatar} className="object-cover" />
                     <AvatarFallback>{profile.name[0]}</AvatarFallback>
                 </Avatar>
@@ -29,7 +29,7 @@ export const TikTokComments: React.FC<TikTokCommentsProps> = ({ state }) => {
                         {profile.verified && <VerifiedBadge platform="tiktok" className="ml-1 inline h-3 w-3 align-text-top" />}
                     </span>
 
-                    <div className={cn("mb-1 text-[15px] leading-snug", isDark ? "text-white" : "text-[#161823]")}>
+                    <div className={cn("mb-1 whitespace-pre-wrap text-[15px] leading-snug", isDark ? "text-white" : "text-[#161823]")}>
                         {comment.text}
                     </div>
 
@@ -51,16 +51,12 @@ export const TikTokComments: React.FC<TikTokCommentsProps> = ({ state }) => {
 
                     {comment.replies.length > 0 && (
                         <div className="mt-3 pl-0">
-                            <div className="flex items-center gap-2 mb-3 cursor-pointer">
-                                <div className={cn("h-px w-6", isDark ? "bg-zinc-700" : "bg-gray-300")}></div>
-                                <span className="text-[13px] text-gray-500 font-semibold">View replies ({comment.replies.length})</span>
-                            </div>
                             {comment.replies.map(reply => renderComment(reply, depth + 1))}
                         </div>
                     )}
                 </div>
 
-                <div className="flex flex-col items-center gap-1 pt-2">
+                <div className="flex shrink-0 flex-col items-center gap-1 pt-2 whitespace-nowrap">
                     <Heart className="w-5 h-5 text-gray-300 hover:text-red-500 cursor-pointer" />
                     <span className="text-[12px] text-gray-400">{comment.likes}</span>
                 </div>
@@ -70,27 +66,21 @@ export const TikTokComments: React.FC<TikTokCommentsProps> = ({ state }) => {
 
     return (
         <div className={cn(
-            "w-full max-w-[400px] h-[600px] border rounded-xl overflow-hidden shadow-sm relative",
+            "w-full max-w-[400px] border rounded-xl overflow-hidden shadow-sm relative",
             isDark ? "bg-[#121212] border-zinc-800 text-white" : "bg-white border-gray-200 text-black"
         )}>
-            {/* Header */}
-            <div className={cn("border-b p-4 text-center text-[15px] font-bold", isDark ? "border-zinc-800" : "border-gray-100")}>
-                Comments
-                <span className="ml-2 text-sm font-normal text-gray-500">{state.comments.length}</span>
-            </div>
-
-            <div className="p-4 overflow-y-auto h-[calc(100%-120px)]">
+            <div className="p-4 pb-6">
                 {state.comments.map(c => renderComment(c))}
             </div>
 
             {/* Input Area */}
-            <div className={cn("absolute bottom-0 flex w-full items-center gap-3 border-t p-3", isDark ? "border-zinc-800 bg-[#121212]" : "border-gray-100 bg-white")}>
+            <div className={cn("flex w-full items-center gap-3 border-t p-3", isDark ? "border-zinc-800 bg-[#121212]" : "border-gray-100 bg-white")}>
                 <Avatar className="w-8 h-8">
-                    <AvatarImage src={state.profiles[0].avatar} className="object-cover" />
-                    <AvatarFallback>{state.profiles[0].name[0]}</AvatarFallback>
+                    <AvatarImage src={state.profiles[0]?.avatar} className="object-cover" />
+                    <AvatarFallback>{state.profiles[0]?.name[0]}</AvatarFallback>
                 </Avatar>
                 <div className={cn("flex h-10 flex-1 items-center rounded-full px-4 text-sm text-gray-500", isDark ? "bg-zinc-800" : "bg-gray-100")}>
-                    Add comment...
+                    <span className="flex-1">Add comment…</span><Photo size={18}/><AtSign className="mx-3" size={18}/><Smile size={18}/>
                 </div>
             </div>
         </div>

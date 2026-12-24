@@ -1,0 +1,162 @@
+/* Studio controls and portals. Keep all editor styling outside the export surface. */
+.app-shell, .app-dialog, [data-radix-popper-content-wrapper] {
+  --hairline:rgb(41 56 78 / .12);
+  --wash:rgb(50 76 114 / .05);
+  --glass:rgb(251 253 255 / .94);
+  --control-ink:#334155;
+  --active-fill:#e3edff;
+  --active-ink:#19488d;
+}
+:root[data-theme=dark] :is(.app-shell,.app-dialog,[data-radix-popper-content-wrapper]) {
+  --hairline:rgb(181 206 248 / .12);
+  --wash:rgb(171 196 255 / .065);
+  --glass:rgb(24 31 45 / .92);
+  --control-ink:#ccd7e9;
+  --active-fill:#283e5b;
+  --active-ink:#bfdbff;
+}
+:root[data-theme=dark] .app-shell :is(nav,.editor-workspace > aside,.studio-tools,.editor-settings > .shrink-0,.action-rail hr,.editor-workspace > div) {
+  border-color:var(--hairline);
+}
+:root[data-theme=dark] .editor-workspace > aside {
+  background:linear-gradient(160deg,#151e2e,#101622 48%);
+  scrollbar-color:#334155 transparent;
+}
+:root[data-theme=dark] .app-shell :is(.studio-tools,.editor-settings > .shrink-0) {background:transparent}
+:root[data-theme=dark] .editor-settings [data-orientation=vertical] > [data-state] {
+  background:#1b2332; border-color:var(--hairline); box-shadow:inset 0 1px #ffffff03;
+}
+:root[data-theme=dark] .editor-workspace > aside :is(.border-b,.border-t,.border-r,.border-l) {border-color:var(--hairline)}
+:root[data-theme=dark] .app-shell .editor-settings .app-choice {
+  background:#ffffff04; border-color:var(--hairline); color:var(--control-ink);
+}
+:root[data-theme=dark] .app-shell .editor-settings .app-choice:hover {background:var(--wash)}
+:root[data-theme=dark] .app-shell .editor-settings .app-choice[aria-pressed=true] {
+  background:var(--active-fill); border-color:#7eb4ff99; color:#eff6ff;
+}
+:root[data-theme=dark] .editor-settings :is([data-brand=x],[data-brand=tiktok],[data-brand=twitter],[aria-label="Snapchat story"]) svg {color:#f5f8ff!important}
+:root[data-theme=dark] .editor-settings [data-brand=snapchat] svg {color:#ffef49}
+:root[data-theme=dark] .editor-settings [data-brand=slack] svg {color:#d4a1da}
+:root[data-theme=dark] .editor-settings [data-brand=teams] svg {color:#a8abff}
+:root[data-theme=dark] .editor-settings [data-brand=discord] svg {color:#838dff}
+:root[data-theme=dark] .editor-settings :is([data-brand=grok],[data-brand=chatgpt]) img {filter:invert(1)}
+:root[data-theme=dark] .app-shell .editor-settings :is(.text-sky-600,.text-blue-600,.text-emerald-600,.text-purple-600) {color:#94c4ff}
+:root[data-theme=dark] .app-shell .editor-settings :is(.bg-white,.bg-background).border {border-color:var(--hairline)}
+.studio-tools .studio-select, .app-dialog .studio-select, .editor-settings button[role=combobox] {
+  font-size:14px; line-height:20px; font-weight:500; border-radius:11px;
+}
+.studio-select > span {display:flex; min-width:0; flex:1}
+.studio-select svg {flex-shrink:0}
+.editor-settings > .shrink-0 button,.studio-tools button {min-height:40px; border-radius:11px}
+.editor-settings > .shrink-0 button:not([role=combobox]) {width:40px; padding:0; flex:none}
+.editor-settings > .shrink-0 button svg {width:16px;height:16px}
+.editor-settings :is(button, input, textarea),.studio-tools button,.studio-modal button {transition:background-color .14s,border-color .14s,color .14s,box-shadow .14s}
+.editor-settings .app-choice {min-width:0; gap:6px; font-size:13px; letter-spacing:-.012em}
+.editor-settings .app-choice :is(img,svg) {width:17px; height:17px; flex:none}
+.editor-settings .app-picker .app-choice {justify-content:flex-start; padding:8px 6px;white-space:nowrap}
+.editor-settings .app-picker .app-choice:last-child {justify-content:center}
+@container (min-width:388px) {
+  .editor-settings .app-picker .app-choice {justify-content:center; font-size:12.5px;gap:5px}
+}
+.editor-workspace .editor-settings .message-actions button:focus-visible {outline:2px solid #609afe99;outline-offset:1px}
+.editor-workspace .editor-settings .message-actions button:focus:not(:focus-visible) {outline:none}
+.editor-workspace .editor-settings .message-composer button {height:38px;width:38px;border-radius:10px}
+@container (max-width:320px) {
+  .message-composer {flex-wrap:wrap}
+  .message-composer input:not([type=file]) {flex-basis:100%}
+  .message-composer button[aria-label="Add message"] {margin-left:auto}
+}
+:root[data-theme=dark] .app-shell .editor-settings .network-tabs [data-brand=facebook] svg,
+:root[data-theme=dark] .app-shell .editor-settings .network-tabs [data-brand=linkedin] svg {color:#65adff!important}
+:root[data-theme=dark] .editor-workspace .editor-settings > .shrink-0 button:hover {background:#243349;color:#dbeafe}
+:root[data-theme=dark] .app-dialog.studio-modal {background:linear-gradient(145deg,#303c53af,#121927d9),#181f2dc4;backdrop-filter:blur(30px) saturate(155%)}
+:root .studio-modal [role=heading] {text-align:left}
+.studio-modal button[role=combobox] {font-weight:500}
+:root .studio-modal .field-title {line-height:20px}
+.editor-workspace .editor-settings .comment-card .comment-card {min-width:0}
+.editor-workspace .editor-settings .network-tabs button {overflow-wrap:normal}
+:root[data-theme=dark] .app-shell .studio-tools {background:transparent}
+:root[data-theme=dark] .app-shell .editor-settings .studio-select {border-color:var(--hairline)}
+@container (max-width:387px) { .editor-settings .app-picker .app-choice:last-child {justify-content:flex-start} }
+@container (max-width:310px) {
+  .editor-settings .app-picker .app-choice {padding-inline:7px; font-size:12px}
+  .thread-fields {grid-template-columns:minmax(0,1fr)}
+}
+.editor-workspace .editor-settings textarea.ai-message-text {min-height:90px; line-height:1.5; field-sizing:content; max-height:240px}
+.message-actions {display:flex; gap:4px; align-items:center; color:hsl(var(--muted-foreground))}
+.message-actions button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; min-width:34px;
+  padding:4px 7px; border-radius:9px; font-size:12px; font-weight:500; line-height:1.3;
+}
+.message-actions button:first-child {margin-right:auto; padding-left:3px; text-align:left}
+.message-actions button:nth-child(2) {font-size:17px}
+.message-actions button:hover,.message-actions button[data-state=open] {background:var(--wash);color:hsl(var(--foreground))}
+.message-actions button:last-child:hover {background:#f43f5e14;color:#fb617e}
+.message-actions svg {flex:none}
+:root .app-dialog,.app-shell ~ [data-radix-popper-content-wrapper] [role=listbox],
+:root [data-radix-popper-content-wrapper] :is([role=listbox],[role=menu]) {
+  border:1px solid var(--hairline);
+  background:var(--glass);
+  backdrop-filter:blur(26px) saturate(145%);
+  box-shadow:0 18px 52px #080f2226,0 3px 10px #080f2214,inset 0 1px #ffffff13;
+  border-radius:16px;
+}
+:root[data-theme=dark] .app-dialog[role=dialog] {background:var(--glass);border-color:var(--hairline)}
+:root .app-dialog {border-radius:22px}
+:root [data-radix-popper-content-wrapper] [role=option] {min-height:38px; padding-block:8px; border-radius:10px; font-size:14px}
+:root [data-radix-popper-content-wrapper] [role=option][data-state=checked] {background:var(--active-fill);color:var(--active-ink)}
+:root [data-radix-popper-content-wrapper] [role=option][data-highlighted] {background:var(--wash);color:hsl(var(--foreground))}
+:root .reaction-menu[role=menu] {display:grid;grid-template-columns:repeat(4,42px);gap:3px;padding:7px}
+.reaction-menu [role=menuitem] {font-size:21px;justify-content:center;height:41px;border-radius:11px;padding:0}
+.reaction-menu [data-selected=true] {background:var(--active-fill)}
+:root .studio-modal {gap:18px;padding:22px}
+.studio-modal .field-title,.studio-modal label {font-size:13px; font-weight:600; color:var(--control-ink)}
+.studio-modal .modal-icon {display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--active-fill);color:var(--active-ink)}
+.studio-modal [role=heading],.studio-modal h2 {font-size:18px;letter-spacing:-.025em}
+.studio-modal :is(input,textarea,button:not([role=switch])) {border-radius:11px}
+.studio-modal :is(input,textarea):focus-visible,.editor-settings :is(input,textarea,button[role=combobox]):focus-visible,.studio-select:focus-visible {
+  outline:2px solid #70aaff90; outline-offset:1px; box-shadow:none
+}
+.design-swatch {display:grid;gap:7px;text-transform:capitalize;padding:5px 5px 8px;background:var(--wash);border:1px solid var(--hairline);font-size:12px;font-weight:500}
+.design-swatch > span {height:48px;border-radius:8px;position:relative;display:grid;place-items:center;color:#192038;box-shadow:inset 0 0 0 1px #1113}
+.design-swatch:hover {border-color:#82a4d3}
+.design-swatch[aria-pressed=true] {background:var(--active-fill);color:var(--active-ink);border-color:#75aaff}
+.swatch-check {position:absolute;right:4px;top:4px;padding:2px;background:#122038;color:white;border-radius:50%}
+.speed-picker {padding:3px;display:flex;background:var(--wash);border-radius:12px}
+.speed-picker button {font-size:12px;font-weight:500;min-width:42px;min-height:34px;color:var(--control-ink)}
+.speed-picker [aria-pressed=true] {background:var(--active-fill); color:var(--active-ink);box-shadow:0 1px 5px #0001}
+@media(max-width:420px) {
+  :root .studio-modal {padding:16px;gap:14px}
+  .design-swatch {padding:4px 2px 6px;font-size:11px}
+  .speed-picker {width:100%}
+  .speed-picker button {flex:1}
+}
+.network-picker {padding:10px 12px 0;flex:none}
+.editor-settings .network-tabs {width:100%;height:auto;display:flex;align-items:stretch;gap:4px;background:var(--wash);padding:4px;border-radius:14px}
+.editor-settings .network-tabs [role=tab] {flex:1;flex-direction:column;gap:5px;min-height:56px;border-radius:10px;padding:6px 0;font-size:11px;letter-spacing:-.02em;color:var(--control-ink)}
+.editor-settings .network-tabs [role=tab][aria-selected=true] {color:hsl(var(--foreground));box-shadow:0 1px 5px #0001}
+@container (max-width:337px) {
+  .network-tabs:has(:nth-child(5)) [role=tab] {font-size:10px}
+  .network-tabs:has(:nth-child(5)) [role=tab]:not([aria-selected=true]) span {display:none}
+  .network-tabs:has(:nth-child(5)) [aria-selected=true] {flex:1.6}
+}
+.network-editor .comment-card {background:var(--wash);border:1px solid var(--hairline);border-radius:14px; padding:10px;margin-bottom:10px}
+.network-editor .comment-card[data-reply=true] {padding:10px 0 0 8px;border:0;border-left:2px solid var(--hairline);border-radius:0;margin:0;background:transparent}
+.network-editor .comment-card[data-reply=true] .comment-card {border-left:0;padding-left:0}
+.editor-workspace .network-editor textarea {line-height:1.5;min-height:88px;field-sizing:content}
+.upload-avatar {position:relative;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px dashed hsl(var(--input));border-radius:12px}
+.upload-avatar:hover,.upload-avatar:focus-within {background:var(--wash);border-color:#84a7d6}
+.comments-preview {background:white;color:#141414}
+.comments-preview[data-export-theme=dark] {background:#000;color:white}
+.comments-preview[data-feed=tiktok][data-export-theme=dark] {background:#121212}
+.comments-preview[data-feed=youtube][data-export-theme=dark] {background:#0f0f0f}
+:is(.post-preview,.comments-preview) svg {flex-shrink:0}
+:is(.post-preview,.comments-preview)[data-export-theme=dark] :is(.text-gray-500,.text-zinc-500) {color:#a6acb6}
+[data-canvas]:not([data-device=desktop]) :is(.post-preview,.comments-preview) > div > div:nth-child(2) {
+  border:0;border-radius:0;box-shadow:none
+}
+.comments-preview[data-feed=twitter] .comment-row[data-nested=true] > span:first-child {width:28px;height:28px}
+.comments-preview .comment-row svg {stroke-width:1.8}
+.comments-preview[data-feed=youtube] .comment-row > div > div {flex-wrap:wrap}
+.post-preview[data-feed=instagram] svg {stroke-width:1.85}
+.post-preview[data-feed=linkedin] .linkedin-actions svg {stroke-width:1.9}

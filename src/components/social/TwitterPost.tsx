@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Bookmark, MessageCircle, Repeat2, BarChart2, Share, MoreHorizontal } from 'lucide-react';
+import { Heart, Bookmark, MessageCircle, Repeat2, ChartNoAxesColumn, Share, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { format } from 'date-fns';
@@ -13,102 +13,51 @@ interface TwitterPostProps {
 export const TwitterPost: React.FC<TwitterPostProps> = ({ state }) => {
     const isDark = state.config.theme === 'dark';
 
-    const renderActionIcons = () => (
-        <div className="flex items-center justify-between mt-2 text-[13px]">
-            <div className="flex items-center gap-1 group cursor-pointer">
-                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
-                    <MessageCircle className="w-[18px] h-[18px]" />
-                </div>
-                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.comments}</span>
-            </div>
-
-            <div className="flex items-center gap-1 group cursor-pointer">
-                <div className={cn("p-1 rounded-full group-hover:bg-green-500/10", isDark ? "text-zinc-500 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>
-                    <Repeat2 className="w-[18px] h-[18px]" />
-                </div>
-                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-green-400" : "text-gray-500 group-hover:text-green-500")}>{state.metrics.reposts}</span>
-            </div>
-
-            <div className="flex items-center gap-1 group cursor-pointer">
-                <div className={cn("p-1 rounded-full group-hover:bg-pink-500/10", isDark ? "text-zinc-500 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>
-                    <Heart className="w-[18px] h-[18px]" />
-                </div>
-                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-pink-400" : "text-gray-500 group-hover:text-pink-500")}>{state.metrics.likes}</span>
-            </div>
-
-            <div className="flex items-center gap-1 group cursor-pointer">
-                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
-                    <BarChart2 className="w-[18px] h-[18px]" />
-                </div>
-                <span className={cn("text-[13px]", isDark ? "text-zinc-400 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>{state.metrics.views}</span>
-            </div>
-
-            <div className="flex items-center gap-1 group cursor-pointer">
-                <div className={cn("p-1 rounded-full group-hover:bg-blue-500/10", isDark ? "text-zinc-500 group-hover:text-blue-400" : "text-gray-500 group-hover:text-blue-500")}>
-                    <Bookmark className="mr-3 inline h-[18px] w-[18px]" /><Share className="inline w-[18px] h-[18px]" />
-                </div>
-            </div>
-        </div>
-    );
-
+    const rows = state.threadItems.filter(item=>!item.parentId)
+        .flatMap(parent=>[parent,...state.threadItems.filter(child=>child.parentId===parent.id)]);
     return (
-        <div className={cn(
-            "w-full max-w-[600px] border overflow-hidden font-instagram text-[15px]",
-            isDark ? "bg-black border-zinc-800 text-white" : "bg-white border-gray-100 text-black"
-        )}>
-            <div className="p-4">
-                {/* Header */}
-                <div className="flex gap-3">
-                    <Avatar className="w-10 h-10">
+        <div className={cn("w-full max-w-[600px] border overflow-hidden text-[15px]",
+            isDark ? "bg-black border-zinc-800 text-white" : "bg-white border-gray-100 text-black")}>
+            <div className="px-4 pt-3">
+                <div className="flex items-center gap-3">
+                    <Avatar className="size-10">
                         <AvatarImage src={state.author.avatar} className="object-cover" />
                         <AvatarFallback>{state.author.name[0]}</AvatarFallback>
                     </Avatar>
-
-                    <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1 overflow-hidden">
-                                <span className="font-bold truncate">{state.author.name}</span>
-                                {state.author.verified && (
-                                    <VerifiedBadge platform="twitter" className="w-[18px] h-[18px]" />
-                                )}
-                                <span className={cn("truncate", isDark ? "text-zinc-500" : "text-gray-500")}>@{state.author.handle}</span>
-                                <span className={cn("text-xs mx-1", isDark ? "text-zinc-500" : "text-gray-500")}>·</span>
-                                <span className={cn("text-[15px]", isDark ? "text-zinc-500" : "text-gray-500")}>
-                                    {format(state.content.date, 'MMM d')}
-                                </span>
-                            </div>
-                            <button className={cn("p-1 rounded-full hover:bg-opacity-10", isDark ? "hover:bg-blue-900 text-zinc-500" : "hover:bg-blue-50 text-gray-400")}>
-                                <MoreHorizontal className="w-5 h-5" />
-                            </button>
+                    <div className="min-w-0 flex-1 leading-5">
+                        <div className="flex items-center gap-1 font-bold">
+                            <span className="truncate">{state.author.name}</span>
+                            {state.author.verified && <VerifiedBadge platform="twitter" className="size-[18px]"/>}
                         </div>
-
-                        {/* Content */}
-                        <div className="mt-1 whitespace-pre-wrap text-[15px] leading-5">
-                            {state.content.text}
-                        </div>
-
-                        {/* Image */}
-                        {state.content.image && (
-                            <div className="mt-3 rounded-2xl overflow-hidden border border-opacity-10 border-gray-500">
-                                <img src={state.content.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px]" />
-                            </div>
-                        )}
-
-                        {/* Footer Metrics */}
-                        {renderActionIcons()}
+                        <div className="truncate opacity-60">@{state.author.handle.replace(/^@/,'')}</div>
                     </div>
+                    <MoreHorizontal size={20} className="opacity-60"/>
+                </div>
+                <div className="mt-3 whitespace-pre-wrap text-[17px] leading-[23px]">{state.content.text}</div>
+                {state.content.image && <img src={state.content.image} alt="Post content"
+                    className="mt-3 max-h-[500px] w-full rounded-2xl border border-current/10 object-cover"/>}
+                <div className="flex flex-wrap items-center gap-1.5 py-3 text-sm">
+                    <span className="opacity-60">{format(state.content.date,'h:mm a · MMM d, yyyy')}</span>
+                    {state.metrics.views && <><span className="opacity-60">·</span>
+                        <strong>{state.metrics.views}</strong><span className="opacity-60">Views</span></>}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-current/10 py-3 text-[13px] tabular-nums opacity-70">
+                    <span className="inline-flex items-center gap-1.5"><MessageCircle size={19}/>{state.metrics.comments}</span>
+                    <span className="inline-flex items-center gap-1.5"><Repeat2 size={20}/>{state.metrics.reposts}</span>
+                    <span className="inline-flex items-center gap-1.5"><Heart size={19}/>{state.metrics.likes}</span>
+                    <Bookmark size={19}/><Share size={19}/>
                 </div>
             </div>
 
             {/* Render Thread Items */}
             {state.threadItems.length > 0 && (
                 <div className={cn("border-t flex flex-col", isDark ? "border-zinc-800" : "border-gray-100")}>
-                    {state.threadItems.map((item, idx) => (
+                    {rows.map((item, idx) => (
                         <TwitterThreadNode 
                             key={item.id} 
                             item={item} 
                             isDark={isDark} 
-                            isLast={idx === state.threadItems.length - 1} 
+                            isLast={idx === rows.length - 1}
                         />
                     ))}
                 </div>
@@ -119,7 +68,7 @@ export const TwitterPost: React.FC<TwitterPostProps> = ({ state }) => {
 
 const TwitterThreadNode = React.memo(({ item, isDark, isLast }: { item: ThreadItem, isDark: boolean, isLast: boolean }) => {
     return (
-        <div className={cn("p-4 flex gap-3 relative", !isLast && isDark ? "border-b border-zinc-800" : (!isLast ? "border-b border-gray-100" : ""))}>
+        <div className={cn("p-4 flex gap-3 relative", item.parentId && "ml-8 border-l border-current/15", !isLast && isDark ? "border-b border-zinc-800" : (!isLast ? "border-b border-gray-100" : ""))}>
             <div className="flex flex-col items-center">
                 <Avatar className="w-10 h-10 z-10 bg-background">
                     <AvatarImage src={item.author.avatar} className="object-cover" />
@@ -144,7 +93,7 @@ const TwitterThreadNode = React.memo(({ item, isDark, isLast }: { item: ThreadIt
                         )}
                         <span className={cn("truncate", isDark ? "text-zinc-500" : "text-gray-500")}>@{item.author.handle}</span>
                         <span className={cn("text-xs mx-1", isDark ? "text-zinc-500" : "text-gray-500")}>·</span>
-                        <span className={cn("text-[15px]", isDark ? "text-zinc-500" : "text-gray-500")}>
+                        <span className={cn("shrink-0 whitespace-nowrap text-sm", isDark ? "text-zinc-500" : "text-gray-500")}>
                             {format(item.content.date, 'MMM d')}
                         </span>
                     </div>
@@ -167,7 +116,7 @@ const TwitterThreadNode = React.memo(({ item, isDark, isLast }: { item: ThreadIt
                         <Heart className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} />
                         {parseInt(item.metrics.likes) > 0 && <span className={cn("text-[15px]", isDark ? "text-zinc-600" : "text-gray-400")}>{item.metrics.likes}</span>}
                     </div>
-                    <div className="flex items-center gap-2 group"><BarChart2 className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} /></div>
+                    <div className="flex items-center gap-2 group"><ChartNoAxesColumn className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} /></div>
                     <div className="flex items-center gap-2 group"><Share className={cn("w-[18px] h-[18px]", isDark ? "text-zinc-600" : "text-gray-400")} /></div>
                 </div>
             </div>

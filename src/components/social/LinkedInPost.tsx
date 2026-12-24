@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ThumbsUp, MessageSquare, Repeat, Send, MoreHorizontal, Globe, Heart } from 'lucide-react';
+import { ThumbsUp, MessageCircle, Repeat, Send, MoreHorizontal, Globe, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { formatDistanceToNow } from 'date-fns';
@@ -74,7 +74,7 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
             )}
 
             {/* Stats Line */}
-            <div className={cn("flex items-center justify-between border-b px-4 py-2 text-xs text-gray-500", isDark ? "border-zinc-800" : "border-gray-100")}>
+            <div className={cn("flex flex-wrap gap-2 items-center justify-between border-b px-4 py-2 text-xs text-gray-500", isDark ? "border-zinc-800" : "border-gray-100")}>
                 <div className="flex items-center gap-1">
                     <div className="flex -space-x-1">
                         <div className={cn("z-10 flex h-4 w-4 items-center justify-center rounded-full border bg-blue-500", isDark ? "border-zinc-800" : "border-white")}>
@@ -96,7 +96,7 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
             {/* Action Buttons */}
             <div className="linkedin-actions px-2 py-1 flex items-center justify-between mx-2">
                 <ActionButton icon={ThumbsUp} label="Like" isDark={isDark} />
-                <ActionButton icon={MessageSquare} label="Comment" isDark={isDark} />
+                <ActionButton icon={MessageCircle} label="Comment" isDark={isDark} />
                 <ActionButton icon={Repeat} label="Repost" isDark={isDark} />
                 <ActionButton icon={Send} label="Send" isDark={isDark} />
             </div>

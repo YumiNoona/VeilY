@@ -1,3 +1,4 @@
+import { chooseDevice } from './editors.js';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
@@ -7,26 +8,27 @@ for (const route of ['', '/ai-chat','/email','/stories','/group-call','/social',
     await page.goto('/app' + route);
     await page.getByRole('button',{name:'Edit',exact:true}).click();
     const device = page.getByLabel('Preview device');
-    await expect(device).toHaveValue('ios');
-    await device.selectOption('android');
+    await expect(device).toHaveAttribute('data-value', 'ios');
+    await chooseDevice(page, 'android');
     await expect(page.locator('.editor-workspace > aside')).not.toContainText('Projects');
     await page.getByRole('button',{name:'Preview',exact:true}).click();
     await page.getByRole('button', {name:'Undo',exact:true}).click();
-    await expect(device).toHaveValue('ios');
+    await expect(device).toHaveAttribute('data-value', 'ios');
     await page.getByRole('button', {name:'Redo',exact:true}).click();
-    await expect(device).toHaveValue('android');
+    await expect(device).toHaveAttribute('data-value', 'android');
     await page.getByLabel('Fullscreen',{exact:true}).click();
     await expect(page.locator('[data-expanded=true]')).toBeVisible();
     await page.getByLabel('Exit fullscreen').click();
     await page.reload();
-    await expect(device).toHaveValue('ios');
+    await expect(device).toHaveAttribute('data-value', 'ios');
   });
 }
 
 test('reactions, playback, redo and message drag handles', async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
   await page.goto('/app');
-  await page.getByLabel('Message reaction').first().selectOption('🔥');
+  await page.getByLabel('Message reaction').first().click();
+  await page.getByRole('menuitem',{name:'🔥'}).click();
   await expect(page.locator('[data-reaction="🔥"]')).toHaveCount(1);
   await page.getByRole('button', {name:'Undo',exact:true}).click();
   await expect(page.locator('[data-reaction]')).toHaveCount(0);
@@ -40,10 +42,10 @@ test('reactions, playback, redo and message drag handles', async ({page}) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('[aria-live=assertive]').filter({hasText:/moved over droppable area 2/})).toHaveCount(1);
   await page.keyboard.press('Space');
-  await expect(page.getByLabel('Message reaction').nth(1)).toHaveValue('🔥');
+  await expect(page.getByLabel('Message reaction').nth(1)).toHaveAttribute('data-value','🔥');
   await page.getByLabel('Customize design').click();
-  await page.getByLabel(/Incoming notifications/).check();
-  await page.getByLabel('Playback speed').selectOption('1.5');
+  await page.getByLabel('Incoming notifications').click();
+  await page.getByLabel('Playback speed').getByText('1.5×').click();
   await page.getByText('Done',{exact:true}).click();
   await page.getByLabel('Play preview animation').click();
   await expect(page.locator('.mock-notification')).toBeVisible();
@@ -55,7 +57,8 @@ test('transparent framed batch export', async ({page}) => {
   await page.goto('/app');
   await page.getByRole('button',{name:'Edit',exact:true}).click();
   await page.getByLabel('Customize design').click();
-  await page.getByRole('dialog').getByRole('combobox').first().selectOption('silver');
+  await page.getByRole('combobox',{name:'Frame'}).click();
+  await page.getByRole('option',{name:'Silver'}).click();
   await page.getByText('transparent',{exact:true}).click();
   await page.getByText('Done',{exact:true}).click();
   await page.getByRole('button',{name:'Preview',exact:true}).click();
@@ -101,12 +104,12 @@ test('iOS call header, concept label and desktop inbox', async ({page}) => {
   await page.setViewportSize({width:1280,height:800});
   await page.goto('/app/group-call');
   await page.getByRole('button',{name:'FaceTime',exact:true}).click();
-  await page.getByLabel('Preview device').selectOption('ios');
+  await chooseDevice(page, 'ios');
   await expect(page.locator('[data-export-root]')).toContainText('Leave');
-  await page.getByLabel('Preview device').selectOption('android');
+  await chooseDevice(page, 'android');
   await expect(page.getByText(/concept preview/i)).toBeVisible();
   await page.goto('/app?platform=signal');
-  await page.getByLabel('Preview device').selectOption('desktop');
+  await chooseDevice(page, 'desktop');
   await expect(page.locator('[data-platform=signal] aside')).toContainText('Chats');
   await page.getByLabel('Customize design').click();
   await page.getByText('dusk',{exact:true}).click();
@@ -133,6 +136,6 @@ test('edit model labels inline and retain a label per provider', async ({page}) 
   }
   await page.locator('.editor-settings').getByRole('button',{name:'Claude',exact:true}).click();
   await expect(header).toContainText('Claude Preview');
-  await page.getByLabel('Preview device').selectOption('android');
+  await chooseDevice(page, 'android');
   await expect(header).toContainText('Claude Preview');
 });

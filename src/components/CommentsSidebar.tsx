@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { NetworkTabs } from './NetworkTabs';
 import {
     Accordion,
     AccordionContent,
@@ -28,7 +28,6 @@ import { COMMENT_TEMPLATES } from '@/lib/templates/template_files/comments';
 
 import { SmartFillModal } from './modals/SmartFillModal';
 import { ParsedChat } from '@/lib/parsers';
-import { PlatformIcon } from './icons/PlatformIcons';
 
 // Mapping TikTok icon manually or using a similar one since Lucide might not have it or it's named differently
 // For now using MessageSquare as placeholder if TikTok not available, but let's check basic icons.
@@ -99,22 +98,20 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
     };
 
     const renderCommentEditor = (comment: Comment, depth = 0) => {
-        const commenter = state.profiles.find(p => p.id === comment.userId) || state.profiles[0];
-
         return (
-            <div key={comment.id} className="border-l-2 border-border pl-2 mb-4 relative">
+            <div key={comment.id} className="comment-card" data-reply={depth>0}>
                 <div className="grid gap-3 mb-2">
-                    <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
                         <Select
                             value={comment.userId}
                             onValueChange={(val) => updateComment(comment.id, { userId: val })}
                         >
-                            <SelectTrigger className="h-10 text-sm font-medium col-span-3 w-full bg-background border-zinc-200">
+                            <SelectTrigger aria-label="Comment author" className="h-10 text-sm font-medium col-span-3 w-full bg-background border-zinc-200">
                                 <SelectValue placeholder="Select User" />
                             </SelectTrigger>
                             <SelectContent>
                                 {state.profiles.map(p => (
-                                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                                    <SelectItem key={p.id} value={p.id}><span className="flex items-center gap-2"><img className="size-5 rounded-full object-cover" src={p.avatar} alt=""/>{p.name}</span></SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
@@ -122,7 +119,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                             <Heart className="w-4 h-4 text-muted-foreground absolute left-2.5 pointer-events-none" />
                             <Input
                                 className="h-10 text-sm min-w-0 w-full pl-8 bg-background border-zinc-200"
-                                placeholder="Likes"
+                                aria-label="Likes" placeholder="Likes"
                                 value={comment.likes}
                                 onChange={(e) => updateComment(comment.id, { likes: e.target.value })}
                             />
@@ -131,7 +128,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                             <Clock className="w-4 h-4 text-muted-foreground absolute left-2.5 pointer-events-none" />
                             <Input
                                 className="h-10 text-sm min-w-0 w-full pl-8 bg-background border-zinc-200"
-                                placeholder="Time"
+                                aria-label="Time" placeholder="Time"
                                 value={comment.timeAgo}
                                 onChange={(e) => updateComment(comment.id, { timeAgo: e.target.value })}
                             />
@@ -139,11 +136,11 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-destructive"
+                            className="h-9 w-9 text-muted-foreground hover:text-destructive"
                             aria-label="Delete comment"
                             onClick={() => deleteComment(comment.id)}
                         >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 size={16}/>
                         </Button>
                     </div>
 
@@ -151,7 +148,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         className="text-sm font-medium min-h-[70px] bg-background border-zinc-200 leading-relaxed"
                         value={comment.text}
                         onChange={(e) => updateComment(comment.id, { text: e.target.value })}
-                        placeholder="Comment text..."
+                        aria-label="Comment text" placeholder="Comment text..."
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -159,17 +156,17 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         {(state.platform === 'instagram' || state.platform === 'tiktok' || state.platform === 'youtube') && (
                             <div className="flex items-center gap-2">
                                 <Switch
-                                    className="scale-90"
+                                    aria-label="Liked by creator" className="scale-90"
                                     checked={comment.isLikedByAuthor}
                                     onCheckedChange={(c) => updateComment(comment.id, { isLikedByAuthor: c })}
                                 />
-                                <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap uppercase tracking-wide">Liked by creator</span>
+                                <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap normal-case tracking-normal">Creator like</span>
                             </div>
                         )}
                         <Button
                             variant="secondary"
                             size="sm"
-                            className="h-8 text-xs font-medium ml-auto px-4 rounded-lg uppercase tracking-wider"
+                            className="h-8 text-xs font-medium ml-auto px-4 rounded-lg normal-case tracking-normal"
                             onClick={() => addComment(comment.id)}
                         >
                             Reply
@@ -178,7 +175,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                 </div>
 
                 {/* Recursive Replies */}
-                <div className={depth < 2 ? "pl-1" : ""}>
+                <div className={depth === 0 ? "pl-2" : ""}>
                     {comment.replies.map(reply => renderCommentEditor(reply, depth + 1))}
                 </div>
             </div>
@@ -186,7 +183,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
     };
 
     return (
-        <div className="editor-settings flex min-h-0 flex-1 flex-col">
+        <div className="editor-settings network-editor flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                     <Select value="" onValueChange={(val) => {
@@ -264,31 +261,11 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                 platform="comment_thread"
             />
 
-            <div className="px-3 py-2.5 border-b border-sidebar-border shrink-0 flex items-center justify-center min-h-[56px]">
-                <Tabs
-                    value={state.platform}
-                    onValueChange={(val) => handlePlatformChange(val as CommentPlatform)}
-                    className="w-full"
-                >
-                    <TabsList className="grid h-10 w-full grid-cols-4">
-                        <TabsTrigger value="instagram" aria-label="Instagram comments" title="Instagram" className="transition-colors">
-                            <PlatformIcon platform="instagram" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="tiktok" aria-label="TikTok comments" title="TikTok" className="transition-colors">
-                            <PlatformIcon platform="tiktok" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="twitter" aria-label="X replies" title="X" className="transition-colors">
-                            <PlatformIcon platform="x" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="youtube" aria-label="YouTube comments" title="YouTube" className="transition-colors">
-                            <PlatformIcon platform="youtube" className="size-5" />
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            </div>
+            <NetworkTabs comments value={state.platform} onChange={handlePlatformChange}
+                items={['instagram','tiktok','twitter','youtube']}/>
 
             <div className="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
-                <Accordion type="multiple" defaultValue={["people", "comments"]} className="space-y-2">
+                <Accordion type="multiple" defaultValue={["comments"]} className="space-y-2">
 
                     {/* PEOPLE SECTION */}
                     <AccordionItem value="people" className="border rounded-xl bg-card shadow-sm overflow-hidden">
@@ -323,7 +300,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
 
                                         <div className="min-w-0 flex-1 space-y-3">
                                             <div className="grid gap-2">
-                                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Display Name</Label>
+                                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Display Name</Label>
                                                 <Input
                                                     value={profile.name}
                                                     onChange={(e) => updateProfile(profile.id, { name: e.target.value })}
@@ -332,7 +309,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                                 />
                                             </div>
                                             <div className="grid gap-2">
-                                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Handle</Label>
+                                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Handle</Label>
                                                 <div className="flex flex-wrap gap-2">
                                                     <Input
                                                         value={profile.handle}
@@ -357,7 +334,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                                 variant="ghost"
                                                 size="icon"
                                                 className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                                                onClick={() => removeProfile(profile.id)}
+                                                aria-label={"Remove "+profile.name} onClick={() => removeProfile(profile.id)}
                                             >
                                                 <Trash2 className="w-3 h-3" />
                                             </Button>
@@ -365,7 +342,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                     </div>
                                 </div>
                             ))}
-                            <Button variant="outline" className="w-full h-10 text-xs font-medium uppercase tracking-wider" onClick={addProfile}>
+                            <Button variant="outline" className="w-full h-10 text-xs font-medium normal-case tracking-normal" onClick={addProfile}>
                                 <Plus className="w-4 h-4 mr-2" /> Add Person
                             </Button>
                         </AccordionContent>
@@ -383,8 +360,8 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                         </AccordionTrigger>
                         <AccordionContent className="pt-2 px-3 pb-3">
                             {state.comments.map(comment => renderCommentEditor(comment))}
-                            <Button className="w-full mt-4 h-12 text-sm font-medium uppercase tracking-wider bg-[#1d2333] hover:bg-[#1d2333]/90 rounded-xl" onClick={() => addComment()}>
-                                <Plus className="w-4 h-4 mr-2" /> Add New Comment
+                            <Button className="w-full mt-2 h-10 text-sm rounded-xl" onClick={() => addComment()}>
+                                <Plus className="w-4 h-4 mr-2" /> Add comment
                             </Button>
                         </AccordionContent>
                     </AccordionItem>
@@ -403,7 +380,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                             <div className="flex items-center justify-between">
                                 <Label>Dark Mode</Label>
                                 <Switch
-                                    checked={state.config.theme === 'dark'}
+                                    aria-label="Dark mode" checked={state.config.theme === 'dark'}
                                     onCheckedChange={(checked) => setConfig({ theme: checked ? 'dark' : 'light' })}
                                 />
                             </div>

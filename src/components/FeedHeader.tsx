@@ -1,8 +1,8 @@
 import { PlatformIcon } from './icons/PlatformIcons';
-import { Home, Bell, MessageCircle, Menu, PlusSquare, ArrowLeft, ChevronLeft, MoreHorizontal, MoreVertical, Search, X } from 'lucide-react';
+import { ListFilter, Home, Bell, MessageCircle, Menu, PlusSquare, ArrowLeft, ChevronLeft, MoreHorizontal, MoreVertical, Search, X } from 'lucide-react';
 import { useDevice } from './StudioCanvas';
 
-export function FeedHeader({platform, comments, dark}: {platform:string; comments?:boolean; dark:boolean}) {
+export function FeedHeader({platform, comments, dark, count}: {platform:string; comments?:boolean; dark:boolean; count?: number}) {
   const device = useDevice();
   if (device === 'desktop') {
     const colors = dark ? 'text-white border-white/15' : 'text-[#17191c] border-black/10';
@@ -20,18 +20,29 @@ export function FeedHeader({platform, comments, dark}: {platform:string; comment
       <Bell size={21}/>
     </div>;
   }
+  if (comments && platform !== 'twitter') {
+    const youtube = platform==='youtube';
+    const tiktok = platform==='tiktok';
+    return <header className={'relative flex items-center gap-2 border-b px-4 pb-3 pt-5 font-semibold '+
+      (youtube ? 'justify-start text-lg ' : 'justify-center text-[15px] ')+
+      (dark ? 'border-white/10 text-white' : 'border-black/10 text-black')}>
+      <span className="absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-zinc-400/50"/>
+      <span>{tiktok ? count+' comments' : 'Comments'}</span>
+      {youtube && <><span className="text-sm font-normal opacity-65">{count}</span><ListFilter className="ml-auto mr-9" size={20}/></>}
+      <X className="absolute right-4" size={21}/>
+    </header>;
+  }
   const ios = device === 'ios';
   const title = comments ? platform === 'twitter' ? 'Post' : 'Comments' :
     ({ instagram:'Posts', twitter:'Post', linkedin:'Post', facebook:'Posts', reddit:'Post' } as Record<string,string>)[platform];
-  const sheet = comments && platform !== 'twitter';
+
   return <div className={'relative flex h-12 items-center gap-4 border-b px-4 font-semibold ' +
     (dark ? 'border-white/10 bg-black text-white' : 'bg-white text-black')}>
-    {sheet ? <span className="mx-auto absolute left-1/2 top-1 h-1 w-9 -translate-x-1/2 rounded bg-gray-400/50"/> :
-      ios ? <ChevronLeft size={26}/> : <ArrowLeft size={22}/>}
-    <span className={ios || sheet ? 'absolute left-1/2 -translate-x-1/2' : ''}>{title}</span>
+    {ios ? <ChevronLeft size={26}/> : <ArrowLeft size={22}/>}
+    <span className={ios ? 'absolute left-1/2 -translate-x-1/2' : ''}>{title}</span>
     <div className="ml-auto flex items-center gap-4">
       {platform === 'reddit' && <Search size={20}/>}
-      {sheet ? <X size={20}/> : ios ? <MoreHorizontal size={20}/> : <MoreVertical size={20}/>}
+      {ios ? <MoreHorizontal size={20}/> : <MoreVertical size={20}/>}
     </div>
   </div>;
 }

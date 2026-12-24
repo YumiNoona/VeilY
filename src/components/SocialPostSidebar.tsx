@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { NetworkTabs } from './NetworkTabs';
 import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -20,7 +20,6 @@ import {
 import { Upload, X, Wand2, ChevronDown, ChevronRight, RotateCcw, User, FileText, MessageCircle, BarChart2, Palette, Sparkles } from 'lucide-react';
 import { SmartFillModal } from './modals/SmartFillModal';
 import { ParsedChat } from '@/lib/parsers';
-import { PlatformIcon } from './icons/PlatformIcons';
 
 interface SocialPostSidebarProps {
     state: ReturnType<typeof useSocialPostState>['state'];
@@ -131,8 +130,8 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
         const newItem: ThreadItem = {
             id: uuidv4(),
             parentId,
-            author: { name: 'New User', handle: 'user123', avatar: '/avatars/maya-chen.png', verified: false },
-            content: { text: 'Adding a new thought here...', image: null, date: new Date() },
+            author: type !== 'comment' ? {...state.author} : { name: 'Maya Chen', handle: 'mayachen', avatar: '/avatars/maya-chen.png', verified: false },
+            content: { text: '', image: null, date: new Date() },
             metrics: { likes: '0' },
             depth: type === 'reply' ? 1 : 0,
             isThreadContinuation: type === 'continuation'
@@ -162,7 +161,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
     };
 
     return (
-        <div className="editor-settings flex min-h-0 flex-1 flex-col">
+        <div className="editor-settings network-editor flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-sidebar-border p-3 shrink-0">
                 <div className="flex items-center gap-1.5 min-w-0 flex-1 line-clamp-1">
                     <Select value="" onValueChange={(val) => {
@@ -242,27 +241,8 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                 onSuccess={handleSmartFillSuccess}
                 platform="social_post"
             />
-            <div className="px-3 py-2.5 border-b border-sidebar-border shrink-0 flex items-center justify-center min-h-[56px]">
-                <Tabs
-                    value={state.platform}
-                    onValueChange={(val) => setPlatform(val as SocialPlatform)}
-                    className="w-full"
-                >
-                    <TabsList className="grid h-10 w-full grid-cols-5">
-                        <TabsTrigger value="twitter" aria-label="X post" title="X" className="transition-colors"><PlatformIcon platform="x" className="w-4 h-4" /></TabsTrigger>
-                        <TabsTrigger value="instagram" aria-label="Instagram post" title="Instagram" className="transition-colors"><PlatformIcon platform="instagram" className="w-4 h-4" /></TabsTrigger>
-                        <TabsTrigger value="linkedin" aria-label="LinkedIn post" title="LinkedIn" className="transition-colors">
-                            <PlatformIcon platform="linkedin" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="facebook" aria-label="Facebook post" title="Facebook" className="transition-colors">
-                            <PlatformIcon platform="facebook" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="reddit" aria-label="Reddit post" title="Reddit" className="transition-colors">
-                            <PlatformIcon platform="reddit" className="w-4 h-4" />
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            </div>
+            <NetworkTabs value={state.platform} onChange={setPlatform}
+                items={['twitter','instagram','linkedin','facebook','reddit']}/>
 
             <div className="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
                 <Accordion type="multiple" defaultValue={["author", "content"]} className="space-y-2">
@@ -274,57 +254,44 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <User className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Main Author</span>
+                                <span className="text-base font-semibold">Author</span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             <div className="grid gap-2 mt-1">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Display Name</Label>
+                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Display Name</Label>
                                 <Input
-                                    value={state.author.name}
+                                    aria-label="Display name" value={state.author.name}
                                     onChange={(e) => setAuthor({ name: e.target.value })}
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
                                 />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Handle / Username (Subreddit for Reddit)</Label>
+                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">{state.platform === 'reddit' ? 'Subreddit' : 'Handle'}</Label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-2.5 text-muted-foreground font-medium">{state.platform === 'reddit' ? 'r/' : '@'}</span>
                                     <Input
                                         className="pl-8 h-10 text-sm font-medium bg-background border-zinc-200"
-                                        value={state.author.handle}
+                                        aria-label="Handle" value={state.author.handle}
                                         onChange={(e) => setAuthor({ handle: e.target.value })}
                                     />
                                 </div>
                             </div>
 
                             <div className="flex items-center justify-between">
-                                <Label>Verified Badge</Label>
+                                <Label htmlFor="author-verified">Verified</Label>
                                 <Switch
-                                    checked={state.author.verified}
+                                    id="author-verified" checked={state.author.verified}
                                     onCheckedChange={(checked) => setAuthor({ verified: checked })}
                                 />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label>Profile Picture</Label>
-                                <div className="flex items-center gap-4">
-                                    <div className="relative w-12 h-12 rounded-full overflow-hidden bg-muted border border-border">
-                                        {state.author.avatar ? (
-                                            <img src={state.author.avatar} alt="Avatar" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">img</div>
-                                        )}
-                                    </div>
-                                    <Input
-                                        type="file"
-                                        accept="image/*"
-                                        className="w-full text-sm"
-                                        onChange={(e) => handleImageUpload(e, 'avatar')}
-                                    />
-                                </div>
-                            </div>
+                            <label className="upload-avatar">
+                                <img src={state.author.avatar || undefined} alt="" className="size-9 rounded-full object-cover"/>
+                                <Upload size={16}/> Change photo
+                                <input type="file" accept="image/*" aria-label="Upload profile picture" className="absolute inset-0 w-full cursor-pointer opacity-0" onChange={e=>handleImageUpload(e,'avatar')}/>
+                            </label>
                         </AccordionContent>
                     </AccordionItem>
 
@@ -335,21 +302,21 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <FileText className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Post Content</span>
+                                <span className="text-base font-semibold">Post</span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             <div className="grid gap-2 mt-1">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Text / Caption</Label>
+                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Caption</Label>
                                 <Textarea
                                     className="min-h-[120px] text-sm bg-background border-zinc-200 leading-relaxed"
-                                    value={state.content.text}
+                                    aria-label="Caption" value={state.content.text}
                                     onChange={(e) => setContent({ text: e.target.value })}
                                 />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Post Image</Label>
+                                <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Image</Label>
                                 <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:bg-muted/50 transition-colors cursor-pointer relative">
                                     {state.content.image ? (
                                         <div className="relative">
@@ -367,7 +334,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                     ) : (
                                         <div className="flex flex-col items-center justify-center text-muted-foreground text-sm">
                                             <Upload className="w-6 h-6 mb-2" />
-                                            <span>Click to upload image</span>
+                                            <span>Choose image</span>
                                             <Input
                                                 type="file"
                                                 accept="image/*"
@@ -388,18 +355,15 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <MessageCircle className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Thread & Comments</span>
+                                <span className="text-base font-semibold">Comments & replies</span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <div className="flex gap-2 flex-wrap">
                                     <Button size="sm" variant="outline" className="text-xs h-8" onClick={() => addThreadItem('comment')}>+ Comment</Button>
                                     {state.platform === 'twitter' && (
                                         <Button size="sm" variant="outline" className="text-xs h-8" onClick={() => addThreadItem('continuation')}>+ Continuation</Button>
-                                    )}
-                                    {(state.platform === 'reddit' || state.platform === 'instagram') && state.threadItems.length > 0 && (
-                                        <Button size="sm" variant="outline" className="text-xs h-8" onClick={() => addThreadItem('reply', state.threadItems[0].id)}>+ Reply</Button>
                                     )}
                                 </div>
                                 
@@ -415,30 +379,30 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 {state.threadItems.map((item) => {
                                     const isCollapsed = collapsedThreads[item.id];
                                     return (
-                                    <Card key={item.id} className="p-3 bg-muted/30 relative">
+                                    <Card key={item.id} className="p-3 bg-muted/30 relative" data-reply={!!item.parentId}>
                                         <Button 
                                             variant="ghost" 
                                             size="icon" 
                                             className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:bg-red-500/10 hover:text-red-500 z-10"
-                                            onClick={() => removeThreadItem(item.id)}
+                                            aria-label="Remove comment" onClick={() => removeThreadItem(item.id)}
                                         >
                                             <X className="h-3 w-3"/>
                                         </Button>
                                         
-                                        <div 
+                                        <button type="button" aria-expanded={!isCollapsed}
                                             className="mb-3 pr-6 flex items-center cursor-pointer select-none"
                                             onClick={() => toggleThreadCollapse(item.id)}
                                         >
                                             {isCollapsed ? <ChevronRight className="w-4 h-4 mr-1 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 mr-1 text-muted-foreground" />}
-                                            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground mr-2">
-                                                {item.isThreadContinuation ? 'Thread Continuation' : (item.depth === 1 ? 'Reply (Nested)' : 'Top-Level Comment')}
+                                            <span className="text-xs font-medium normal-case tracking-normal text-muted-foreground mr-2">
+                                                {item.isThreadContinuation ? 'Continuation' : (item.parentId ? 'Reply' : 'Comment')}
                                             </span>
                                             {isCollapsed && (
                                                 <span className="text-xs font-medium text-muted-foreground truncate max-w-[120px]">
                                                     {item.author.name}
                                                 </span>
                                             )}
-                                        </div>
+                                        </button>
 
                                         {!isCollapsed && (
                                             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -456,8 +420,8 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                                             onChange={(e) => handleThreadImageUpload(e, item.id, 'avatar')}
                                                         />
                                                     </div>
-                                                    <div className="flex-1 space-y-2">
-                                                        <div className="grid grid-cols-2 gap-2">
+                                                    <div className="min-w-0 flex-1 space-y-2">
+                                                        <div className="grid grid-cols-2 gap-2 thread-fields">
                                                             <Input 
                                                                 className="h-8 text-xs placeholder:text-muted-foreground" 
                                                                 placeholder="Name"
@@ -474,18 +438,19 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                                     </div>
                                                 </div>
                                                 <Textarea 
-                                                    className="min-h-[60px] text-xs resize-none" 
+                                                    aria-label="Comment text" className="min-h-[76px] text-sm resize-y"
                                                     placeholder="Comment text..."
                                                     value={item.content.text}
                                                     onChange={(e) => updateThreadItem(item.id, { content: { ...item.content, text: e.target.value } })}
                                                 />
                                                 <div className="flex items-center gap-2">
-                                                    <Label className="text-xs whitespace-nowrap">Likes/Votes:</Label>
+                                                    <Label className="text-xs whitespace-nowrap">{state.platform==='reddit'?'Votes':'Likes'}</Label>
                                                     <Input 
-                                                        className="h-7 text-xs w-24" 
+                                                        aria-label="Comment likes" className="h-8 text-sm w-20"
                                                         value={item.metrics.likes}
                                                         onChange={(e) => updateThreadItem(item.id, { metrics: { ...item.metrics, likes: e.target.value } })}
                                                     />
+                                                    {!item.parentId && <Button className="ml-auto" variant="outline" size="sm" onClick={()=>addThreadItem('reply', item.id)}>Reply</Button>}
                                                 </div>
                                             </div>
                                         )}
@@ -513,7 +478,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             <div className="grid grid-cols-2 gap-4 mt-1">
                                 <div className="grid gap-2">
-                                    <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Likes / Upvotes</Label>
+                                    <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">{state.platform==='reddit'?'Upvotes':'Likes'}</Label>
                                     <Input
                                         className="h-10 text-sm font-medium bg-background border-zinc-200"
                                         value={state.metrics.likes}
@@ -522,7 +487,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Comments</Label>
+                                    <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Comments</Label>
                                     <Input
                                         className="h-10 text-sm font-medium bg-background border-zinc-200"
                                         value={state.metrics.comments}
@@ -532,7 +497,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 </div>
                                 {(state.platform === 'twitter' || state.platform === 'linkedin') && (
                                     <div className="grid gap-2">
-                                        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Reposts</Label>
+                                        <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Reposts</Label>
                                         <Input
                                             className="h-10 text-sm font-medium bg-background border-zinc-200"
                                             value={state.metrics.reposts}
@@ -543,7 +508,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                 )}
                                 {state.platform === 'twitter' && (
                                     <div className="grid gap-2">
-                                        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Views</Label>
+                                        <Label className="text-xs font-medium text-muted-foreground normal-case tracking-normal">Views</Label>
                                         <Input
                                             className="h-10 text-sm font-medium bg-background border-zinc-200"
                                             value={state.metrics.views}
@@ -570,7 +535,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                             <div className="flex items-center justify-between">
                                 <Label>Dark Mode</Label>
                                 <Switch
-                                    checked={state.config.theme === 'dark'}
+                                    aria-label="Dark mode" checked={state.config.theme === 'dark'}
                                     onCheckedChange={(checked) => setConfig({ theme: checked ? 'dark' : 'light' })}
                                 />
                             </div>

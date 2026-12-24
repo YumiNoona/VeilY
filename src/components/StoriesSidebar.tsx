@@ -142,16 +142,16 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                     className="w-full"
                 >
                     <TabsList className="grid h-10 w-full grid-cols-4">
-                        <TabsTrigger value="instagram" aria-label="Instagram story" title="Instagram story">
+                        <TabsTrigger value="instagram" aria-label="Instagram story">
                             <PlatformIcon platform="instagram" className="w-4 h-4" />
                         </TabsTrigger>
-                        <TabsTrigger value="snapchat" aria-label="Snapchat story" title="Snapchat story">
+                        <TabsTrigger value="snapchat" aria-label="Snapchat story">
                             <PlatformIcon platform="snapchat" className="w-4 h-4" />
                         </TabsTrigger>
-                        <TabsTrigger value="whatsapp" aria-label="WhatsApp status" title="WhatsApp status">
+                        <TabsTrigger value="whatsapp" aria-label="WhatsApp status">
                             <PlatformIcon platform="whatsapp" className="w-4 h-4" />
                         </TabsTrigger>
-                        <TabsTrigger value="messenger" aria-label="Messenger story" title="Messenger story">
+                        <TabsTrigger value="messenger" aria-label="Messenger story">
                             <PlatformIcon platform="messenger" className="w-4 h-4" />
                         </TabsTrigger>
                     </TabsList>

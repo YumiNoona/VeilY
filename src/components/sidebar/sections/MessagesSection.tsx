@@ -1,9 +1,12 @@
+import { StudioSelect } from '@/components/StudioSelect';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { SmilePlus, ArrowLeftRight } from 'lucide-react';
 import React, { useState, useRef } from "react";
 import { Message, Person } from "@/types/chat";
 import { AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { 
     MessageCircle, X, ImagePlus, Plus, User, Clock, Trash2, 
-    Check, Bot, GripVertical, RefreshCw, FileUp, Mic 
+    Check, Bot, GripVertical, FileUp, Mic
 } from "lucide-react";
 import { parseWhatsApp, parseTelegram, ParsedChat } from "@/lib/parsers";
 import { toast } from "sonner";
@@ -159,8 +162,7 @@ export function MessagesSection({
         const d = date instanceof Date ? date : new Date(date);
         return d.toLocaleString('en-US', {
             day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
+            month: 'short',
             hour: '2-digit',
             minute: '2-digit',
         });
@@ -247,11 +249,8 @@ export function MessagesSection({
                     )}
 
                     {group && !isOwnMessage && contacts.length > 1 && (
-                        <select aria-label="Message sender" value={activeSender}
-                            onChange={event => setSenderId(event.target.value)}
-                            className="h-10 w-full rounded-lg border bg-background px-3 text-sm">
-                            {contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-                        </select>
+                        <StudioSelect label="Message sender" value={activeSender} onChange={setSenderId}
+                            options={contacts.map(person=>({value:person.id,label:person.name}))}/>
                     )}
 
                     {/* Image Preview */}
@@ -267,7 +266,7 @@ export function MessagesSection({
                         </div>
                     )}
 
-                    <div className="flex gap-1.5">
+                    <div className="message-composer flex gap-1.5">
                         {isVoiceNote ? (
                             <Input
                                 placeholder="Duration (e.g. 0:45)"
@@ -308,7 +307,7 @@ export function MessagesSection({
                                     variant={isVoiceNote ? "default" : "outline"}
                                     onClick={() => setIsVoiceNote(!isVoiceNote)}
                                     className={cn("h-9 w-9", isVoiceNote && "bg-blue-500 hover:bg-blue-600")}
-                                    title="Voice Note"
+                                    aria-label="Voice Note" aria-pressed={isVoiceNote}
                                 >
                                     <Mic className="w-4 h-4" />
                                 </Button>
@@ -337,7 +336,7 @@ export function MessagesSection({
                             onClick={handleBulkImportClick}
                         >
                             <FileUp className="w-4 h-4 text-zinc-500 group-hover:text-zinc-700 transition-colors" />
-                            Import Real Chat Data
+                            Import chat
                         </Button>
                     </div>
                 </div>
@@ -443,6 +442,27 @@ function SortableMessageItem({
 
     const msgPerson = people.find(p => p.id === message.senderId);
 
+    const action = mode === 'ai' ? (message.isOwn ? 'Make assistant' : 'Make user')
+        : (message.isOwn ? 'Mark received' : 'Mark sent');
+    const actions = <div className="message-actions">
+        <button type="button" onClick={toggleMessageRole}><ArrowLeftRight size={15}/>{action}</button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="Message reaction" data-value={message.reaction || ''}>
+                    {message.reaction || <SmilePlus size={17}/>}
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={6} collisionPadding={10} className="reaction-menu">
+                {['❤️','👍','😂','😮','😢','🔥','👏',''].map(emoji =>
+                    <DropdownMenuItem key={emoji} aria-label={emoji || 'Clear reaction'}
+                        data-selected={emoji === (message.reaction || '')} onSelect={()=>reactTo(emoji)}>
+                        {emoji || <X size={17}/>}
+                    </DropdownMenuItem>)}
+            </DropdownMenuContent>
+        </DropdownMenu>
+        <button type="button" aria-label="Delete message" onClick={()=>onRemoveMessage(message.id)}><Trash2 size={16}/></button>
+    </div>;
+
     // AI Mode Specific Rendering
     if (mode === 'ai') {
         const isUser = message.isOwn;
@@ -467,15 +487,12 @@ function SortableMessageItem({
                         <div className="flex items-center gap-2">
                             <div className={cn(
                                 "w-6 h-6 rounded-full flex items-center justify-center text-xs",
-                                isUser ? "bg-secondary text-secondary-foreground" : "bg-orange-100 text-orange-600"
+                                isUser ? "bg-secondary text-secondary-foreground" : "bg-primary/10 text-primary"
                             )}>
                                 {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
                             </div>
                             <span className="text-xs font-medium">
-                                {isUser ? "User" : "Assistant"}
-                                <span className="text-muted-foreground font-normal ml-1">
-                                    {isUser ? "(You)" : "(AI)"}
-                                </span>
+                                {isUser ? "You" : "Assistant"}
                             </span>
                         </div>
                     </div>
@@ -484,30 +501,10 @@ function SortableMessageItem({
                     <Textarea
                         value={message.text}
                         onChange={(e) => onUpdateMessage(message.id, e.target.value)}
-                        className="min-h-[60px] text-sm resize-y bg-background"
+                        aria-label="Message text" className="ai-message-text text-sm resize-y bg-background"
                     />
 
-                    {/* Footer Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-1 border-t border-border/30">
-                        <button
-                            onClick={toggleMessageRole}
-                            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md hover:bg-secondary/50"
-                        >
-                            <RefreshCw className="w-3 h-3" />
-                            Switch to {isUser ? "Assistant" : "User"}
-                        </button>
-                        <div className="h-3 w-px bg-border/50" />
-                        <select aria-label="Message reaction" className="w-12 rounded-lg border bg-background p-1 text-sm" value={message.reaction || ""} onChange={e => reactTo(e.target.value)}>
-                              <option value="">☺</option>{["❤️","👍","😂","😮","😢","🔥","👏"].map(emoji => <option key={emoji}>{emoji}</option>)}
-                            </select>
-                            <button
-                            aria-label="Delete message"
-                            onClick={() => onRemoveMessage(message.id)}
-                            className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                        >
-                            <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
+                    {actions}
                 </div>
             </div>
         );
@@ -542,19 +539,19 @@ function SortableMessageItem({
                 <div className="p-2.5 pl-6 space-y-1.5">
                     {/* Message Header */}
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                            <div className="flex items-center gap-1 text-muted-foreground">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                            <div className="flex min-w-0 items-center gap-1 text-muted-foreground">
                                 {msgPerson?.avatar ? (
                                     <img src={msgPerson.avatar} className="w-4 h-4 rounded-full object-cover" />
                                 ) : (
                                     <User className="w-3.5 h-3.5" />
                                 )}
-                                <span className="text-xs font-medium">{message.isOwn ? 'You' : msgPerson?.name || 'Friend'}</span>
+                                <span className="truncate text-xs font-medium">{message.isOwn ? 'You' : msgPerson?.name || 'Friend'}</span>
                             </div>
                         </div>
                         <button
-                            onClick={startEditingTimestamp}
-                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                            aria-label="Edit timestamp" onClick={startEditingTimestamp}
+                            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                         >
                             <Clock className="w-3 h-3" />
                             {formatTimestamp(message.timestamp)}
@@ -567,12 +564,12 @@ function SortableMessageItem({
                     )}
 
                     {/* Message Text */}
-                    <p
-                        className="text-sm whitespace-pre-wrap [overflow-wrap:anywhere] cursor-pointer hover:bg-muted/50 rounded px-1.5 py-0.5 -mx-1.5 transition-colors"
+                    <button type="button"
+                        className="block w-full text-left text-sm whitespace-pre-wrap [overflow-wrap:anywhere] cursor-pointer hover:bg-muted/50 rounded px-1.5 py-0.5 -mx-1.5 transition-colors"
                         onClick={() => setEditingMessageId(message.id)}
                     >
                         {message.isVoiceNote ? "Voice note · " + message.voiceDuration : message.text || "Image"}
-                    </p>
+                    </button>
 
                     {/* Timestamp Editor */}
                     {editingTimestampId === message.id && (
@@ -612,22 +609,7 @@ function SortableMessageItem({
                         </div>
                     )}
 
-                    {/* Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-1">
-                        <button onClick={toggleMessageRole} className="flex items-center gap-1 rounded p-1.5 text-xs font-medium text-muted-foreground hover:bg-muted">
-                            <RefreshCw size={13} /> Move to {message.isOwn ? "received" : "sent"}
-                        </button>
-                        <select aria-label="Message reaction" className="w-12 rounded-lg border bg-background p-1 text-sm" value={message.reaction || ""} onChange={e => reactTo(e.target.value)}>
-                              <option value="">☺</option>{["❤️","👍","😂","😮","😢","🔥","👏"].map(emoji => <option key={emoji}>{emoji}</option>)}
-                            </select>
-                            <button
-                            aria-label="Delete message"
-                            onClick={() => onRemoveMessage(message.id)}
-                            className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                        >
-                            <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
+                    {actions}
                 </div>
             )}
         </div>

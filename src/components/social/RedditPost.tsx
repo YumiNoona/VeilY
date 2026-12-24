@@ -1,7 +1,7 @@
 import React from 'react';
 import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowBigUp, ArrowBigDown, MessageSquare, Share2, Award } from 'lucide-react';
+import { ArrowBigUp, ArrowBigDown, MessageCircle, Forward, Award, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -41,17 +41,16 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
                             <AvatarImage src={state.author.avatar} className="object-cover" />
                             <AvatarFallback>{state.author.name[0]}</AvatarFallback>
                         </Avatar>
-                        <span className={cn("font-bold hover:underline cursor-pointer", isDark ? "text-zinc-100" : "text-black")}>
-                            r/{subreddit}
-                        </span>
-                        <span className={cn(isDark ? "text-zinc-500" : "text-gray-500")}>•</span>
-                        <span className={cn(isDark ? "text-zinc-500" : "text-gray-500")}>
-                            Posted by u/{username} {formatDistanceToNow(state.content.date)} ago
-                        </span>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5"><strong className="truncate">r/{subreddit}</strong>
+                                <span className="shrink-0 opacity-60">· {formatDistanceToNow(state.content.date)} ago</span></div>
+                            <span className="opacity-70">u/{username}</span>
+                        </div>
+                        <MoreHorizontal size={20}/>
                     </div>
 
                     {/* Title & Content */}
-                    <h2 className={cn("text-[15px] font-normal mb-1.5 leading-tight", isDark ? "text-zinc-100" : "text-black")}>
+                    <h2 className={cn("text-[19px] font-bold mt-3 mb-2 leading-tight", isDark ? "text-zinc-100" : "text-black")}>
                         {state.content.text.split('\n')[0]}
                     </h2>
                     <div className={cn("text-[15px] mb-2 whitespace-pre-wrap", isDark ? "text-[#D7DADC]" : "text-gray-800")}>
@@ -72,9 +71,9 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
                             <span className={cn("h-5 w-px", isDark ? "bg-white/10" : "bg-black/10")} />
                             <button aria-label="Downvote" className="flex h-full items-center px-2 hover:bg-indigo-500/15 hover:text-indigo-500"><ArrowBigDown className="h-5 w-5" /></button>
                         </div>
-                        <ActionPill icon={MessageSquare} label={`${state.metrics.comments}`} isDark={isDark} />
+                        <ActionPill icon={MessageCircle} label={`${state.metrics.comments}`} isDark={isDark} />
                         <ActionPill icon={Award} label="" isDark={isDark} ariaLabel="Award" />
-                        <ActionPill icon={Share2} label="Share" isDark={isDark} />
+                        <ActionPill icon={Forward} label="Share" isDark={isDark} />
                     </div>
                 </div>
             </div>
@@ -97,7 +96,7 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
 
 const ActionPill = ({ icon: Icon, label, isDark, ariaLabel }: { icon: React.ElementType, label: string, isDark: boolean, ariaLabel?: string }) => (
     <button className={cn(
-        "flex h-9 items-center gap-1.5 rounded-full px-3 transition-colors",
+        "flex h-9 items-center gap-1.5 rounded-full px-2.5 transition-colors",
         isDark ? "bg-[#272d30] text-[#d7dadc] hover:bg-[#333a3e]" : "bg-[#e5ebee] text-[#1a1a1b] hover:bg-[#d8e0e4]"
     )} aria-label={ariaLabel}>
         <Icon className="w-[18px] h-[18px]" />
@@ -140,7 +139,7 @@ const RedditComment = React.memo(({ item, isDark, depth, items }: { item: Thread
                 <span className={cn(isDark ? "text-zinc-400" : "text-gray-800")}>{item.metrics.likes}</span>
                 <button className={cn("rounded p-1", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-400 hover:bg-gray-100")}><ArrowBigDown className="w-4 h-4" /></button>
                 <button className={cn("ml-2 flex items-center gap-1 rounded p-1.5 transition-colors", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-500 hover:bg-gray-100")}>
-                    <MessageSquare className="w-3.5 h-3.5" />
+                    <MessageCircle className="w-3.5 h-3.5" />
                     Reply
                 </button>
             </div>

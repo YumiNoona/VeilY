@@ -112,11 +112,13 @@ export const useCommentState = () => {
 
     // Profile Management
     const addProfile = () => {
+        const name = ['Maya Chen','Daniel Kim','Kavya Nair','Liam Carter','Tara Desai','Aditya Bose']
+            .find(candidate=>!state.profiles.some(p=>p.name===candidate)) ?? 'Guest '+(state.profiles.length+1);
         const newProfile: Profile = {
             id: uuidv4(),
-            name: 'New User',
-            handle: 'newuser',
-            avatar: getAvatarUrl('New User'),
+            name,
+            handle: name.toLowerCase().replace(/\s+/g, ''),
+            avatar: getAvatarUrl(name),
             verified: false,
         };
         setState(prev => ({ ...prev, profiles: [...prev.profiles, newProfile] }));

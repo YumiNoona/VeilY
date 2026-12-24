@@ -181,10 +181,10 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                     className="w-full"
                 >
                     <TabsList className="grid h-10 w-full grid-cols-3">
-                        <TabsTrigger value="generic" aria-label="Generic email" title="Generic email">
+                        <TabsTrigger value="generic" aria-label="Generic email">
                             <Mail className="w-4 h-4" />
                         </TabsTrigger>
-                        <TabsTrigger value="gmail" aria-label="Gmail" title="Gmail">
+                        <TabsTrigger value="gmail" aria-label="Gmail">
                             <svg viewBox="0 0 24 20" className="h-5 w-5">
                                 <path fill="#4285f4" d="M0 5l4 3v11H2q-2 0-2-2z"/>
                                 <path fill="#34a853" d="M24 5l-4 3v11h2q2 0 2-2z"/>
@@ -193,7 +193,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                 <path fill="#fbbc04" d="M24 5V3q0-4-4-1v6z"/>
                             </svg>
                         </TabsTrigger>
-                        <TabsTrigger value="outlook" aria-label="Outlook" title="Outlook">
+                        <TabsTrigger value="outlook" aria-label="Outlook">
                             <PlatformIcon platform="outlook" className="size-5"/>
                         </TabsTrigger>
                     </TabsList>

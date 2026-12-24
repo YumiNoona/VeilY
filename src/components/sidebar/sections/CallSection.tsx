@@ -206,7 +206,7 @@ export function CallSection({
                                 <p className="mt-0.5 text-xs leading-4 text-muted-foreground">Upload a screen, slide, photo, or document preview.</p>
                             </div>
                             {state.sharedMedia && (
-                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onUpdateSettings({ sharedMedia: undefined })} title="Remove shared image"><X className="h-3.5 w-3.5" /></Button>
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onUpdateSettings({ sharedMedia: undefined })} aria-label="Remove shared image"><X className="h-3.5 w-3.5" /></Button>
                             )}
                         </div>
                         {state.sharedMedia ? (

@@ -37,7 +37,7 @@ export function CallPlatformSection({ platform, onPlatformChange }: CallPlatform
             const active = item.id === platform;
             return (
               <button
-                key={item.id}
+                key={item.id} data-brand={item.id}
                 onClick={() => onPlatformChange(item.id)}
                 aria-pressed={active}
                 className={item.id === "meet" ? "app-choice col-span-2" : "app-choice"}

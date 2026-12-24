@@ -105,7 +105,6 @@ export const EditableText: React.FC<EditableTextProps> = ({
                 "cursor-text hover:bg-black/5 dark:hover:bg-white/5 rounded transition-colors inline-block min-w-[1ch]",
                 className
             )}
-            title="Click to edit"
         >
             {displayValue || value || <span className="text-muted-foreground italic">Empty</span>}
         </span>

@@ -2,7 +2,6 @@ import React from "react";
 import { Person, ChatType } from "@/types/chat";
 import { AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Users, HelpCircle, Camera, User, Trash2, Plus } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { readFileAsDataURL } from "@/lib/image-utils";
@@ -55,14 +54,6 @@ export function PeopleSection({
                 <div>
                     <div className="flex items-center gap-1.5 mb-2 mt-1">
                         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">You</span>
-                        <Tooltip>
-                            <TooltipTrigger>
-                                <HelpCircle className="w-3 h-3 text-muted-foreground" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p className="text-xs">The person sending messages (you)</p>
-                            </TooltipContent>
-                        </Tooltip>
                     </div>
                     {senderPerson && (
                         <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-secondary/40 border border-border/50">
@@ -97,14 +88,6 @@ export function PeopleSection({
                 <div>
                     <div className="flex items-center gap-1.5 mb-2 mt-2">
                         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Contacts</span>
-                        <Tooltip>
-                            <TooltipTrigger>
-                                <HelpCircle className="w-3 h-3 text-muted-foreground" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p className="text-xs">People you are chatting with</p>
-                            </TooltipContent>
-                        </Tooltip>
                     </div>
                     <div className="space-y-2">
                         {receiverPeople.map((person) => (

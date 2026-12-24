@@ -29,15 +29,14 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const getPlaceholder = () => {
-        if (platform === 'social_post') return "e.g., A viral tech news post about a new AI discovery, with high engagement metrics.";
-        if (platform === 'comment_thread') return "e.g., A supportive thread of comments for a marathon runner, with diverse profile names.";
-        if (platform === 'email_thread') return "e.g., A professional project kickoff email with a polite and inviting tone.";
-        return "e.g., A funny argument between roommates about whose turn it is to do the dishes, with lots of emojis.";
+    const examples: Record<string,string> = {
+        social_post: 'A photo from the last train home',
+        comment_thread: 'Friends reacting to a first marathon',
+        email_thread: 'Rescheduling a Friday studio booking',
     };
 
     const handleGenerate = async () => {
-        if (!prompt.trim()) {
+        if (accessCode.trim() && !prompt.trim()) {
             toast.error("Please enter a scenario prompt first!");
             return;
         }
@@ -46,7 +45,7 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
         setError(null);
         try {
             // Enhanced prompt context based on platform
-            let enhancedPrompt = prompt;
+            let enhancedPrompt = prompt.trim() || "Sample conversation";
             if (platform === 'social_post') {
                 enhancedPrompt = `[MODE: SOCIAL_POST] Generate a professional social media post with content, author, and metrics. Scenario: ${prompt}`;
             } else if (platform === 'comment_thread') {
@@ -60,7 +59,7 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
             onSuccess(data);
             onClose();
             setPrompt("");
-            if (data.sample) toast.info("AI unavailable. Loaded a local sample instead.");
+            if (data.sample) toast.info("Offline sample loaded.");
             else toast.success("Content generated.");
         } catch (err: any) {
             const msg = err.message || "Failed to generate AI content.";
@@ -72,34 +71,23 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="studio-modal sm:max-w-md" onOpenAutoFocus={e=>e.preventDefault()}>
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-purple-500" />
-                        AI Smart Fill
+                        <span className="modal-icon"><Sparkles size={19}/></span>Smart Fill
                     </DialogTitle>
-                    <DialogDescription>
-                        {platform === 'email_thread' ? "Describe your email's goal and let AI write the thread for you." :
-                         platform === 'social_post' ? "Describe your post topic and let AI craft the perfect caption." :
-                         platform === 'comment_thread' ? "Describe the vibe and let AI generate realistic feedback." :
-                         "Describe a scenario and let AI generate the entire conversation for you instantly."}
-                    </DialogDescription>
+                    <DialogDescription className="sr-only">Generate content or load an offline sample.</DialogDescription>
                 </DialogHeader>
 
-                <div className="py-4 space-y-4">
+                <div className="space-y-4">
                     <div>
                         <div className="flex justify-between items-center mb-1.5">
-                            <label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                                {platform === 'email_thread' ? "Email Scenario" :
-                                 platform === 'social_post' ? "Post Scenario" :
-                                 platform === 'comment_thread' ? "Comment Vibe" :
-                                 "Conversation Scenario"}
-                            </label>
+                            <label className="field-title" htmlFor="smart-prompt">Scenario</label>
 
                         </div>
                         <Textarea
                             maxLength={1700}
-                            placeholder={getPlaceholder()}
+                            id="smart-prompt" placeholder={examples[platform] ?? "Two friends figuring out where to meet"}
                             className={cn(
                                 "min-h-[120px] resize-none",
                                 error && "border-red-500 focus-visible:ring-red-500"
@@ -118,9 +106,9 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                         )}
                     </div>
                     <label className="block text-sm font-medium">Smart Fill access code
-                        <input className="mt-1 block h-10 w-full rounded-lg border px-3" type="password" autoComplete="off" value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Optional · provided by site owner"/>
+                        <input className="mt-1 block h-10 w-full rounded-lg border px-3" type="password" autoComplete="off" value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Optional"/>
                     </label>
-                    <p className="text-xs text-slate-500">With a code, your prompt goes to the server and its AI provider. Leave blank for a fixed offline sample.</p>
+                    <p className="text-xs text-slate-500">With a code, the server sends your prompt to the AI provider. Without one, you get an offline sample.</p>
                 </div>
 
                 <DialogFooter>
@@ -129,17 +117,15 @@ export function SmartFillModal({ isOpen, onClose, onSuccess, platform }: SmartFi
                     </Button>
                     <Button 
                         onClick={handleGenerate} 
-                        disabled={isLoading || !prompt.trim()}
-                        className={cn(
-                            "bg-purple-600 hover:bg-purple-700 text-white gap-2",
-                        )}
+                        disabled={isLoading || (!!accessCode.trim() && !prompt.trim())}
+                        className="gap-2"
                     >
                         {isLoading ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
                             <Wand2 className="w-4 h-4" />
                         )}
-                        {isLoading ? "Generating..." : error ? "Try Again" : accessCode.trim() ? "Generate" : "Load local sample"}
+                        {isLoading ? "Generating..." : error ? "Try Again" : accessCode.trim() ? "Generate" : "Load sample"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

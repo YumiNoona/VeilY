@@ -2,7 +2,7 @@ import { FeedHeader } from './FeedHeader';
 import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
 import { useCommentState } from '@/hooks/useCommentState';
-import { Button } from '@/components/ui/button';
+import type { Comment } from '@/hooks/useCommentState';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 
 import { toast } from 'sonner';
@@ -12,6 +12,11 @@ import { TikTokComments } from './comments/TikTokComments';
 import { TwitterComments } from './comments/TwitterComments';
 import { YouTubeComments } from './comments/YouTubeComments';
 import { Watermark } from '@/components/Watermark';
+
+// Keep deep replies readable on a phone without changing the editable tree.
+function flattenReplies(replies: Comment[]): Comment[] {
+    return replies.flatMap(reply=>[{...reply, replies:[]},...flattenReplies(reply.replies)]);
+}
 
 interface CommentsPreviewProps {
     state: ReturnType<typeof useCommentState>['state'];
@@ -60,13 +65,14 @@ export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPrev
         }
     };
 
+    const preview = {...state,comments:state.comments.map(c=>({...c,replies:flattenReplies(c.replies)}))};
     const renderPlatformPreview = () => {
         switch (state.platform) {
-            case 'instagram': return <InstagramComments state={state} />;
-            case 'tiktok': return <TikTokComments state={state} />;
-            case 'twitter': return <TwitterComments state={state} />;
-            case 'youtube': return <YouTubeComments state={state} />;
-            default: return <InstagramComments state={state} />;
+            case 'instagram': return <InstagramComments state={preview} />;
+            case 'tiktok': return <TikTokComments state={preview} />;
+            case 'twitter': return <TwitterComments state={preview} />;
+            case 'youtube': return <YouTubeComments state={preview} />;
+            default: return <InstagramComments state={preview} />;
         }
     };
 
@@ -75,12 +81,12 @@ export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPrev
             ref={previewRef}
             data-export-root
             data-export-theme={state.config.theme}
-            className="[overflow-wrap:anywhere]"
+            data-feed={state.platform} className="comments-preview overflow-hidden rounded-xl [overflow-wrap:anywhere]"
             style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, tiktok: 400, youtube: 800 })[state.platform] + 32,
             }}
         >
             <div className={device === "desktop" ? "relative p-4" : "relative"}>
-                <FeedHeader platform={state.platform} dark={state.config.theme === "dark"} comments />
+                <FeedHeader count={preview.comments.reduce((n,c)=>n+1+c.replies.length,0)} platform={state.platform} dark={state.config.theme === "dark"} comments />
                 {renderPlatformPreview()}
                 <Watermark isDark={state.config.theme === 'dark'} />
             </div>

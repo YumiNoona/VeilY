@@ -1,3 +1,4 @@
+import { chooseDevice } from './editors.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -100,7 +101,7 @@ test('video recording when supported', async ({page}) => {
 test('all chat platforms retain text, audio and theme changes', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 800});
   await page.goto('/app');
-  await page.getByTitle('Voice Note').click();
+  await page.getByLabel('Voice Note',{exact:true}).click();
   await page.getByLabel('Add message').click();
   await page.locator('#dark-mode').click();
   const root = page.locator('[data-export-root]');
@@ -112,7 +113,7 @@ test('all chat platforms retain text, audio and theme changes', async ({page}) =
     await expect(root).toContainText('0:12');
     await expect(root).toContainText('Kal wali');
     for (const device of ['android','desktop','ios']) {
-      await page.getByLabel('Preview device').selectOption(device);
+      await chooseDevice(page, device);
       await expect(page.locator('[data-canvas]')).toHaveAttribute('data-device', device);
       const scroller = root.locator('[data-chat-scroll]');
       expect(await scroller.evaluate(el => el.scrollWidth - el.clientWidth), name + ' ' + device).toBeLessThanOrEqual(1);
@@ -141,7 +142,7 @@ test('switch providers, social networks, stories and calls', async ({page}) => {
     for (const button of buttons) {
       await button.click();
       for (const device of ['android','desktop','ios']) {
-        await page.getByLabel('Preview device').selectOption(device);
+        await chooseDevice(page, device);
         await expect(page.locator('[data-canvas]')).toHaveAttribute('data-device', device);
         await expect(root).toBeInViewport({ratio: 0.98});
         expect(await root.evaluate(el => el.scrollWidth - el.clientWidth),route + ' ' + device).toBeLessThanOrEqual(1);

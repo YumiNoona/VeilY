@@ -1,6 +1,7 @@
+import { chooseDevice, editors } from './editors.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
-import { editors } from './editors.js';
+
 
 // Extended suite. Run with MEDIA_QA=1 and keep the comparison sheets in test-results.
 test.describe.configure({mode:'parallel'});
@@ -124,7 +125,7 @@ if (process.env.MEDIA_QA === '1') for(const [route,apps] of Object.entries(edito
       test.setTimeout(70000);
       await page.setViewportSize({width:1366,height:840});
       await page.goto('/app'+route);
-      await page.getByLabel('Preview device').selectOption(device);
+      await chooseDevice(page, device);
       const role = ['','/ai-chat','/group-call'].includes(route)?'button':'tab';
       await page.locator('.editor-workspace > aside').getByRole(role,{name:app,exact:true}).click();
       const chat = !route || route==='/ai-chat';

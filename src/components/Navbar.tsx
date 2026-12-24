@@ -252,7 +252,7 @@ export const Navbar = () => {
                     <span className="hidden xl:inline">Donate</span>
                 </Button>
                 <Button type="button" variant="outline" size="icon" className="h-9 w-9 rounded-full"
-                    aria-label="Dark theme" aria-pressed={night} title={night ? 'Use light theme' : 'Use dark theme'}
+                    aria-label="Dark theme" aria-pressed={night}
                     onClick={toggleTheme}>
                     {night ? <Sun size={17}/> : <Moon size={17}/>}
                 </Button>

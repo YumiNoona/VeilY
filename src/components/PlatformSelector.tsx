@@ -34,7 +34,7 @@ export function PlatformSelector({ selected, onSelect }: PlatformSelectorProps) 
 
         return (
           <button
-            key={platform.id}
+            key={platform.id} data-brand={platform.id}
             aria-pressed={isActive}
             onClick={() => onSelect(platform.id)}
             className="app-choice"

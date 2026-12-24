@@ -1,8 +1,9 @@
+import { useDevice } from '../StudioCanvas';
 import React from 'react';
 import { CommentsState, Comment } from '@/hooks/useCommentState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
-import { ThumbsUp, ThumbsDown, MoreVertical } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, ListFilter, ChevronUp, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface YouTubeCommentsProps {
@@ -10,15 +11,16 @@ interface YouTubeCommentsProps {
 }
 
 export const YouTubeComments: React.FC<YouTubeCommentsProps> = ({ state }) => {
+    const desktop = useDevice() === "desktop";
     const isDark = state.config.theme === 'dark';
 
-    const renderComment = (comment: Comment, depth = 0) => {
+    const renderComment = (comment: Comment, depth = 0): React.ReactNode => {
         const profile = state.profiles.find(p => p.id === comment.userId);
         if (!profile) return null;
 
         return (
-            <div key={comment.id} className="flex gap-4 mb-6 font-sans">
-                <Avatar className="w-10 h-10 shrink-0">
+            <div key={comment.id} className="comment-row flex gap-3 mb-5 last:mb-0" data-nested={depth>0}>
+                <Avatar className={depth ? "size-6 shrink-0" : "size-9 shrink-0"}>
                     <AvatarImage src={profile.avatar} className="object-cover" />
                     <AvatarFallback>{profile.name[0]}</AvatarFallback>
                 </Avatar>
@@ -61,8 +63,8 @@ export const YouTubeComments: React.FC<YouTubeCommentsProps> = ({ state }) => {
                     {comment.replies.length > 0 && (
                         <div className="mt-2">
                             <div className={cn("mb-2 flex w-fit cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold", isDark ? "text-blue-400 hover:bg-blue-900/20" : "text-blue-600 hover:bg-blue-50")}>
-                                <span className="rotate-180">▼</span>
-                                {comment.replies.length} replies
+                                <ChevronUp size={17}/>
+                                {comment.replies.length} {comment.replies.length===1?'reply':'replies'}
                             </div>
                             {comment.replies.map(reply => (
                                 <div className="pl-0 ml-0" key={reply.id}>
@@ -73,29 +75,32 @@ export const YouTubeComments: React.FC<YouTubeCommentsProps> = ({ state }) => {
                     )}
                 </div>
 
-                <MoreVertical className="w-5 h-5 text-gray-500 opacity-0 group-hover:opacity-100 cursor-pointer" />
+                <MoreVertical className="size-4 shrink-0 opacity-75" />
             </div>
         );
     };
 
     return (
         <div className={cn(
-            "w-full max-w-[800px] p-4 font-sans min-h-[500px]",
+            "w-full max-w-[800px] p-4",
             isDark ? "bg-[#0f0f0f] text-white" : "bg-white text-[#0f0f0f]"
         )}>
-            <div className="flex items-center gap-8 mb-6">
+            {desktop ? <div className="flex items-center gap-8 mb-6">
                 <span className="text-xl font-bold">{state.comments.length} {state.comments.length === 1 ? 'Comment' : 'Comments'}</span>
                 <div className="flex items-center gap-2 cursor-pointer">
-                    <span className="font-semibold text-sm">Sort by</span>
+                    <ListFilter size={19}/><span className="font-semibold text-sm">Sort by</span>
                 </div>
-            </div>
+            </div> : <div className="mb-5 flex gap-2 text-sm font-medium">
+                <span className={cn("rounded-lg px-3 py-1.5",isDark?"bg-white text-black":"bg-black text-white")}>Top</span>
+                <span className="rounded-lg bg-zinc-500/15 px-3 py-1.5">Newest</span>
+            </div>}
 
-            <div className="flex gap-4 mb-8">
-                <Avatar className="w-10 h-10">
-                    <AvatarImage src={state.profiles[0].avatar} className="object-cover" />
-                    <AvatarFallback>{state.profiles[0].name[0]}</AvatarFallback>
+            <div className="flex items-center gap-3 mb-6">
+                <Avatar className="size-8">
+                    <AvatarImage src={state.profiles[0]?.avatar} className="object-cover" />
+                    <AvatarFallback>{state.profiles[0]?.name[0]}</AvatarFallback>
                 </Avatar>
-                <div className={cn("flex-1 border-b pb-2 text-sm text-gray-500", isDark ? "border-zinc-700" : "border-gray-200")}>
+                <div className={cn("flex-1 text-sm opacity-65", desktop?"border-b pb-2":"rounded-full bg-zinc-500/15 px-4 py-2", isDark ? "border-zinc-700" : "border-gray-200")}>
                     Add a comment...
                 </div>
             </div>

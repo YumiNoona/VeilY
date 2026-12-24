@@ -1,7 +1,7 @@
 import React from 'react';
-import { SocialPostState } from '@/hooks/useSocialPostState';
+import { SocialPostState, ThreadItem } from '@/hooks/useSocialPostState';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ThumbsUp, MessageSquare, Share2, MoreHorizontal, Globe } from 'lucide-react';
+import { Heart, ThumbsUp, MessageSquare, Forward, MoreHorizontal, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { formatDistanceToNow } from 'date-fns';
@@ -12,6 +12,27 @@ interface FacebookPostProps {
 
 export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
     const isDark = state.config.theme === 'dark';
+
+    const renderReply = (item: ThreadItem): React.ReactNode => (
+        <div key={item.id} className="flex gap-2">
+            <Avatar className={item.parentId ? 'size-7':'size-9'}>
+                <AvatarImage src={item.author.avatar} className="object-cover"/>
+                <AvatarFallback>{item.author.name[0]}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+                <div className={cn('w-fit max-w-full rounded-[18px] px-3 py-2 text-[15px] leading-5',isDark?'bg-[#393a3b]':'bg-[#f0f2f5]')}>
+                    <strong className="flex items-center gap-1 text-[13px]">{item.author.name}{item.author.verified && <VerifiedBadge platform="facebook" className="size-3"/>}</strong>
+                    <div className="whitespace-pre-wrap">{item.content.text}</div>
+                    {item.content.image && <img className="mt-1 rounded-xl" src={item.content.image} alt=""/>}
+                </div>
+                <div className="mb-3 mt-1 flex flex-wrap items-center gap-3 pl-3 text-xs font-semibold opacity-70">
+                    <span className="font-normal">{formatDistanceToNow(item.content.date)}</span>Like<span>Reply</span>
+                    {parseInt(item.metrics.likes)>0 && <span className="flex items-center gap-1"><ThumbsUp size={12} className="text-blue-500"/>{item.metrics.likes}</span>}
+                </div>
+                {state.threadItems.filter(child=>child.parentId===item.id).map(renderReply)}
+            </div>
+        </div>
+    );
 
     return (
         <div className={cn(
@@ -68,7 +89,7 @@ export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
                     <div className="z-10 rounded-full bg-blue-500 p-1">
                         <ThumbsUp className="w-2.5 h-2.5 text-white fill-current" />
                     </div>
-                    <div className="grid h-[18px] w-[18px] place-items-center rounded-full bg-rose-500 text-[11px] text-white">♥</div>
+                    <div className="grid h-[18px] w-[18px] place-items-center rounded-full bg-rose-500 text-[11px] text-white"><Heart size={11} fill="currentColor"/></div>
                     </div>
                     <span>{state.metrics.likes}</span>
                 </div>
@@ -86,15 +107,18 @@ export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
             <div className="px-1 py-1 flex items-center justify-between">
                 <ActionButton icon={ThumbsUp} label="Like" isDark={isDark} />
                 <ActionButton icon={MessageSquare} label="Comment" isDark={isDark} />
-                <ActionButton icon={Share2} label="Share" isDark={isDark} />
+                <ActionButton icon={Forward} label="Share" isDark={isDark} />
             </div>
+            {!!state.threadItems.length && <div className="border-t border-current/10 px-3 pt-3">
+                {state.threadItems.filter(item=>!item.parentId).map(renderReply)}
+            </div>}
 
         </div>
     );
 };
 
 const ActionButton = ({ icon: Icon, label, isDark }: { icon: React.ElementType, label: string, isDark: boolean }) => (
-    <button className={cn("flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-[15px] font-semibold transition-colors", isDark ? "text-gray-300 hover:bg-zinc-700" : "text-gray-600 hover:bg-gray-100")}>
+    <button className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-md px-1 py-2 text-[14px] font-semibold transition-colors", isDark ? "text-gray-300 hover:bg-zinc-700" : "text-gray-600 hover:bg-gray-100")}>
         <Icon className="w-5 h-5" />
         <span>{label}</span>
     </button>

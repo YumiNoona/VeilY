@@ -62,11 +62,11 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
             {/* Actions */}
             <div className="p-3">
                 <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 [&>svg]:stroke-[1.85]">
                         <Heart className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
-                        <MessageCircle className="w-6 h-6 -rotate-90 hover:text-gray-500 cursor-pointer transition-colors" />
+                        <MessageCircle className="w-6 h-6 -scale-x-100 hover:text-gray-500 cursor-pointer transition-colors" />
                         <Repeat2 className="h-6 w-6" />
-                        <Send className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
+                        <Send className="w-6 h-6 rotate-12 hover:text-gray-500 cursor-pointer transition-colors" />
                     </div>
                     <Bookmark className="w-6 h-6 hover:text-gray-500 cursor-pointer transition-colors" />
                 </div>
@@ -94,7 +94,7 @@ export const InstagramPost: React.FC<InstagramPostProps> = ({ state }) => {
                 )}
 
                 {/* Date */}
-                <div className="mt-2 text-xs uppercase tracking-wide text-gray-500">
+                <div className="mt-2 text-xs text-gray-500">
                     {formatDistanceToNow(state.content.date, { addSuffix: true })}
                 </div>
             </div>

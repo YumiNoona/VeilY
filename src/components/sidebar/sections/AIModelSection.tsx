@@ -21,7 +21,7 @@ export function AIModelSection({ platform, onPlatformChange, model, onModelChang
     <AccordionContent className="space-y-4 px-3 pb-4">
       <div className="grid grid-cols-2 gap-2">
         {(Object.keys(AI_PROVIDER_CONFIG) as AIPlatform[]).map(id =>
-          <button key={id} type="button" aria-pressed={provider === id}
+          <button key={id} data-brand={id} type="button" aria-pressed={provider === id}
             className="app-choice"
             onClick={() => onPlatformChange(id)}>
             <AILogo provider={id}/>{AI_PROVIDER_CONFIG[id].label}

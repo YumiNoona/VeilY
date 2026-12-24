@@ -29,7 +29,7 @@ export function TypeSection({ chatType, onChatTypeChange }: TypeSectionProps) {
                         className={cn(
                             "flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center gap-2",
                             chatType === 'direct'
-                                ? "bg-[#1d2333] text-white shadow-md ring-1 ring-white/10"
+                                ? "bg-primary text-primary-foreground shadow-md ring-1 ring-white/10"
                                 : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                         )}
                     >
@@ -41,7 +41,7 @@ export function TypeSection({ chatType, onChatTypeChange }: TypeSectionProps) {
                         className={cn(
                             "flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center gap-2",
                             chatType === 'group'
-                                ? "bg-[#1d2333] text-white shadow-md ring-1 ring-white/10"
+                                ? "bg-primary text-primary-foreground shadow-md ring-1 ring-white/10"
                                 : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                         )}
                     >

@@ -8,23 +8,25 @@
   --active-ink:#19488d;
 }
 :root[data-theme=dark] :is(.app-shell,.app-dialog,[data-radix-popper-content-wrapper]) {
-  --hairline:rgb(181 206 248 / .12);
-  --wash:rgb(171 196 255 / .065);
-  --glass:rgb(24 31 45 / .92);
-  --control-ink:#ccd7e9;
-  --active-fill:#283e5b;
-  --active-ink:#bfdbff;
+  --hairline:rgb(255 255 255 / .10);
+  --wash:rgb(255 255 255 / .05);
+  --glass:rgb(28 28 28 / .96);
+  --control-ink:#dedede;
+  --active-fill:#393939;
+  --active-ink:#fafafa;
+  --swatch-bg:#222;
+  --control-focus:hsl(var(--ring));
 }
 :root[data-theme=dark] .app-shell :is(nav,.editor-workspace > aside,.studio-tools,.editor-settings > .shrink-0,.action-rail hr,.editor-workspace > div) {
   border-color:var(--hairline);
 }
 :root[data-theme=dark] .editor-workspace > aside {
-  background:linear-gradient(160deg,#151e2e,#101622 48%);
-  scrollbar-color:#334155 transparent;
+  background:hsl(var(--background));
+  scrollbar-color:#484848 transparent;
 }
 :root[data-theme=dark] .app-shell :is(.studio-tools,.editor-settings > .shrink-0) {background:transparent}
 :root[data-theme=dark] .editor-settings [data-orientation=vertical] > [data-state] {
-  background:#1b2332; border-color:var(--hairline); box-shadow:inset 0 1px #ffffff03;
+  background:hsl(var(--card)); border-color:var(--hairline); box-shadow:inset 0 1px #ffffff03;
 }
 :root[data-theme=dark] .editor-workspace > aside :is(.border-b,.border-t,.border-r,.border-l) {border-color:var(--hairline)}
 :root[data-theme=dark] .editor-settings :is([data-brand=x],[data-brand=tiktok],[data-brand=twitter],[aria-label="Snapchat story"]) svg {color:#f5f8ff!important}
@@ -33,7 +35,7 @@
 :root[data-theme=dark] .editor-settings [data-brand=teams] svg {color:#a8abff}
 :root[data-theme=dark] .editor-settings [data-brand=discord] svg {color:#838dff}
 :root[data-theme=dark] .editor-settings :is([data-brand=grok],[data-brand=chatgpt]) img {filter:invert(1)}
-:root[data-theme=dark] .app-shell .editor-settings :is(.text-sky-600,.text-blue-600,.text-emerald-600,.text-purple-600) {color:#94c4ff}
+:root[data-theme=dark] .app-shell .editor-settings :is(.text-sky-600,.text-blue-600,.text-emerald-600,.text-purple-600) {color:var(--control-ink)}
 :root[data-theme=dark] .app-shell .editor-settings :is(.bg-white,.bg-background).border {border-color:var(--hairline)}
 .studio-tools .studio-select, .app-dialog .studio-select, .editor-settings button[role=combobox] {
   font-size:14px; line-height:20px; font-weight:500; border-radius:11px;
@@ -87,6 +89,9 @@
   color:hsl(var(--foreground));
   border-color:color-mix(in srgb,var(--brand) 80%,var(--control-ink));
 }
+:root[data-theme=dark] .editor-settings .app-choice[aria-pressed=false]:not(:hover) {
+  background:var(--wash);border-color:var(--hairline)
+}
 .editor-settings .app-choice:focus-visible {outline:2px solid var(--active-ink);outline-offset:1px}
 @media (hover:hover) {
   .editor-settings .app-choice:hover {border-color:var(--brand);box-shadow:0 3px 9px #10204010}
@@ -100,7 +105,7 @@
   .editor-settings .app-choice[data-wide] {font-size:12px;gap:5px}
   .app-choice[data-wide] .app-mark {width:21px;height:21px}
 }
-.editor-workspace .editor-settings .message-actions button:focus-visible {outline:2px solid #609afe99;outline-offset:1px}
+.editor-workspace .editor-settings .message-actions button:focus-visible {outline:2px solid var(--control-focus,#609afe99);outline-offset:1px}
 .editor-workspace .editor-settings .message-actions button:focus:not(:focus-visible) {outline:none}
 .editor-workspace .editor-settings .message-composer button {height:38px;width:38px;border-radius:10px}
 @container (max-width:320px) {
@@ -110,8 +115,8 @@
 }
 :root[data-theme=dark] .app-shell .editor-settings .network-tabs [data-brand=facebook] svg,
 :root[data-theme=dark] .app-shell .editor-settings .network-tabs [data-brand=linkedin] svg {color:#65adff!important}
-:root[data-theme=dark] .editor-workspace .editor-settings > .shrink-0 button:hover {background:#243349;color:#dbeafe}
-:root[data-theme=dark] .app-dialog.studio-modal {background:linear-gradient(145deg,#303c53af,#121927d9),#181f2dc4;backdrop-filter:blur(30px) saturate(155%)}
+:root[data-theme=dark] .editor-workspace .editor-settings > .shrink-0 button:hover {background:hsl(var(--accent));color:var(--active-ink)}
+:root[data-theme=dark] .app-dialog.studio-modal {background:var(--glass);backdrop-filter:blur(30px) grayscale(1)}
 :root .studio-modal [role=heading] {text-align:left}
 .studio-modal button[role=combobox] {font-weight:500}
 :root .studio-modal .field-title {line-height:20px}
@@ -155,13 +160,13 @@
 .studio-modal [role=heading],.studio-modal h2 {font-size:18px;letter-spacing:-.025em}
 .studio-modal :is(input,textarea,button:not([role=switch])) {border-radius:11px}
 .studio-modal :is(input,textarea):focus-visible,.editor-settings :is(input,textarea,button[role=combobox]):focus-visible,.studio-select:focus-visible {
-  outline:2px solid #70aaff90; outline-offset:1px; box-shadow:none
+  outline:2px solid var(--control-focus,#70aaff90); outline-offset:1px; box-shadow:none
 }
 .design-swatch {display:grid;gap:7px;text-transform:capitalize;padding:5px 5px 8px;background:var(--wash);border:1px solid var(--hairline);font-size:12px;font-weight:500}
 .design-swatch > span {height:48px;border-radius:8px;position:relative;display:grid;place-items:center;color:#192038;box-shadow:inset 0 0 0 1px #1113}
-.design-swatch:hover {border-color:#82a4d3}
-.design-swatch[aria-pressed=true] {background:var(--active-fill);color:var(--active-ink);border-color:#75aaff}
-.swatch-check {position:absolute;right:4px;top:4px;padding:2px;background:#122038;color:white;border-radius:50%}
+.design-swatch:hover {border-color:var(--control-focus,#82a4d3)}
+.design-swatch[aria-pressed=true] {background:var(--active-fill);color:var(--active-ink);border-color:var(--control-focus,#75aaff)}
+.swatch-check {position:absolute;right:4px;top:4px;padding:2px;background:var(--swatch-bg,#122038);color:white;border-radius:50%}
 .speed-picker {padding:3px;display:flex;background:var(--wash);border-radius:12px}
 .speed-picker button {font-size:12px;font-weight:500;min-width:42px;min-height:34px;color:var(--control-ink)}
 .speed-picker [aria-pressed=true] {background:var(--active-fill); color:var(--active-ink);box-shadow:0 1px 5px #0001}
@@ -177,7 +182,7 @@
 .network-editor .comment-card[data-reply=true] .comment-card {border-left:0;padding-left:0}
 .editor-workspace .network-editor textarea {line-height:1.5;min-height:88px;field-sizing:content}
 .upload-avatar {position:relative;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px dashed hsl(var(--input));border-radius:12px}
-.upload-avatar:hover,.upload-avatar:focus-within {background:var(--wash);border-color:#84a7d6}
+.upload-avatar:hover,.upload-avatar:focus-within {background:var(--wash);border-color:var(--control-focus,#84a7d6)}
 .comments-preview {background:white;color:#141414}
 .comments-preview[data-export-theme=dark] {background:#000;color:white}
 .comments-preview[data-feed=tiktok][data-export-theme=dark] {background:#121212}
@@ -212,7 +217,7 @@
 .editor-settings [aria-label="Choose story image"] {background:var(--wash);border:1px dashed var(--hairline)}
 .editor-settings [aria-label="Choose story image"]:hover {border-color:var(--active-ink)}
 :root .app-dialog.export-dialog button {border-radius:12px}
-:root .app-dialog.export-dialog [role=radio][aria-checked=true] {background:var(--active-fill);color:var(--active-ink);border-color:#76a8f1}
+:root .app-dialog.export-dialog [role=radio][aria-checked=true] {background:var(--active-fill);color:var(--active-ink);border-color:var(--control-focus,#76a8f1)}
 :root .app-dialog.export-dialog [role=radio][aria-checked=true] span {color:inherit}
 @media(max-width:380px){
   .editor-settings .participant-options button {flex-direction:column;gap:3px;min-height:50px;font-size:11px}
@@ -225,7 +230,7 @@
 }
 
 .editor-settings .call-settings label[for="call-blur"] {font-size:12px}
-.export-dialog input[type=checkbox] {width:18px;height:18px;accent-color:#5386cb}
+.export-dialog input[type=checkbox] {width:18px;height:18px;accent-color:var(--control-focus,#5386cb)}
 
 
 .editor-settings .network-tabs {

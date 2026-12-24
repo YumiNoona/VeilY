@@ -36,8 +36,8 @@ export function EditMessageModal({ isOpen, onClose, onSave, initialText }: EditM
             <DialogContent className="studio-modal sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-[17px] font-semibold">
-                        <div className="p-1.5 rounded-full bg-blue-500/10">
-                            <Edit2 className="w-4 h-4 text-blue-400" />
+                        <div className="p-1.5 rounded-full bg-primary/10">
+                            <Edit2 className="w-4 h-4 text-primary" />
                         </div>
                         Edit message
                     </DialogTitle>

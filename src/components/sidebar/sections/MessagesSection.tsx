@@ -231,7 +231,7 @@ export function MessagesSection({
                                 onClick={() => setIsOwnMessage(false)}
                                 className={cn(
                                     "flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition-all uppercase tracking-wide",
-                                    !isOwnMessage ? "bg-[#1d2333] text-white shadow-md ring-1 ring-white/10" : "bg-secondary text-muted-foreground hover:bg-secondary/80"
+                                    !isOwnMessage ? "bg-primary text-primary-foreground shadow-md ring-1 ring-white/10" : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                                 )}
                             >
                                 Received
@@ -240,7 +240,7 @@ export function MessagesSection({
                                 onClick={() => setIsOwnMessage(true)}
                                 className={cn(
                                     "flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition-all uppercase tracking-wide",
-                                    isOwnMessage ? "bg-[#1d2333] text-white shadow-md ring-1 ring-white/10" : "bg-secondary text-muted-foreground hover:bg-secondary/80"
+                                    isOwnMessage ? "bg-primary text-primary-foreground shadow-md ring-1 ring-white/10" : "bg-secondary text-muted-foreground hover:bg-secondary/80"
                                 )}
                             >
                                 Sent
@@ -272,7 +272,7 @@ export function MessagesSection({
                                 placeholder="Duration (e.g. 0:45)"
                                 value={voiceDuration}
                                 onChange={(e) => setVoiceDuration(e.target.value)}
-                                className="min-w-0 flex-1 h-9 text-sm border-blue-400 focus:ring-blue-400"
+                                className="min-w-0 flex-1 h-9 text-sm border-ring focus:ring-ring"
                             />
                         ) : (
                             <Input
@@ -306,7 +306,7 @@ export function MessagesSection({
                                     size="icon"
                                     variant={isVoiceNote ? "default" : "outline"}
                                     onClick={() => setIsVoiceNote(!isVoiceNote)}
-                                    className={cn("h-9 w-9", isVoiceNote && "bg-blue-500 hover:bg-blue-600")}
+                                    className={cn("h-9 w-9", isVoiceNote && "bg-primary hover:bg-primary/90")}
                                     aria-label="Voice Note" aria-pressed={isVoiceNote}
                                 >
                                     <Mic className="w-4 h-4" />

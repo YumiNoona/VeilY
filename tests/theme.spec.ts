@@ -24,7 +24,7 @@ test('site theme persists independently from the mockup', async ({page})=>{
   const before=await download();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.preview-panel')).toHaveCSS('background-color','rgb(14, 19, 32)');
+  await expect(page.locator('.preview-panel')).toHaveCSS('background-color','rgb(9, 9, 9)');
   expect((await download()).equals(before)).toBe(true);
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-pressed','true');
@@ -56,6 +56,23 @@ test('randomize keeps the chosen platform and appearance',async({page})=>{
         await expect(preview).toHaveAttribute('data-export-theme',theme!);
         await expect.poll(()=>preview.evaluate(el=>Array.from(el.querySelectorAll('img')).every(img=>img.complete && img.naturalWidth>0))).toBe(true);
       }
+    }
+  }
+});
+
+test('dark studio surfaces stay neutral across editors', async ({page}) => {
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.setViewportSize({width:1440,height:900});
+  for (const route of Object.keys(editors)) {
+    await page.goto('/app'+route);
+    await expect(page.locator('[data-canvas]')).toBeVisible();
+    await expect(page.locator('.preview-panel')).toHaveCSS('background-color','rgb(9, 9, 9)');
+    await expect(page.locator('.editor-workspace > aside')).toHaveCSS('background-color','rgb(18, 18, 18)');
+    await expect(page.locator('.action-rail')).toHaveCSS('background-color','rgb(28, 28, 28)');
+    if (!route) {
+      await expect(page.locator('.editor-settings').getByText('Contacts',{exact:true})).toHaveCSS('color','rgb(184, 184, 184)');
+      await page.getByLabel('Open export options').click();
+      await expect(page.getByRole('dialog')).toHaveCSS('background-color',/^rgba?\(28, 28, 28(?:, 0\.96)?\)$/);
     }
   }
 });

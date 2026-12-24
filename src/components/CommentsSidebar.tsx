@@ -281,7 +281,7 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                             <PlatformIcon platform="x" className="w-4 h-4" />
                         </TabsTrigger>
                         <TabsTrigger value="youtube" aria-label="YouTube comments" title="YouTube" className="transition-colors">
-                            <Youtube className="w-4 h-4" />
+                            <PlatformIcon platform="youtube" className="size-5" />
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
@@ -338,15 +338,15 @@ export const CommentsSidebar: React.FC<CommentsSidebarProps> = ({
                                                         value={profile.handle}
                                                         onChange={(e) => updateProfile(profile.id, { handle: e.target.value })}
                                                         placeholder="Handle"
-                                                        className="h-10 text-sm font-medium min-w-[110px] flex-1 bg-background border-zinc-200"
+                                                        className="h-10 text-sm font-medium flex-[1_1_140px] bg-background border-zinc-200"
                                                     />
                                                     <div className="flex items-center gap-2 px-2 bg-background border border-zinc-200 rounded-lg h-10">
                                                         <Switch
-                                                            className="scale-75"
+                                                            aria-label="Verified profile"
                                                             checked={profile.verified}
                                                             onCheckedChange={(c) => updateProfile(profile.id, { verified: c })}
                                                         />
-                                                        <span className="text-xs font-medium text-muted-foreground">VERIFIED</span>
+                                                        <span className="text-xs font-medium text-muted-foreground">Verified</span>
                                                     </div>
                                                 </div>
                                             </div>

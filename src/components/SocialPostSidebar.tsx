@@ -357,7 +357,8 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
                                             <Button
                                                 variant="destructive"
                                                 size="icon"
-                                                className="absolute -top-2 -right-2 w-6 h-6 rounded-full"
+                                                aria-label="Remove post image"
+                                                className="absolute top-1 right-1 w-8 h-8 rounded-full"
                                                 onClick={() => setContent({ image: null })}
                                             >
                                                 <X className="w-3 h-3" />

@@ -162,3 +162,26 @@
 [data-device=desktop] [data-platform=line]:not(.dark) [data-chat-scroll] div.bg-white { background:#f2f3f5; }
 [data-device=ios] [data-platform=whatsapp] .app-conversation > div > div:first-child svg { color:currentColor; stroke-width:1.7; }
 [data-device=ios] [data-platform=whatsapp].dark .app-conversation > div > div:first-child button { color:white; }
+
+.editor-settings { container-type:inline-size; }
+.editor-settings .app-choice {
+  display:flex; justify-content:center; align-items:center; min-height:40px; gap:7px;
+  padding:6px; border:1px solid #dce4ee; border-radius:10px; color:#25354b;
+  font-size:13px; font-weight:500; background:white; transition:background .15s,border-color .15s;
+}
+.editor-settings .app-choice:hover { background:#f8fafc; border-color:#afbdd0; }
+.editor-settings .app-choice[aria-pressed=true] { border-color:#34445c; background:#eef2f7; color:#0f172a; }
+.editor-settings .app-choice svg { width:17px; height:17px; }
+.editor-settings .call-settings label { font-size:13px; font-weight:500; }
+.editor-settings .call-settings button:not([role=switch]) { min-height:38px; border-radius:9px; }
+@container (min-width:388px) {
+  .app-picker { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .app-picker .app-choice:last-child { grid-column:span 3; }
+}
+@container (max-width:370px) {
+  .call-settings > .grid:first-child,
+  .call-settings > .grid:has(#call-names) { grid-template-columns:1fr; }
+  .call-settings > .grid > .col-span-2 { grid-column:auto; }
+  .participant-options { display:flex; flex-wrap:wrap; gap:12px; }
+  .participant-options > div { margin-left:0; }
+}

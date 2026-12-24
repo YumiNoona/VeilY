@@ -31,6 +31,7 @@ export function EditorWorkspace({ sidebar, children, studio, concept, ...control
       if (document.fullscreenEnabled) void document.documentElement.requestFullscreen().catch(() => {});
     }
   };
+  const { undo, redo } = studio;
   useEffect(() => {
     const changed = () => { if (!document.fullscreenElement) expand(false); };
     const shortcut = (e: KeyboardEvent) => {
@@ -38,8 +39,8 @@ export function EditorWorkspace({ sidebar, children, studio, concept, ...control
       if (e.key === 'Escape') expand(false);
       if (!(e.metaKey || e.ctrlKey) || !['y','z'].includes(e.key.toLowerCase())) return;
       e.preventDefault();
-      if (e.shiftKey || e.key.toLowerCase() === 'y') studio.redo();
-      else studio.undo();
+      if (e.shiftKey || e.key.toLowerCase() === 'y') redo();
+      else undo();
     };
     window.addEventListener('keydown', shortcut);
     document.addEventListener('fullscreenchange', changed);
@@ -47,7 +48,7 @@ export function EditorWorkspace({ sidebar, children, studio, concept, ...control
       window.removeEventListener('keydown', shortcut);
       document.removeEventListener('fullscreenchange', changed);
     };
-  }, [studio.undo, studio.redo]);
+  }, [undo, redo]);
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | null>(null);

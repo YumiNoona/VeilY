@@ -32,9 +32,9 @@ No account is required for the editor. Most work stays in the browser or desktop
 
 ## Editing and saving
 
-Use the device selector above the preview to change layouts. On a phone, switch between Edit and Preview. Open Design for a frame, gradient, custom background or transparent margins. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
+Choose iOS, Android or Desktop beside Design in the left panel. The right toolbar contains undo, redo, zoom, fit, fullscreen, playback where supported, copy and export. On a phone, switch between Edit and Preview. Open Design for a frame, gradient, custom background or transparent margins. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
 
-Undo and redo keep up to 50 changes per editor for the current session. Use Ctrl or Command with Z and Shift+Z outside text fields. Projects saves named copies. Opening one replaces the working draft and can be undone. Each editor also restores its latest autosave, including uploaded media, from IndexedDB in the same browser profile. Wait for “Saved locally” before closing. Clearing site data removes these drafts and named copies. Redacting content in the preview does not redact the stored source.
+Undo and redo keep up to 50 changes per editor for the current session. Use Ctrl or Command with Z and Shift+Z outside text fields. Switching between editors keeps your changes in memory. Reloading or closing the tab clears the session. Export before leaving. In AI Chat, type a model name in the left panel or edit the label directly in the preview. Each provider remembers its own label during the session.
 
 Device previews are approximations. iMessage and FaceTime on Android are marked as concepts. A preview can differ by app build, rollout, system font, language or theme.
 
@@ -81,7 +81,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-The suite checks mobile editing and PNG downloads across all seven editors, chat layouts, email redaction and export controls. Clipboard permission automation runs in Chromium only.
+The suite checks mobile editing, chat layouts, email redaction and export controls. It downloads a Standard PNG for 41 editor variants in three device modes in Chromium and WebKit, checking the file signature, dimensions and minimum size. Clipboard permission automation runs in Chromium only.
 
 ### Desktop app
 

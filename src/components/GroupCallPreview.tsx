@@ -326,11 +326,7 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
                 </> : <>
                 {isMobile && <BackIcon className="h-5 w-5 shrink-0" />}
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                    {platform === 'whatsapp' || platform === 'discord'
-                        ? <PlatformIcon platform={platform} className="h-[18px] w-[18px]" />
-                        : platform === 'meet'
-                            ? <span className="grid h-[18px] w-[18px] grid-cols-2 overflow-hidden rounded"><span className="bg-[#4285f4]" /><span className="bg-[#34a853]" /><span className="bg-[#fbbc04]" /><span className="bg-[#ea4335]" /></span>
-                            : <Video className={cn("h-[18px] w-[18px]", platform === 'zoom' ? "text-[#2d8cff]" : "text-[#34c759]")} />}
+                    <PlatformIcon platform={platform} className="size-5" />
                 </div>
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">

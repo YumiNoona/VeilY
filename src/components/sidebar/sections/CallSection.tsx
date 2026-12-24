@@ -89,10 +89,10 @@ export function CallSection({
             </AccordionTrigger>
             <AccordionContent className="px-3 pb-3 pt-1 space-y-4">
                 {/* Call Settings */}
-                <div className="space-y-3 pb-3 border-b border-border/50">
+                <div className="call-settings space-y-3 pb-3 border-b border-border/50">
                     <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="call-title" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Call title</Label>
+                            <Label htmlFor="call-title" className="text-xs font-medium text-muted-foreground">Call title</Label>
                             <Input
                                 id="call-title"
                                 value={state.title}
@@ -102,7 +102,7 @@ export function CallSection({
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="meeting-code" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Meeting code</Label>
+                            <Label htmlFor="meeting-code" className="text-xs font-medium text-muted-foreground">Meeting code</Label>
                             <Input
                                 id="meeting-code"
                                 value={state.meetingCode}
@@ -255,7 +255,7 @@ export function CallSection({
                                     <Trash2 className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="participant-options grid grid-cols-3 gap-2">
                                 <div className="flex items-center space-x-2">
                                     <Checkbox 
                                         id={`mute-${p.id}`} 

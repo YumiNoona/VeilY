@@ -26,7 +26,7 @@ for (const [route, apps] of Object.entries(editors)) {
         const role = ['','/ai-chat','/group-call'].includes(route) ? 'button' : 'tab';
         const control = sidebar.getByRole(role,{name:app,exact:true});
         await control.click();
-        if (role === 'tab') await expect(control).toHaveAttribute('aria-selected','true');
+        await expect(control).toHaveAttribute(role === 'tab' ? 'aria-selected' : 'aria-pressed','true');
         if (route === '/ai-chat') {
           await page.getByLabel('Model name',{exact:true}).fill(app + ' Studio');
           await expect(canvas.locator('[data-model-label]')).toContainText(app + ' Studio');

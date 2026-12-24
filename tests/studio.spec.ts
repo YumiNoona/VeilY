@@ -118,3 +118,21 @@ test('iOS call header, concept label and desktop inbox', async ({page}) => {
   const png = await readFile(await (await file).path());
   expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1112,692]);
 });
+
+test('edit model labels inline and retain a label per provider', async ({page}) => {
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto('/app/ai-chat');
+  const name = page.getByLabel('Model name',{exact:true});
+  const header = page.locator('[data-model-label]');
+  for (const provider of ['Claude','ChatGPT','Grok','Gemini']) {
+    await page.locator('.editor-settings').getByRole('button',{name:provider,exact:true}).click();
+    await header.getByRole('button').click();
+    await header.locator('input').fill(provider + ' Preview');
+    await header.locator('input').press('Enter');
+    await expect(name).toHaveValue(provider + ' Preview');
+  }
+  await page.locator('.editor-settings').getByRole('button',{name:'Claude',exact:true}).click();
+  await expect(header).toContainText('Claude Preview');
+  await page.getByLabel('Preview device').selectOption('android');
+  await expect(header).toContainText('Claude Preview');
+});

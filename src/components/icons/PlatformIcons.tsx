@@ -12,6 +12,34 @@ export const PlatformIcon = ({ platform, className, style }: PlatformIconProps) 
   const iconClass = cn("w-4 h-4", className);
 
   switch (platform) {
+    case 'meet':
+      return <svg className={iconClass} style={style} viewBox="0 0 24 24" aria-hidden>
+        <path fill="#00832d" d="M14 10 22 4q2-1 2 1v14q0 2-2 1l-8-6Z"/>
+        <path fill="#00ac47" d="M4 17h9v-5l5 4v3q0 3-3 3H5Z"/>
+        <path fill="#ffba00" d="M5 2h10q3 0 3 3v3l-5 4V7H5Z"/>
+        <path fill="#ea4335" d="M0 7 5 2v5Z"/>
+        <path fill="#2684fc" d="M0 7h5v10H0Z"/>
+        <path fill="#0066da" d="M0 17h5v5H3q-3 0-3-3Z"/>
+      </svg>;
+    case 'facetime':
+    case 'zoom':
+      return <svg className={iconClass} style={style} viewBox="0 0 24 24" aria-hidden>
+        <rect width="24" height="24" rx={platform === 'zoom' ? 12 : 6} fill={platform === 'zoom' ? '#2d8cff' : '#34c759'}/>
+        <path fill="white" d="M4 7h9a2 2 0 0 1 2 2v8H6a2 2 0 0 1-2-2Zm12 3 4-3v10l-4-3Z"/>
+      </svg>;
+    case 'outlook':
+      return <svg className={iconClass} style={style} viewBox="0 0 24 24" aria-hidden>
+        <rect x="5" y="2" width="17" height="19" rx="2" fill="#0078d4"/>
+        <path fill="#50b6f5" d="m5 10 10 6 9-6v10H5Z"/>
+        <path fill="#1684d6" d="m5 10 19 11H5Z"/>
+        <rect y="6" width="13" height="13" rx="1.5" fill="#0755a0"/>
+        <ellipse cx="6.5" cy="12.5" rx="3" ry="3.7" fill="none" stroke="white" strokeWidth="1.5"/>
+      </svg>;
+    case 'youtube':
+      return <svg className={iconClass} style={style} viewBox="0 0 24 24" aria-hidden>
+        <rect y="4" width="24" height="16" rx="5" fill="#f03"/>
+        <path fill="white" d="M10 8v8l7-4Z"/>
+      </svg>;
     case 'discord':
       return (
         <svg className={iconClass} style={style} viewBox="0 0 24 24" fill="currentColor">

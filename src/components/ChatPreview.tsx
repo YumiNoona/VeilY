@@ -1,3 +1,5 @@
+import { AILogo } from './platforms/AIIdentity';
+import { isAIPlatform } from '@/lib/ai-models';
 import { DesktopInbox } from './platforms/DesktopInbox';
 import { PlatformIcon } from './icons/PlatformIcons';
 import type { Design } from '@/hooks/useEditorDraft';
@@ -147,9 +149,9 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
             <div className="app-conversation min-w-0 flex-1"><PlatformChat {...chatProps} /></div>
           </div>
           {showStatusBar && <div className={cn("flex h-4 shrink-0 items-center justify-center", appearance.darkMode ? "bg-black" : "bg-white")}><span className={cn("h-1 rounded-full", design.device === "ios" ? "w-32" : "w-24", appearance.darkMode ? "bg-white" : "bg-black")}/></div>}
-          {isTyping && aiModel && <div className="absolute bottom-24 left-6 animate-pulse rounded-full bg-zinc-500/15 px-3 py-2 text-xs text-zinc-500">Thinking…</div>}
+          {isTyping && isAIPlatform(platform) && <div className="absolute bottom-24 left-6 animate-pulse rounded-full bg-zinc-500/15 px-3 py-2 text-xs text-zinc-500">Thinking…</div>}
           {isAnimating && design.notify && last && !last.isOwn && <div key={last.id} className="mock-notification absolute z-30 flex items-center gap-3 rounded-2xl bg-zinc-100/95 p-3 text-sm text-zinc-950 shadow-lg">
-            {aiModel ? <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-black text-lg text-white">✦</span> : <PlatformIcon platform={platform} className="h-8 w-8 shrink-0"/>}<div className="min-w-0 flex-1"><div className="flex gap-2"><strong className="flex-1 truncate">{sender?.name}</strong><small>now</small></div><div className="truncate">{last.text || (last.isVoiceNote ? "Voice message" : "Photo")}</div></div>
+            {isAIPlatform(platform) ? <AILogo provider={platform} size={32}/> : <PlatformIcon platform={platform} className="h-8 w-8 shrink-0"/>}<div className="min-w-0 flex-1"><div className="flex gap-2"><strong className="flex-1 truncate">{sender?.name}</strong><small>now</small></div><div className="truncate">{last.text || (last.isVoiceNote ? "Voice message" : "Photo")}</div></div>
           </div>}
           <Watermark isDark={appearance.darkMode} />
         </div>

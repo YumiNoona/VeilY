@@ -1,3 +1,4 @@
+import { PlatformIcon } from './icons/PlatformIcons';
 import React from 'react';
 import { Plus, Trash2, ChevronDown, ChevronRight, RotateCcw, Wand2, FileText, Users, MessageCircle, Mail, Sparkles } from 'lucide-react';
 import { useEmailState } from '@/hooks/useEmailState';
@@ -193,7 +194,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                             </svg>
                         </TabsTrigger>
                         <TabsTrigger value="outlook" aria-label="Outlook" title="Outlook">
-                            <svg viewBox="0 0 24 24" className="w-4 h-4"><path fill="#0078D4" d="M22 4H2C.9 4 0 4.9 0 6v12c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM2 6h20v.5L12 13 2 6.5V6zm0 12V8.5L12 15l10-6.5V18H2z"/></svg>
+                            <PlatformIcon platform="outlook" className="size-5"/>
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>

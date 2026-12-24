@@ -24,7 +24,7 @@ export function InstagramChat({ messages, people, activePerson, chatType, appear
   return (
     <div className={cn("flex flex-col h-full font-instagram", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-3 py-2 flex items-center shadow-sm z-10", bgColor)}>
-        <button className="p-1"><BackIcon className={cn("w-6 h-6", textColor)} /></button>
+        <span data-mock-control className="p-1"><BackIcon className={cn("w-6 h-6", textColor)} /></span>
         <div className="ml-2 flex items-center gap-3 flex-1">
           {displayPerson?.avatar ? (
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888] p-[2px]">

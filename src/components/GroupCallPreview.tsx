@@ -8,7 +8,6 @@ import {
     MonitorUp, MoreVertical, Phone, Settings, ShieldCheck, SignalHigh, SignalLow,
     Smile, UserPlus, Users, Video, VideoOff, Volume2, Hand, LayoutDashboard,
 } from "lucide-react";
-import { Watermark } from "@/components/Watermark";
 import { PlatformIcon } from "@/components/icons/PlatformIcons";
 
 interface GroupCallPreviewProps {
@@ -408,7 +407,6 @@ export function GroupCallPreview({ state, deviceView, appearance }: GroupCallPre
                 {platform === 'meet' && !isMobile && <div className="flex items-center gap-3 text-white/70"><Info className="h-4 w-4" /><Users className="h-4 w-4" /><MessageCircle className="h-4 w-4" /><LayoutDashboard className="h-4 w-4" /></div>}
             </div>
 
-            <Watermark isDark />
         </div>
     );
 }

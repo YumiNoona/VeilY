@@ -1,3 +1,4 @@
+import { dismissSupport } from './support';
 import { chooseDevice, editors, waitForPreviewAssets } from './editors.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -39,7 +40,7 @@ async function compare(page: Page, video: boolean, app: string, device: string) 
   expect(await file.failure()).toBeNull();
   const bytes = await readFile(await file.path());
   if (video) await file.saveAs(test.info().outputPath(file.suggestedFilename()));
-  await expect(modal).toBeHidden();
+  await dismissSupport(page);
 
   // Paint the same preview at native size without editor zoom or modal overlays.
   await page.setViewportSize({width:Math.max(1366,width),height:Math.max(900,height)});

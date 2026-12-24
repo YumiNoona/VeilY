@@ -63,9 +63,9 @@ export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
                                 <Globe className="w-3 h-3" />
                             </div>
                         </div>
-                        <button className={cn("rounded-full p-2 transition-colors", isDark ? "hover:bg-zinc-700" : "hover:bg-gray-100")}>
+                        <span data-mock-control className={cn("rounded-full p-2 transition-colors", isDark ? "hover:bg-zinc-700" : "hover:bg-gray-100")}>
                             <MoreHorizontal className={cn("h-5 w-5", isDark ? "text-gray-400" : "text-gray-500")} />
-                        </button>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -118,8 +118,8 @@ export const FacebookPost: React.FC<FacebookPostProps> = ({ state }) => {
 };
 
 const ActionButton = ({ icon: Icon, label, isDark }: { icon: React.ElementType, label: string, isDark: boolean }) => (
-    <button className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-md px-1 py-2 text-[14px] font-semibold transition-colors", isDark ? "text-gray-300 hover:bg-zinc-700" : "text-gray-600 hover:bg-gray-100")}>
+    <span data-mock-control className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-md px-1 py-2 text-[14px] font-semibold transition-colors", isDark ? "text-gray-300 hover:bg-zinc-700" : "text-gray-600 hover:bg-gray-100")}>
         <Icon className="w-5 h-5" />
         <span>{label}</span>
-    </button>
+    </span>
 );

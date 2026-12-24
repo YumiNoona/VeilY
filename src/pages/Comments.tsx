@@ -4,7 +4,7 @@ import { CommentsSidebar } from '@/components/CommentsSidebar';
 import { CommentsPreview, CommentsPreviewRef } from '@/components/CommentsPreview';
 import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { DeviceView } from '@/types/chat';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { DownloadModal } from '@/components/modals/DownloadModal';
 
 const Comments = () => {
@@ -24,7 +24,7 @@ const Comments = () => {
         randomizeState,
     } = useCommentState();
 
-    const { setDownloadModalOpen } = useAuth();
+    const { setDownloadModalOpen } = useStudio();
 
     // Set document title
     useEffect(() => {

@@ -1,3 +1,4 @@
+import { getAvatarUrl } from '@/lib/avatar-utils';
 import { DeviceStatusBar } from "./DeviceStatusBar";
 import { useDevice } from './StudioCanvas';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -5,7 +6,6 @@ import React, { useRef } from 'react';
 import { useStoriesState } from '@/hooks/useStoriesState';
 import { cn } from '@/lib/utils';
 import { Image as ImageIcon, X, MoreHorizontal, Signal, Wifi } from 'lucide-react';
-import { Watermark } from '@/components/Watermark';
 import { VerifiedBadge } from '@/components/icons/VerifiedBadge';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 import { toast } from 'sonner';
@@ -44,36 +44,7 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
         }
     };
 
-    const getAvatarContainer = () => {
-        if (isSnap) {
-            return (
-                <div className="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center border-2 border-white">
-                    <span className="text-black text-[13px] font-bold">{state.username[0]?.toUpperCase()}</span>
-                </div>
-            );
-        }
-        if (isWhatsapp) {
-            return (
-                <div className="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center border-2 border-white shadow-sm">
-                    <span className="text-white text-[13px] font-bold">{state.username[0]?.toUpperCase()}</span>
-                </div>
-            );
-        }
-        if (isMessenger) {
-            return (
-                <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center border-2 border-white/20">
-                    <span className="text-white text-[13px] font-bold">{state.username[0]?.toUpperCase()}</span>
-                </div>
-            );
-        }
-        return (
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 p-[2px]">
-                <div className="w-full h-full rounded-full bg-gray-900 flex items-center justify-center">
-                    <span className="text-white text-[11px] font-bold">{state.username[0]?.toUpperCase()}</span>
-                </div>
-            </div>
-        );
-    };
+    const avatar = getAvatarUrl(state.username.replace(/[._]/g, ' '));
 
     return (
         <div className={cn("w-[375px] h-[812px] overflow-hidden bg-black relative select-none group/frame text-white font-sans", device !== "desktop" && state.appearance.showDeviceFrame && "rounded-[40px] border-[8px] border-black")}>
@@ -107,7 +78,9 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
 
                 <div style={{ top: device !== "desktop" && state.appearance.showDeviceStatusBar ? 44 : 24 }} className="absolute left-0 right-0 z-40 flex items-center justify-between px-3">
                     <div className="flex min-w-0 items-center gap-2">
-                        {getAvatarContainer()}
+                        <div className={cn("h-9 w-9 shrink-0 rounded-full p-[2px]", isSnap ? "bg-yellow-400" : isWhatsapp ? "bg-emerald-400" : isMessenger ? "bg-blue-500" : "bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400")}>
+                            <img src={avatar} alt="" className="h-full w-full rounded-full object-cover ring-1 ring-black/40"/>
+                        </div>
                         <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-1">
                                 <span className="truncate text-white text-[13px] font-semibold tracking-tight">{state.username}</span>
@@ -134,7 +107,6 @@ const StoryFrame: React.FC<{ state: StoriesState; onSlideChange?: (index: number
                 </div>
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/40" />
-                <Watermark isDark={true} />
 
                 <div className="absolute bottom-6 left-0 right-0 z-40 px-4 flex flex-col items-center gap-2">
                     {(isWhatsapp || isMessenger) && (

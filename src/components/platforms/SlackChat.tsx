@@ -75,16 +75,16 @@ export function SlackChat({ deviceView, messages, people, activePerson, chatType
       </div> : <div className={cn("p-4", bgColor)}>
         <div className={cn("border rounded-xl shadow-sm", inputBorder)}>
           <div className={cn("flex items-center gap-1 p-1 bg-gray-50/50 rounded-t-xl border-b", borderColor)}>
-            <button className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="font-bold text-xs serif">B</span></button>
-            <button className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="italic text-xs serif">I</span></button>
-            <button className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="line-through text-xs serif">S</span></button>
+            <span data-mock-control className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="font-bold text-xs serif">B</span></span>
+            <span data-mock-control className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="italic text-xs serif">I</span></span>
+            <span data-mock-control className={cn("p-1.5 rounded hover:bg-gray-200", subtextColor)}><span className="line-through text-xs serif">S</span></span>
           </div>
           <div className="px-3 py-2">
             <input type="text" placeholder={`Message ${chatType === 'group' ? '#general' : displayPerson?.name}`} className={cn("w-full bg-transparent outline-none text-[15px]", textColor)} readOnly />
           </div>
           <div className={cn("flex items-center justify-between px-2 py-1.5 rounded-b-xl")}>
-            <div className="flex gap-1"><button className={cn("p-1.5", subtextColor)}><Plus className="w-4 h-4" /></button></div>
-            <button className="p-1.5 rounded bg-[#007a5a]"><Send className="w-3 h-3 text-white" /></button>
+            <div className="flex gap-1"><span data-mock-control className={cn("p-1.5", subtextColor)}><Plus className="w-4 h-4" /></span></div>
+            <span data-mock-control className="p-1.5 rounded bg-[#007a5a]"><Send className="w-3 h-3 text-white" /></span>
           </div>
         </div>
       </div>}

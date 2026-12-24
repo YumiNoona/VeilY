@@ -6,7 +6,7 @@
 
 Build fictional conversations, product demos and social posts in a browser or the desktop app. Choose an app, write both sides and export a screenshot or recording.
 
-[Open the editor](https://veily.venusapp.in/app) · [Watch the 37-second tour](./promotion/tour.mp4) · [Download the desktop app](https://github.com/YumiNoona/VeilY/releases/latest)
+[Open the editor](https://veily.venusapp.in/app) · [Watch the 45-second tour](./public/tour.mp4) · [Download the desktop app](https://github.com/YumiNoona/VeilY/releases/latest)
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
@@ -17,17 +17,17 @@ Build fictional conversations, product demos and social posts in a browser or th
 
 </div>
 
-[![Veily in dark mode showing a LinkedIn post preview and the controls for editing its author, caption and media](./promotion/studio.png)](./promotion/tour.mp4)
+[![Veily in dark mode showing a LinkedIn post preview and the controls for editing its author, caption and media](./promotion/studio.webp)](./public/tour.mp4)
 
 ## Made with Veily
 
 <p align="center">
-  <a href="./promotion/goa.mp4"><img src="./promotion/goa.gif" width="30%" alt="A fictional Goa trip group chat plays one message at a time"></a>
-  <a href="./promotion/finale.png"><img src="./promotion/finale.png" width="25%" alt="A couple argues about watching the finale alone"></a>
-  <a href="./promotion/mars.png"><img src="./promotion/mars.png" width="40%" alt="A parody post about the baggage allowance on Mars flights"></a>
+  <a href="./promotion/goa.mp4"><img src="./promotion/goa-playback.webp" width="30%" alt="A fictional Goa trip group chat plays one message at a time"></a>
+  <a href="./promotion/finale.webp"><img src="./promotion/finale.webp" width="25%" alt="A couple argues about watching the finale alone"></a>
+  <a href="./promotion/mars.webp"><img src="./promotion/mars.webp" width="40%" alt="A parody post about the baggage allowance on Mars flights"></a>
 </p>
 
-[Play the Goa chat](./promotion/goa.mp4) · [Download the still](./promotion/goa.png) · [Browse the launch kit](./promotion/README.md)
+[Play the Goa chat](./promotion/goa.mp4) · [Download the still](./promotion/goa.webp) · [Browse the launch kit](./promotion/README.md)
 
 These examples are fictional. Label parody clearly and use names, images and conversations you have permission to share.
 
@@ -161,8 +161,15 @@ Veily/
 └── vite.config.ts
 ```
 
+## Media in v5.0
+
+The [45-second silent walkthrough](./public/tour.mp4) loads when you open the demo. The [iOS example](./public/messages.webp) comes from the editor. The editor uses local WebP photos, so story slides and avatars also work without a connection. Four full-resolution avatar originals are kept in [assets/avatars](./assets/avatars) outside the production bundle.
+
+See [photo credits](./assets/README.md) for the stock photo sources. The app icons and trademarks belong to their respective owners.
+
 ## Export notes
 
+- A dismissible support panel opens after the browser starts a download or Windows saves the file. It never blocks the export.
 - Image export creates a PNG of the active preview and design. Batch export packages Standard, HD and 4K PNGs of that preview into a ZIP. Transparent margins preserve opaque app content. Large canvases are limited to 16 million pixels.
 - Video export uses WebM or MP4 depending on browser support. When WebCodecs supports VP8, the encoder uses explicit frame timestamps for static scenes, live playback and pre-rendered scrolls. [Mediabunny](https://github.com/Vanilagy/mediabunny) loads on demand for these exports.
 - Video uses the mockup theme to fill transparent areas. Use PNG to keep transparent pixels.

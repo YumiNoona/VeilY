@@ -4,11 +4,11 @@ Start with [LinkedIn](LinkedIn.md) for the product walkthrough or [Reddit](Reddi
 
 | Asset | What it shows |
 | --- | --- |
-| [Editor tour · MP4](tour.mp4) | A silent screen recording through all seven editors, theme and device switches, and export options |
-| [Studio · PNG](studio.png) | Desktop editor in dark mode with a light LinkedIn mockup |
-| [Goa · MP4](goa.mp4) · [PNG](goa.png) · [GIF](goa.gif) | Hinglish group chat with typing indicators and a reaction. The MP4 is vertical, 1080 × 1920 |
-| [Six minutes · PNG](finale.png) | A couple argue about watching a series finale alone |
-| [Mars · PNG](mars.png) | An imaginary baggage policy and a traveller’s reply. The quote and metrics are invented |
+| [Editor tour · MP4](../public/tour.mp4) | A silent screen recording through all seven editors, theme and device switches, and export options |
+| [Studio · WebP](studio.webp) | Desktop editor in dark mode with a light LinkedIn mockup |
+| [Goa · MP4](goa.mp4) · [WebP](goa.webp) · [Animated WebP](goa-playback.webp) | Hinglish group chat with typing indicators and a reaction. The MP4 is vertical, 1080 × 1920 |
+| [Six minutes · WebP](finale.webp) | A couple argue about watching a series finale alone |
+| [Mars · WebP](mars.webp) | An imaginary baggage policy and a traveller’s reply. The quote and metrics are invented |
 
 ## Suggested alt text
 

@@ -19,7 +19,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Dev', isOnline: true },
-      { id: 'ai', name: 'ChatGPT', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'ChatGPT', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "write me a react hook for localstorage that doesn't break with SSR", senderId: 'me', timestamp: new Date(Date.now() - 120000), isOwn: true },
@@ -34,7 +34,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Writer', isOnline: true },
-      { id: 'ai', name: 'ChatGPT', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'ChatGPT', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "give me a world-building idea for a planet with two suns and no water", senderId: 'me', timestamp: new Date(Date.now() - 300000), isOwn: true },
@@ -49,7 +49,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
        { id: 'me', name: 'Researcher', isOnline: true },
-       { id: 'ai', name: 'Claude', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+       { id: 'ai', name: 'Claude', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
        { id: 'm1', text: "can u summarize this 50 page PDF on climate tech trends", senderId: 'me', timestamp: new Date(Date.now() - 600000), isOwn: true },
@@ -64,7 +64,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Philomath', isOnline: true },
-      { id: 'ai', name: 'Claude', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Claude', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "what even is consciousness now that AI can generate thought", senderId: 'me', timestamp: new Date(Date.now() - 900000), isOwn: true },
@@ -79,7 +79,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Traveling Leo', isOnline: true },
-      { id: 'ai', name: 'Gemini', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Gemini', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "best 5 ramen spots in tokyo that locals actually go to not tourist traps", senderId: 'me', timestamp: new Date(Date.now() - 600000), isOwn: true },
@@ -94,7 +94,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'X-User', isOnline: true },
-      { id: 'ai', name: 'Grok', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Grok', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "what's the meaning of life", senderId: 'me', timestamp: new Date(Date.now() - 300000), isOwn: true },
@@ -109,7 +109,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Manager', isOnline: true },
-      { id: 'ai', name: 'Gemini', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Gemini', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "draft a Q3 summary for the stakeholders pls", senderId: 'me', timestamp: new Date(Date.now() - 120000), isOwn: true },
@@ -124,7 +124,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Engineer', isOnline: true },
-      { id: 'ai', name: 'ChatGPT', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'ChatGPT', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "my Next.js app is throwing 'Rendered more hooks than during the previous render' and i can't find where the conditional hook is", senderId: 'me', timestamp: new Date(Date.now() - 600000), isOwn: true },
@@ -141,7 +141,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Poet', isOnline: true },
-      { id: 'ai', name: 'Claude', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Claude', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "i need a short story opening where a lighthouse keeper finds a message in a bottle that was written tomorrow", senderId: 'me', timestamp: new Date(Date.now() - 900000), isOwn: true },
@@ -158,7 +158,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Grad Student', isOnline: true },
-      { id: 'ai', name: 'Gemini', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Gemini', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "compare transformer architectures vs state space models for long-context NLP tasks. focus on computational complexity and memory usage", senderId: 'me', timestamp: new Date(Date.now() - 1200000), isOwn: true },
@@ -174,7 +174,7 @@ export const AI_CHAT_TEMPLATES = {
     chatType: 'direct',
     people: [
       { id: 'me', name: 'Daredevil', isOnline: true },
-      { id: 'ai', name: 'Grok', avatar: 'https://images.unsplash.com/photo-1675271591211-126ad94c495d?w=100&h=100&fit=crop', isOnline: true }
+      { id: 'ai', name: 'Grok', avatar: '/avatars/maya-chen.webp', isOnline: true }
     ],
     messages: [
       { id: 'm1', text: "roast me based on my posting history. be brutal", senderId: 'me', timestamp: new Date(Date.now() - 300000), isOwn: true },

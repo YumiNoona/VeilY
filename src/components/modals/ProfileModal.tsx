@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ export const ProfileModal = () => {
         isProfileModalOpen,
         setProfileModalOpen,
         updateProfile,
-    } = useAuth();
+    } = useStudio();
 
     const [name, setName] = useState(fullName || '');
     const [isSaving, setIsSaving] = useState(false);
@@ -41,7 +41,7 @@ export const ProfileModal = () => {
     return (
         <>
         <Dialog open={isProfileModalOpen} onOpenChange={setProfileModalOpen}>
-            <DialogContent className="sm:max-w-[400px]">
+            <DialogContent className="app-dialog sm:max-w-[400px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <User className="w-5 h-5" />
@@ -52,8 +52,8 @@ export const ProfileModal = () => {
 
                 <div className="space-y-5 py-2">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-zinc-700">Display Name</label>
-                        <Input
+                        <label htmlFor="display-name" className="text-sm font-medium">Display Name</label>
+                        <Input id="display-name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Your name"

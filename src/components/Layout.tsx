@@ -1,9 +1,8 @@
+import { useStudio } from "@/contexts/StudioContext";
 import React, { useEffect } from "react";
 import { useLocation, Outlet } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { MessageSquare, Share2, Bot, MessageCircle, GalleryVerticalEnd, AtSign, Phone } from "lucide-react";
-import { AuthModal } from "@/components/modals/AuthModal";
-import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { ProfileModal } from "@/components/modals/ProfileModal";
 import { TitleBar } from "@/components/layout/TitleBar";
 import { isElectron } from "@/lib/electron-utils";
@@ -23,6 +22,12 @@ const EDITOR_TABS = [
 
 export const Layout = () => {
     const location = useLocation();
+    const { setSupportModalOpen } = useStudio();
+    useEffect(() => {
+        const showSupport = () => setSupportModalOpen(true);
+        window.addEventListener("veily:download", showSupport);
+        return () => window.removeEventListener("veily:download", showSupport);
+    }, [setSupportModalOpen]);
     
     const { updateAvailable, currentVersion, latestVersion, dismiss, releasesUrl } = useUpdateChecker();
     
@@ -35,8 +40,6 @@ export const Layout = () => {
     return (
         <div className="app-shell h-screen bg-[#F9FAFB] flex flex-col font-sans overflow-hidden">
             {isElectron() && <TitleBar />}
-            <AuthModal />
-            <UpgradeModal />
             <ProfileModal />
             <SupportModal />
             <UpdateModal

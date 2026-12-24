@@ -1,6 +1,6 @@
 # LinkedIn launch
 
-Attach [the editor tour](tour.mp4) as a native video. Use [the studio screenshot](studio.png) as its cover. Copy the text below.
+Attach [the editor tour](../public/tour.mp4) as a native video. Use [the studio screenshot](studio.webp) as its cover. Copy the text below.
 
 ---
 
@@ -20,6 +20,6 @@ If you were writing the first customer support ticket from Mars, what would it s
 
 ---
 
-**First comment** — Attach [the Mars parody](mars.png).
+**First comment** — Attach [the Mars parody](mars.webp).
 
 Here’s the baggage policy that started it. The post, reply and view count are all fictional. Source code → https://github.com/YumiNoona/VeilY

@@ -4,9 +4,9 @@ import { CallState, CallParticipant, CallPlatform } from "@/types/chat";
 import { toast } from "sonner";
 
 const initialParticipants: CallParticipant[] = [
-    { id: '1', name: 'Aarav Patel', avatar: '/avatars/indian/indian-03.png', isMuted: false, isCameraOff: false, isSpeaking: true },
-    { id: '2', name: 'Priya Sharma', avatar: '/avatars/indian/indian-02.png', isMuted: true, isCameraOff: false, isSpeaking: false },
-    { id: '3', name: 'Kabir Singh', avatar: '/avatars/indian/indian-06.png', isMuted: false, isCameraOff: true, isSpeaking: false },
+    { id: '1', name: 'Aarav Patel', avatar: '/avatars/indian/indian-03.webp', isMuted: false, isCameraOff: false, isSpeaking: true },
+    { id: '2', name: 'Priya Sharma', avatar: '/avatars/indian/indian-02.webp', isMuted: true, isCameraOff: false, isSpeaking: false },
+    { id: '3', name: 'Kabir Singh', avatar: '/avatars/indian/indian-06.webp', isMuted: false, isCameraOff: true, isSpeaking: false },
 ];
 
 

@@ -5,7 +5,7 @@ import { SocialPostPreview, SocialPostPreviewRef } from '@/components/SocialPost
 import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { SocialPlatform, useSocialPostState } from '@/hooks/useSocialPostState';
 import { DeviceView } from '@/types/chat';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { DownloadModal } from '@/components/modals/DownloadModal';
 
 const SocialPost = () => {
@@ -23,7 +23,7 @@ const SocialPost = () => {
         handleResetState
     } = useSocialPostState();
 
-    const { setDownloadModalOpen } = useAuth();
+    const { setDownloadModalOpen } = useStudio();
     const [searchParams] = useSearchParams();
     const requestedPlatform = searchParams.get('platform');
 

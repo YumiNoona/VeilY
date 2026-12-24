@@ -23,7 +23,8 @@ export interface StoriesState {
     appearance: AppearanceSettings;
 }
 
-const defaultSlide = (): StorySlide => ({ id: uuidv4(), imageUrl: '/stories/rooftop-evening.png' });
+const places = ['evening','paris','lake','city'];
+const defaultSlide = (index = 0): StorySlide => ({ id: uuidv4(), imageUrl: '/stories/' + places[index % places.length] + '.webp' });
 
 const INITIAL_STATE: StoriesState = {
     platform: 'instagram',
@@ -73,7 +74,7 @@ export const useStoriesState = () => {
     const addSlide = () => {
         setState(prev => ({
             ...prev,
-            slides: [...prev.slides, defaultSlide()],
+            slides: [...prev.slides, defaultSlide(prev.slides.length)],
             activeSlideIndex: prev.slides.length,
         }));
     };

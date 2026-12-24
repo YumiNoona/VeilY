@@ -130,7 +130,7 @@ export const SocialPostSidebar: React.FC<SocialPostSidebarProps> = ({
         const newItem: ThreadItem = {
             id: uuidv4(),
             parentId,
-            author: type !== 'comment' ? {...state.author} : { name: 'Maya Chen', handle: 'mayachen', avatar: '/avatars/maya-chen.png', verified: false },
+            author: type !== 'comment' ? {...state.author} : { name: 'Maya Chen', handle: 'mayachen', avatar: '/avatars/maya-chen.webp', verified: false },
             content: { text: '', image: null, date: new Date() },
             metrics: { likes: '0' },
             depth: type === 'reply' ? 1 : 0,

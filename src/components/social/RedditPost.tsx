@@ -67,9 +67,9 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
                     {/* Action Bar */}
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold mt-3">
                         <div className={cn("flex h-9 items-center overflow-hidden rounded-full", isDark ? "bg-[#272d30] text-[#d7dadc]" : "bg-[#e5ebee] text-[#1a1a1b]")}>
-                            <button aria-label="Upvote" className="flex h-full items-center gap-1 px-2.5 hover:bg-orange-500/15 hover:text-[#ff4500]"><ArrowBigUp className="h-5 w-5" /><span>{state.metrics.likes}</span></button>
+                            <span data-mock-control className="flex h-full items-center gap-1 px-2.5 hover:bg-orange-500/15 hover:text-[#ff4500]"><ArrowBigUp className="h-5 w-5" /><span>{state.metrics.likes}</span></span>
                             <span className={cn("h-5 w-px", isDark ? "bg-white/10" : "bg-black/10")} />
-                            <button aria-label="Downvote" className="flex h-full items-center px-2 hover:bg-indigo-500/15 hover:text-indigo-500"><ArrowBigDown className="h-5 w-5" /></button>
+                            <span data-mock-control className="flex h-full items-center px-2 hover:bg-indigo-500/15 hover:text-indigo-500"><ArrowBigDown className="h-5 w-5" /></span>
                         </div>
                         <ActionPill icon={MessageCircle} label={`${state.metrics.comments}`} isDark={isDark} />
                         <ActionPill icon={Award} label="" isDark={isDark} ariaLabel="Award" />
@@ -95,13 +95,13 @@ export const RedditPost: React.FC<RedditPostProps> = ({ state }) => {
 };
 
 const ActionPill = ({ icon: Icon, label, isDark, ariaLabel }: { icon: React.ElementType, label: string, isDark: boolean, ariaLabel?: string }) => (
-    <button className={cn(
+    <span data-mock-control className={cn(
         "flex h-9 items-center gap-1.5 rounded-full px-2.5 transition-colors",
         isDark ? "bg-[#272d30] text-[#d7dadc] hover:bg-[#333a3e]" : "bg-[#e5ebee] text-[#1a1a1b] hover:bg-[#d8e0e4]"
     )} aria-label={ariaLabel}>
         <Icon className="w-[18px] h-[18px]" />
         {label && <span>{label}</span>}
-    </button>
+    </span>
 );
 
 const RedditComment = React.memo(({ item, isDark, depth, items }: { item: ThreadItem & { children?: ThreadItem[] }, isDark: boolean, depth: number, items: ThreadItem[] }) => {
@@ -135,13 +135,13 @@ const RedditComment = React.memo(({ item, isDark, depth, items }: { item: Thread
             </div>
             
             <div className="pl-8 flex items-center gap-1 text-xs font-bold mt-1 mb-2">
-                <button className={cn("rounded p-1", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-400 hover:bg-gray-100")}><ArrowBigUp className="w-4 h-4" /></button>
+                <span data-mock-control className={cn("rounded p-1", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-400 hover:bg-gray-100")}><ArrowBigUp className="w-4 h-4" /></span>
                 <span className={cn(isDark ? "text-zinc-400" : "text-gray-800")}>{item.metrics.likes}</span>
-                <button className={cn("rounded p-1", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-400 hover:bg-gray-100")}><ArrowBigDown className="w-4 h-4" /></button>
-                <button className={cn("ml-2 flex items-center gap-1 rounded p-1.5 transition-colors", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-500 hover:bg-gray-100")}>
+                <span data-mock-control className={cn("rounded p-1", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-400 hover:bg-gray-100")}><ArrowBigDown className="w-4 h-4" /></span>
+                <span data-mock-control className={cn("ml-2 flex items-center gap-1 rounded p-1.5 transition-colors", isDark ? "text-zinc-400 hover:bg-zinc-800" : "text-gray-500 hover:bg-gray-100")}>
                     <MessageCircle className="w-3.5 h-3.5" />
                     Reply
-                </button>
+                </span>
             </div>
 
             {/* Render children recursively */}

@@ -41,8 +41,8 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
   const latestMessage = messages.at(-1)?.text || 'No messages yet';
   const desktopChats: DesktopSidebarChat[] = [
     { id: 'maya', name: 'Maya Chen', snippet: 'Is that your tote by the door?', time: '3:48 PM' },
-    { id: 'design-team', name: 'Design Team', snippet: 'Sofia: Try the second link, the first one expired', time: '2:15 PM', unread: 3, groupAvatars: ['/avatars/sofia-martinez.png', '/avatars/liam-carter.png'] },
-    { id: 'weekend', name: 'Weekend Plans', snippet: 'Priya: Table for six, under my name', time: 'Yesterday', groupAvatars: ['/avatars/maya-chen.png', '/avatars/daniel-kim.png'] },
+    { id: 'design-team', name: 'Design Team', snippet: 'Sofia: Try the second link, the first one expired', time: '2:15 PM', unread: 3, groupAvatars: ['/avatars/sofia-martinez.webp', '/avatars/liam-carter.webp'] },
+    { id: 'weekend', name: 'Weekend Plans', snippet: 'Priya: Table for six, under my name', time: 'Yesterday', groupAvatars: ['/avatars/maya-chen.webp', '/avatars/daniel-kim.webp'] },
     { id: 'daniel', name: 'Daniel Kim', snippet: 'Found the spare, I’ll bring it over', time: 'Tuesday' },
     { id: 'sofia', name: 'Sofia Martinez', snippet: 'Flat white or your usual?', time: 'Monday' },
     { id: 'liam', name: 'Liam Carter', snippet: 'Photo 24 is the one with Mum in it', time: 'Sunday' },
@@ -70,9 +70,9 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
       {/* Header */}
       <div className={cn("px-2 flex items-center gap-1 border-b shrink-0", ios ? "h-[52px]" : "h-[60px]", headerBg, appearance.darkMode ? "border-[#202c33]" : "border-[#e3e6e8]")}>
         {deviceView !== 'desktop' && (
-          <button aria-label="Back" className={cn("p-2 rounded-full", iconColor)}>
+          <span data-mock-control className={cn("p-2 rounded-full", iconColor)}>
             {ios ? <ChevronLeft size={28}/> : <ArrowLeft size={24}/>}
-          </button>
+          </span>
         )}
         {displayPerson?.avatar ? (
           <img src={displayPerson.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
@@ -99,9 +99,9 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           )}
         </div>
         <div className="flex items-center">
-          <button aria-label="Video call" className={cn("p-2 rounded-full", iconColor)}><Video className="w-5 h-5" /></button>
-          <button aria-label="Voice call" className={cn("p-2 rounded-full", iconColor)}><Phone className="w-5 h-5" /></button>
-          {!ios && <button aria-label="More options" className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></button>}
+          <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><Video className="w-5 h-5" /></span>
+          <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><Phone className="w-5 h-5" /></span>
+          {!ios && <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></span>}
         </div>
       </div>
 
@@ -235,9 +235,9 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           <Paperclip className={cn("w-5 h-5 shrink-0", iconColor)} />
           <Camera className={cn("w-5 h-5 shrink-0", iconColor)} />
         </div>
-        <button aria-label="Record voice message" className="w-10 h-10 rounded-full bg-[#00a884] text-white flex items-center justify-center shrink-0">
+        <span data-mock-control className="w-10 h-10 rounded-full bg-[#00a884] text-white flex items-center justify-center shrink-0">
           <Mic className="w-5 h-5" />
-        </button>
+        </span>
       </div>
       )}
       {/* Edit Modal */}
@@ -263,9 +263,9 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
         <div className={cn("h-[60px] px-4 flex items-center gap-3 shrink-0", headerBg)}>
           <div className="w-10 h-10 rounded-full bg-[#dfe5e7] text-[#54656f] flex items-center justify-center font-semibold">Y</div>
           <div className="ml-auto flex items-center gap-1">
-            <button aria-label="Communities" className={cn("p-2 rounded-full", iconColor)}><Users className="w-5 h-5" /></button>
-            <button aria-label="New chat" className={cn("p-2 rounded-full", iconColor)}><MessageSquarePlus className="w-5 h-5" /></button>
-            <button aria-label="More options" className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></button>
+            <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><Users className="w-5 h-5" /></span>
+            <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><MessageSquarePlus className="w-5 h-5" /></span>
+            <span data-mock-control className={cn("p-2 rounded-full", iconColor)}><MoreVertical className="w-5 h-5" /></span>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     getPreviewElement,
     onPrepareVideo,
 }) => {
-    const { isDownloadModalOpen, setDownloadModalOpen } = useAuth();
+    const { isDownloadModalOpen, setDownloadModalOpen } = useStudio();
     const [exportType, setExportType] = useState<ExportType>('image');
     const [batch, setBatch] = useState(false);
     const [quality, setQuality] = useState<ExportQuality>('hd');

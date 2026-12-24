@@ -11,7 +11,6 @@ import { InstagramComments } from './comments/InstagramComments';
 import { TikTokComments } from './comments/TikTokComments';
 import { TwitterComments } from './comments/TwitterComments';
 import { YouTubeComments } from './comments/YouTubeComments';
-import { Watermark } from '@/components/Watermark';
 
 // Keep deep replies readable on a phone without changing the editable tree.
 function flattenReplies(replies: Comment[]): Comment[] {
@@ -89,7 +88,6 @@ export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPrev
             <div className={device === "desktop" ? "relative p-4" : "relative"}>
                 <FeedHeader count={preview.comments.reduce((n,c)=>n+1+c.replies.length,0)} platform={state.platform} dark={state.config.theme === "dark"} comments />
                 {renderPlatformPreview()}
-                <Watermark isDark={state.config.theme === 'dark'} />
             </div>
         </div>
 

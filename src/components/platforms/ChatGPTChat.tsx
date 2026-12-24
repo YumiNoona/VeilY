@@ -115,9 +115,9 @@ export function ChatGPTChat({ messages, appearance, aiModel, onAiModelChange, de
                     {!isDesktop && <AlignJustify className={cn("w-6 h-6 stroke-[1.5]", iconColor)} />}
                 </div>
                 <ModelLabel provider="chatgpt" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
-                <button className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-50 rounded-full transition-colors", iconColor)}>
+                <span data-mock-control className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-50 rounded-full transition-colors", iconColor)}>
                     <Pencil className="w-5 h-5" />
-                </button>
+                </span>
             </header>
 
             {/* Messages */}
@@ -145,18 +145,18 @@ export function ChatGPTChat({ messages, appearance, aiModel, onAiModelChange, de
 
                                     {/* Action Buttons Row */}
                                     <div className="flex items-center gap-3 mt-1 text-gray-500">
-                                        <button className="p-1 hover:text-gray-900 transition-colors">
+                                        <span data-mock-control className="p-1 hover:text-gray-900 transition-colors">
                                             <Copy className="w-[18px] h-[18px] stroke-[2]" />
-                                        </button>
-                                        <button className="p-1 hover:text-gray-900 transition-colors">
+                                        </span>
+                                        <span data-mock-control className="p-1 hover:text-gray-900 transition-colors">
                                             <Volume2 className="w-[19px] h-[19px] stroke-[2]" />
-                                        </button>
-                                        <button className="p-1 hover:text-gray-900 transition-colors">
+                                        </span>
+                                        <span data-mock-control className="p-1 hover:text-gray-900 transition-colors">
                                             <ThumbsUp className="w-[18px] h-[18px] stroke-[2]" />
-                                        </button>
-                                        <button className="p-1 hover:text-gray-900 transition-colors">
+                                        </span>
+                                        <span data-mock-control className="p-1 hover:text-gray-900 transition-colors">
                                             <ThumbsDown className="w-[18px] h-[18px] stroke-[2]" />
-                                        </button>
+                                        </span>
                                         <div className="flex items-center gap-1 ml-1 cursor-pointer hover:text-gray-900 transition-colors">
                                             <RotateCw className="w-[16px] h-[16px] stroke-[2.5]" />
                                         </div>
@@ -210,5 +210,5 @@ export function ChatGPTChat({ messages, appearance, aiModel, onAiModelChange, de
     );
 }
 
-const SidebarItem = ({ icon: Icon, label, active, dark }: { icon: React.ElementType; label: string; active?: boolean; dark: boolean }) => <button className={cn("mb-0.5 flex h-8 items-center gap-2 rounded-lg px-2 text-xs", active ? (dark ? "bg-[#242424]" : "bg-black/5") : (dark ? "hover:bg-white/10" : "hover:bg-black/5"))}><Icon className="h-4 w-4" />{label}</button>;
+const SidebarItem = ({ icon: Icon, label, active, dark }: { icon: React.ElementType; label: string; active?: boolean; dark: boolean }) => <span data-mock-control className={cn("mb-0.5 flex h-8 items-center gap-2 rounded-lg px-2 text-xs", active ? (dark ? "bg-[#242424]" : "bg-black/5") : (dark ? "hover:bg-white/10" : "hover:bg-black/5"))}><Icon className="h-4 w-4" />{label}</span>;
 const PanelIcon = () => <span className="inline-block h-4 w-4 rounded border border-current opacity-70" />;

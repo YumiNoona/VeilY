@@ -16,7 +16,7 @@ export function SignalChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-2 flex items-center shadow-sm z-10", headerBg)}>
-        <button className="mr-3 text-[#2C6BED]"><BackIcon className="w-6 h-6" /></button>
+        <span data-mock-control className="mr-3 text-[#2C6BED]"><BackIcon className="w-6 h-6" /></span>
         <Avatar person={displayPerson} className="mr-3 shrink-0 bg-[#2c6bed] text-white"/>
         <div className="flex-1">
           <h3 className={cn("font-bold text-[17px]", textColor)}>{displayPerson?.name}</h3>
@@ -70,15 +70,15 @@ export function SignalChat({ messages, people, activePerson, chatType, appearanc
         )}
       </div>
       <div className={cn("p-2 flex items-center gap-2", bgColor)}>
-        <button className={cn("p-2 rounded-full hover:bg-gray-100", appearance.darkMode ? "text-gray-300" : "text-gray-600")}>
+        <span data-mock-control className={cn("p-2 rounded-full hover:bg-gray-100", appearance.darkMode ? "text-gray-300" : "text-gray-600")}>
           <Plus className="w-7 h-7" />
-        </button>
+        </span>
         <div className={cn("flex-1 rounded-full px-4 py-2 border flex items-center", appearance.darkMode ? "bg-[#2b2d31] border-none" : "bg-[#f2f2f5] border-transparent")}>
           <input type="text" placeholder="Signal message" className={cn("w-full bg-transparent outline-none text-[16px]", textColor)} readOnly />
         </div>
-        <button className="p-2 rounded-full bg-[#2C6BED] text-white">
+        <span data-mock-control className="p-2 rounded-full bg-[#2C6BED] text-white">
           <Mic className="w-5 h-5" />
-        </button>
+        </span>
       </div>
     </div>
   );

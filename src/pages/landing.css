@@ -1,0 +1,68 @@
+.home {
+  --accent:#6045eb;
+  font: 500 15px/1.55 'Sora Variable',sans-serif;
+  color:#17172a;background:#fcfbf8;min-height:100dvh;
+}
+.home :is(nav,main,footer) {width:min(1180px,90%);margin:auto}
+.home nav,.home-brand,.home nav :is(a,button),.home-actions,.home-actions > *, .home-tag,.home footer {display:flex;align-items:center;gap:10px}
+.home nav {height:90px;gap:28px;font-size:14px}
+.home-brand {margin-right:auto;font-size:27px;font-weight:750;letter-spacing:-1.6px}
+.home-brand svg,.home em,.home-tools svg:first-child {color:var(--accent)}
+.home-primary {padding:13px 21px;background:#19182c;color:white;border-radius:999px;font-weight:600}
+.home .home-primary:hover {background:var(--accent)}
+.home-hero {display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center;padding:36px 0 84px}
+.home-tag {font-size:13px;font-weight:600;margin-bottom:22px}
+.home-tag span {width:9px;height:9px;border-radius:50%;background:#32ba87;box-shadow:0 0 0 4px #32ba871b;margin-left:4px}
+.home h1,.home h2 {font-size:clamp(43px,5.6vw,78px);letter-spacing:-.06em;font-weight:700;line-height:1.045}
+.home em {font-style:normal}
+.home p,.home small,.home footer {color:#626174}
+.home-hero p {font-size:clamp(16px,1.3vw,19px);font-weight:400;line-height:1.65;max-width:490px;margin:24px 0 32px}
+.home-actions {gap:24px;flex-wrap:wrap;margin-bottom:16px}
+.home-actions .home-primary {padding:17px 24px;background:var(--accent);box-shadow:0 5px 14px #6045eb25}
+.home-actions .home-primary:hover {background:#492ed8}
+.home button:hover {color:var(--accent)}
+.home-art {
+  position:relative;display:grid;place-items:center;isolation:isolate;border-radius:42px;padding:34px 0;
+  background:radial-gradient(ellipse at 12% 95%,#ffcdac,transparent 52%),radial-gradient(ellipse at top right,#a99afe,transparent 60%),#dfdcff;
+}
+.home-phone {width:51%;height:auto;transform:rotate(4deg);border:6px solid #19182c;border-radius:13% / 6.5%;box-shadow:0 22px 40px -8px #27125555}
+.home-comment {display:flex;align-items:flex-start;gap:12px;position:absolute;bottom:4%;left:-5%;width:min(80%,330px);border-radius:22px;padding:18px;background:white;font:14px/1.4 'Inter Variable',sans-serif;box-shadow:0 12px 35px #27125522;transform:rotate(-4deg)}
+.home-comment img {border-radius:50%}
+.home-comment span {display:grid;justify-items:center;gap:4px;font-size:12px;align-self:center}
+.home-comment small:last-child {display:block;margin-top:6px;font-weight:600}
+.home-tools {padding:56px 0 80px;border-top:1px solid #dedee5}
+.home h2 {font-size:clamp(32px,4vw,48px);margin-bottom:34px}
+.home-tools > div {display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.home-tools a {padding:26px;background:white;border:1px solid #e8e6e3;border-radius:22px}
+.home-tools svg {display:inline}
+.home-tools svg:nth-child(2) {float:right;color:#858392}
+.home-tools h3 {font-size:20px;letter-spacing:-.04em;font-weight:650;margin:22px 0 5px}
+.home-tools p,.home footer {font-size:14px;font-weight:400}
+.home-tools a:last-child,.home-tools a:hover {background:#eeeaff;border-color:#d5ceff}
+.home footer {padding:24px 0 44px;border-top:1px solid #dedee5;flex-wrap:wrap}
+.home footer a {margin-left:auto}
+@media(max-width:1050px) {
+  .home-tools > div {grid-template-columns:repeat(2,1fr)}
+  .home-actions {font-size:14px;gap:16px}
+  .home-phone {width:63%}
+}
+@media(max-width:800px) {
+  .home nav {height:72px;gap:16px;font-size:13px}
+  .home nav button span {display:none}
+  .home nav a {padding:11px 14px}
+  .home-hero {grid-template-columns:1fr;gap:36px;padding:38px 0 50px}
+  .home-hero > div:first-child {text-align:center}
+  .home-tag,.home-actions {justify-content:center}
+  .home h1 {font-size:clamp(38px,10.6vw,68px)}
+  .home-hero p {margin:20px auto 24px}
+  .home-art {width:min(100%,500px);margin:auto}
+  .home-phone {width:60%}
+  .home-comment {left:0;font-size:13px;padding:12px}
+}
+@media(max-width:520px) {
+  .home-tools > div {grid-template-columns:1fr}
+  .home-tools a {padding:20px}
+  .home-actions .home-primary {padding:14px 16px}
+  .home-brand {font-size:22px;gap:5px}
+  .home footer a {margin:0}
+}

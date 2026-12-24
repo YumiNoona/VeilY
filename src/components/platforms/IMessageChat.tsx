@@ -16,7 +16,7 @@ export function IMessageChat({ messages, people, activePerson, chatType, appeara
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-3 py-2 grid grid-cols-[44px_1fr_44px] items-center border-b", headerBg, appearance.darkMode ? "border-[#3a3a3c]" : "border-[#c6c6c8]")}>
-        <button className="text-[#007aff] flex items-center gap-0.5"><ChevronLeft className="w-6 h-6" /></button>
+        <span data-mock-control className="text-[#007aff] flex items-center gap-0.5"><ChevronLeft className="w-6 h-6" /></span>
         <div className="flex-1 text-center">
           {displayPerson?.avatar ? (
             <img src={displayPerson.avatar} alt={displayPerson.name} className="w-10 h-10 rounded-full mx-auto object-cover" />
@@ -32,7 +32,7 @@ export function IMessageChat({ messages, people, activePerson, chatType, appeara
             />
           )}</p>
         </div>
-        <button className="text-[#007aff]"><Video className="w-6 h-6" /></button>
+        <span data-mock-control className="text-[#007aff]"><Video className="w-6 h-6" /></span>
       </div>
       <div data-chat-scroll className={cn("flex-1 overflow-y-auto p-3 space-y-1", bgColor)} style={getWallpaperStyle(appearance)}>
         {messages.map((message, i) => {

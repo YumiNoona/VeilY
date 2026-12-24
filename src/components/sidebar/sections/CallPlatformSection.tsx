@@ -1,3 +1,4 @@
+import { pillStyle } from "@/lib/pill-style";
 import { PlatformIcon } from '@/components/icons/PlatformIcons';
 import { CallPlatform } from '@/types/chat';
 
@@ -20,7 +21,7 @@ const callPlatforms: Array<{
 
 export function CallPlatformSection({ platform, onPlatformChange }: CallPlatformSectionProps) {
   return (
-    <div className="network-picker"><div role="group" aria-label="Call app" className="network-tabs">
+    <div className="network-picker"><div role="group" aria-label="Call app" className="network-tabs" style={pillStyle(callPlatforms.map(item => item.id), platform)}>
           {callPlatforms.map(item => {
             const active = item.id === platform;
             return (
@@ -31,7 +32,6 @@ export function CallPlatformSection({ platform, onPlatformChange }: CallPlatform
                 type="button" aria-label={item.name}
               >
                 <PlatformIcon platform={item.id} className={item.color} />
-                <span>{item.id === "meet" ? "Meet" : item.name}</span>
               </button>
             );
           })}

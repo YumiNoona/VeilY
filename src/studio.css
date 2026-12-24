@@ -22,11 +22,11 @@
 [data-device=ios] [data-platform=imessage] .app-conversation > div > div:first-child {
   background:transparent; border:0;
 }
-[data-device=ios] [data-platform=imessage] .app-conversation > div > div:first-child button {
+[data-device=ios] [data-platform=imessage] .app-conversation > div > div:first-child [data-mock-control] {
   display:grid; place-items:center; width:40px; height:40px; color:inherit; border-radius:50%;
   box-shadow:0 2px 14px #0002; border:1px solid #8882;
 }
-[data-device=ios] [data-platform=imessage].dark button { color:white !important; }
+[data-device=ios] [data-platform=imessage].dark [data-mock-control] { color:white !important; }
 [data-device=android] .chat-preview-shell:not([data-custom-size]) [data-chat-message] { letter-spacing:.1px; }
 [data-device=android] [data-platform=telegram] .app-conversation > div > div:first-child {
   margin:6px 8px; border-radius:32px; box-shadow:0 1px 5px #0001;
@@ -149,7 +149,7 @@
 [data-platform=gemini] .app-conversation > div { font-family:"Manrope Variable","Roboto Variable",sans-serif; }
 [data-platform=grok] .app-conversation > div { font-family:"Inter Variable",Arial,sans-serif; letter-spacing:-.012em; }
 [data-platform=chatgpt] .app-conversation > div { font-family:"Inter Variable",system-ui,sans-serif; letter-spacing:-.009em; }
-:is([data-platform=chatgpt],[data-platform=claude],[data-platform=grok],[data-platform=gemini]) aside button { font-size:13px; gap:10px; min-height:35px; }
+:is([data-platform=chatgpt],[data-platform=claude],[data-platform=grok],[data-platform=gemini]) aside [data-mock-control] { font-size:13px; gap:10px; min-height:35px; }
 :is([data-platform=chatgpt],[data-platform=claude],[data-platform=grok],[data-platform=gemini]) [data-chat-scroll] { min-height:0; }
 [data-model-label] input { color:inherit; max-width:100%; }
 
@@ -161,7 +161,7 @@
 [data-device=desktop] [data-platform=line]:not(.dark) [data-chat-scroll] span { color:#687585; }
 [data-device=desktop] [data-platform=line]:not(.dark) [data-chat-scroll] div.bg-white { background:#f2f3f5; }
 [data-device=ios] [data-platform=whatsapp] .app-conversation > div > div:first-child svg { color:currentColor; stroke-width:1.7; }
-[data-device=ios] [data-platform=whatsapp].dark .app-conversation > div > div:first-child button { color:white; }
+[data-device=ios] [data-platform=whatsapp].dark .app-conversation > div > div:first-child [data-mock-control] { color:white; }
 
 .editor-settings { container-type:inline-size; }
 .editor-settings .call-settings label { font-size:13px; font-weight:500; }
@@ -171,3 +171,5 @@
   .call-settings > .grid:has(#call-names) { grid-template-columns:1fr; }
   .call-settings > .grid > .col-span-2 { grid-column:auto; }
 }
+
+[data-mock-control] {pointer-events:none;cursor:default;text-align:center}

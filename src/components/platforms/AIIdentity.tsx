@@ -12,11 +12,11 @@ export function AILogo({provider, size=20, dark=false}: {provider: AIPlatform; s
     className={dark && (provider === 'chatgpt' || provider === 'grok') ? 'shrink-0 invert' : 'shrink-0'}/>;
 }
 
-export function ModelLabel({provider, model, change, dark}: {
-  provider: AIPlatform; model?:string; change?: (value:string)=>void; dark:boolean;
+export function ModelLabel({provider, model, change, dark, compact}: {
+  provider: AIPlatform; model?:string; change?: (value:string)=>void; dark:boolean; compact?:boolean;
 }) {
-  return <div data-model-label className="flex min-w-0 max-w-[72%] items-center gap-2 rounded-full px-2 py-1 text-base font-semibold">
-    <AILogo provider={provider} dark={dark} size={21}/>
+  return <div data-model-label className={"flex min-w-0 max-w-[72%] items-center gap-2 rounded-full px-2 py-1 " + (compact ? "text-sm font-medium" : "text-base font-semibold")}>
+    {!compact && <AILogo provider={provider} dark={dark} size={21}/>}
     <EditableText className="min-w-0 truncate" inputClassName="w-40 min-w-0"
       value={getAIModelDisplayName(provider,model)} onSave={value=>change?.(value.trim())}/>
     <ChevronDown size={15} className="shrink-0 opacity-60"/>

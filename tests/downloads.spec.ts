@@ -1,3 +1,4 @@
+import { dismissSupport } from './support';
 import { chooseDevice, editors, waitForPreviewAssets } from './editors.js';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -64,7 +65,7 @@ for (const [route, apps] of Object.entries(editors)) {
           checkPng(entries['veily-mockup-hd.png'], size, 1920);
           checkPng(entries['veily-mockup-4k.png'], size, 3840);
         } else checkPng(bytes, size);
-        await expect(modal).toBeHidden();
+        await dismissSupport(page);
         if (mobile) await page.getByRole('button',{name:'Edit',exact:true}).click();
       });
       expect(errors).toEqual([]);

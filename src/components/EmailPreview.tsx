@@ -3,7 +3,6 @@ import React, { useRef } from 'react';
 import type { EmailParticipant, EmailState } from '@/hooks/useEmailState';
 import { cn } from '@/lib/utils';
 import { Inbox, Send, File, Menu, Search, Settings, Pen, Grid3X3, Clock, ChevronLeft, Archive, ArrowLeft, ChevronDown, ExternalLink, FolderInput, Forward, Mail, MoreHorizontal, MoreVertical, OctagonAlert, Paperclip, Printer, Reply, ReplyAll, Star, Trash2, User, X } from 'lucide-react';
-import { Watermark } from '@/components/Watermark';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 import { toast } from 'sonner';
 
@@ -213,7 +212,6 @@ export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>
         <div ref={captureRef} data-export-root data-static-preview data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" && state.provider === "generic" ? "p-4" : ""}>
             <div className="relative">
                 {device === "desktop" && state.provider !== "generic" ? <WebMail state={state}/> : <EmailCard state={state}/> }
-                <Watermark isDark={state.appearance.darkMode} />
             </div>
         </div>
     );

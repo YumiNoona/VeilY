@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { isElectron } from "@/lib/electron-utils";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { StudioProvider } from "@/contexts/StudioContext";
 
 const Layout = lazy(() => import("./components/Layout").then(module => ({ default: module.Layout })));
 
@@ -13,8 +13,6 @@ const AIChat = lazy(() => import("./pages/AIChat"));
 const SocialPost = lazy(() => import("./pages/SocialPost"));
 const Comments = lazy(() => import("./pages/Comments"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const UpgradeSuccess = lazy(() => import("./pages/UpgradeSuccess"));
-const Auth = lazy(() => import("./pages/Auth"));
 const Stories = lazy(() => import("./pages/Stories"));
 const Email = lazy(() => import("./pages/Email"));
 const GroupCall = lazy(() => import("./pages/GroupCall"));
@@ -36,7 +34,7 @@ const App = () => {
   const isDesktop = isElectron();
 
   return (
-    <AuthProvider>
+    <StudioProvider>
       <TooltipProvider>
         <Sonner />
         <Router>
@@ -50,14 +48,14 @@ const App = () => {
               <Route path="/app/stories" element={suspended(<Stories />)} />
               <Route path="/app/email" element={suspended(<Email />)} />
               <Route path="/app/group-call" element={suspended(<GroupCall />)} />
-              <Route path="/upgrade/success" element={suspended(<UpgradeSuccess />)} />
-              <Route path="/auth" element={suspended(<Auth />)} />
+              <Route path="/upgrade/success" element={<Navigate to="/app" replace />} />
+              <Route path="/auth" element={<Navigate to="/app" replace />} />
               <Route path="*" element={suspended(<NotFound />)} />
             </Route>
           </Routes>
         </Router>
       </TooltipProvider>
-    </AuthProvider>
+    </StudioProvider>
   );
 };
 

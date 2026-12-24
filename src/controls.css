@@ -82,10 +82,6 @@
 .app-choice:is([data-brand=x],[data-brand=tiktok],[data-brand=snapchat]) .app-mark {color:#111827}
 .app-choice[data-wide] .app-mark {width:26px;height:26px}
 .app-choice[data-brand=instagram] {background:linear-gradient(140deg,#984cff15,#ff3b8518,#ffac391e)}
-.app-choice .app-check {
-  position:absolute;right:4px;top:4px;width:14px;height:14px;
-  color:hsl(var(--background));background:hsl(var(--foreground));border-radius:50%;padding:2px;
-}
 .editor-settings .app-choice[aria-pressed=true] {
   background:color-mix(in srgb,var(--brand) 19%,transparent);
   color:hsl(var(--foreground));
@@ -103,7 +99,6 @@
   .editor-settings .app-choice {font-size:10px}
   .editor-settings .app-choice[data-wide] {font-size:12px;gap:5px}
   .app-choice[data-wide] .app-mark {width:21px;height:21px}
-  .app-choice .app-check {width:12px;height:12px;right:2px;top:2px}
 }
 .editor-workspace .editor-settings .message-actions button:focus-visible {outline:2px solid #609afe99;outline-offset:1px}
 .editor-workspace .editor-settings .message-actions button:focus:not(:focus-visible) {outline:none}
@@ -121,7 +116,7 @@
 .studio-modal button[role=combobox] {font-weight:500}
 :root .studio-modal .field-title {line-height:20px}
 .editor-workspace .editor-settings .comment-card .comment-card {min-width:0}
-.editor-workspace .editor-settings .network-tabs button {overflow-wrap:normal}
+
 :root[data-theme=dark] .app-shell .studio-tools {background:transparent}
 :root[data-theme=dark] .app-shell .editor-settings .studio-select {border-color:var(--hairline)}
 @container (max-width:310px) {
@@ -177,15 +172,6 @@
   .speed-picker button {flex:1}
 }
 .network-picker {padding:10px 12px 0;flex:none}
-.editor-settings .network-tabs {width:100%;height:auto;display:flex;align-items:stretch;gap:4px;background:var(--wash);padding:4px;border-radius:14px}
-.editor-settings .network-tabs button {flex:1;flex-direction:column;gap:5px;min-height:56px;border-radius:10px;padding:6px 0;font-size:11px;letter-spacing:-.02em;color:var(--control-ink)}
-.editor-settings .network-tabs button:is([aria-selected=true],[aria-pressed=true]) {color:hsl(var(--foreground));box-shadow:0 1px 5px #0001}
-@container (max-width:337px) {
-  .editor-settings .network-tabs button {font-size:10px}
-  .editor-settings .network-tabs:has(> button:nth-child(5)) button {min-height:46px}
-  .editor-settings .network-tabs:has(> button:nth-child(5)) button:not([aria-selected=true],[aria-pressed=true]) span {display:none}
-  .editor-settings .network-tabs:has(> button:nth-child(5)) button:is([aria-selected=true],[aria-pressed=true]) {flex:1.6}
-}
 .network-editor .comment-card {background:var(--wash);border:1px solid var(--hairline);border-radius:14px; padding:10px;margin-bottom:10px}
 .network-editor .comment-card[data-reply=true] {padding:10px 0 0 8px;border:0;border-left:2px solid var(--hairline);border-radius:0;margin:0;background:transparent}
 .network-editor .comment-card[data-reply=true] .comment-card {border-left:0;padding-left:0}
@@ -207,11 +193,11 @@
 .post-preview[data-feed=instagram] svg {stroke-width:1.85}
 .post-preview[data-feed=linkedin] .linkedin-actions svg {stroke-width:1.9}
 
-.editor-settings .network-tabs button {display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}
+
 .editor-settings .network-tabs button svg {width:20px;height:20px}
-.editor-settings .network-tabs button:hover {background:var(--wash)}
-.editor-settings .network-tabs button[aria-pressed=true] {background:hsl(var(--background))}
-:root[data-theme=dark] .editor-settings .network-tabs button:is([aria-selected=true],[aria-pressed=true]) {background:var(--active-fill);color:var(--active-ink)}
+
+
+
 .editor-settings .studio-card {padding:10px;background:var(--wash);box-shadow:none;border:1px solid var(--hairline);border-radius:14px}
 .editor-settings .participant-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .editor-settings .participant-options button {display:flex;justify-content:center;align-items:center;gap:5px;min-height:38px;font-size:12px;font-weight:500;border-radius:10px;background:var(--wash)}
@@ -240,3 +226,24 @@
 
 .editor-settings .call-settings label[for="call-blur"] {font-size:12px}
 .export-dialog input[type=checkbox] {width:18px;height:18px;accent-color:#5386cb}
+
+
+.editor-settings .network-tabs {
+  display:flex;position:relative;isolation:isolate;width:100%;height:auto;
+  background:var(--wash);padding:4px;border-radius:999px;
+}
+.editor-settings .network-tabs::before {
+  content:"";position:absolute;inset:4px auto 4px 4px;
+  width:calc((100% - 8px) / var(--slots));border-radius:999px;
+  transform:translateX(calc(var(--slot) * 100%));
+  background:hsl(var(--background));box-shadow:0 1px 5px #0002;
+  transition:transform .32s cubic-bezier(.22,.9,.23,1);
+}
+:root[data-theme=dark] .network-tabs::before {background:var(--active-fill)}
+.editor-settings .network-tabs button[data-brand] {
+  position:relative;display:flex;align-items:center;justify-content:center;flex:1;
+  min-width:0;min-height:44px;border-radius:999px;background:transparent;
+  padding:0;box-shadow:none;color:var(--control-ink);
+}
+.editor-settings .network-tabs button:is(:hover,:focus-visible) > :first-child {transform:scale(1.1)}
+@media(prefers-reduced-motion:reduce){.editor-settings .network-tabs::before {transition:none}}

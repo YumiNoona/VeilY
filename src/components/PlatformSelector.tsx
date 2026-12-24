@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { Check } from "lucide-react";
 import type { Platform } from "@/types/chat";
 import { PlatformIcon } from "@/components/icons/PlatformIcons";
 
@@ -47,7 +46,6 @@ export function PlatformSelector({ selected, onSelect }: PlatformSelectorProps) 
           >
             <PlatformIcon platform={platform.id} className="app-mark" />
             <span>{platform.name}</span>
-            {isActive && <Check className="app-check" aria-hidden strokeWidth={3} />}
           </button>
         );
       })}

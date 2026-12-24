@@ -1,3 +1,4 @@
+import { dismissSupport } from './support';
 import { chooseDevice } from './editors.js';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -67,6 +68,7 @@ test('transparent framed batch export', async ({page}) => {
   const download = page.waitForEvent('download');
   await page.getByText('Export ZIP').click();
   const file = await download;
+  await dismissSupport(page);
   expect(file.suggestedFilename()).toBe('veily-mockup.zip');
   const entries = unzipSync(await readFile(await file.path()));
   expect(Object.keys(entries)).toHaveLength(3);
@@ -119,6 +121,7 @@ test('iOS call header, concept label and desktop inbox', async ({page}) => {
   const file = page.waitForEvent('download');
   await page.getByText('Export image').click();
   const png = await readFile(await (await file).path());
+  await dismissSupport(page);
   expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1112,692]);
 });
 

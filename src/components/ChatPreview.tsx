@@ -7,7 +7,6 @@ import { Message, Person, Platform, ChatType, DeviceView } from "@/types/chat";
 import { cn } from "@/lib/utils";
 import { PLATFORM_CHAT_MAP } from "./platforms/index";
 import { forwardRef, useMemo, useState, useEffect, useRef, useCallback, type CSSProperties } from "react";
-import { Watermark } from "@/components/Watermark";
 import { AppearanceSettings } from "@/types/chat";
 import { DeviceStatusBar } from "./DeviceStatusBar";
 
@@ -153,7 +152,6 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
           {isAnimating && design.notify && last && !last.isOwn && <div key={last.id} className="mock-notification absolute z-30 flex items-center gap-3 rounded-2xl bg-zinc-100/95 p-3 text-sm text-zinc-950 shadow-lg">
             {isAIPlatform(platform) ? <AILogo provider={platform} size={32}/> : <PlatformIcon platform={platform} className="h-8 w-8 shrink-0"/>}<div className="min-w-0 flex-1"><div className="flex gap-2"><strong className="flex-1 truncate">{sender?.name}</strong><small>now</small></div><div className="truncate">{last.text || (last.isVoiceNote ? "Voice message" : "Photo")}</div></div>
           </div>}
-          <Watermark isDark={appearance.darkMode} />
         </div>
       </div>
     );

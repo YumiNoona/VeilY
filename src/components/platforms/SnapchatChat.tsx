@@ -64,19 +64,19 @@ export function SnapchatChat({ messages, people, activePerson, chatType, appeara
         )}
       </div>
       <div className={cn("px-2 py-2 flex items-center gap-2", bgColor)}>
-        <button className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+        <span data-mock-control className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
           <Camera className="w-6 h-6 text-gray-800" />
-        </button>
+        </span>
         <div className="flex-1 bg-gray-100 h-10 rounded-full flex items-center px-4">
           <input type="text" placeholder="Send a chat" className="bg-transparent outline-none w-full text-[15px] font-medium placeholder:text-gray-500" readOnly />
           <Mic className="w-5 h-5 text-gray-500 ml-2" />
         </div>
-        <button className="w-10 h-10 rounded-full flex items-center justify-center">
+        <span data-mock-control className="w-10 h-10 rounded-full flex items-center justify-center">
           <Smile className="w-7 h-7 text-gray-800" />
-        </button>
-        <button className="w-10 h-10 rounded-full flex items-center justify-center">
+        </span>
+        <span data-mock-control className="w-10 h-10 rounded-full flex items-center justify-center">
           <div className="w-6 h-6 border-2 border-gray-800 rounded-sm" />
-        </button>
+        </span>
       </div>
     </div>
   );

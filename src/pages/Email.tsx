@@ -4,7 +4,7 @@ import { EmailSidebar } from '@/components/EmailSidebar';
 import { EmailPreview, EmailPreviewRef } from '@/components/EmailPreview';
 import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { DeviceView } from '@/types/chat';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { DownloadModal } from '@/components/modals/DownloadModal';
 
 const Email = () => {
@@ -26,7 +26,7 @@ const Email = () => {
         setAppearance
     } = useEmailState();
 
-    const { setDownloadModalOpen } = useAuth();
+    const { setDownloadModalOpen } = useStudio();
     const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
     const previewRef = useRef<EmailPreviewRef>(null);
 

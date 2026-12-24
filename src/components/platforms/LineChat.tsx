@@ -14,7 +14,7 @@ export function LineChat({ messages, people, activePerson, chatType, appearance,
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center shadow-sm z-10", headerBg)}>
-        <button className="mr-3"><BackIcon className={cn("w-6 h-6", headerText)} /></button>
+        <span data-mock-control className="mr-3"><BackIcon className={cn("w-6 h-6", headerText)} /></span>
         <div className="flex-1">
           <h3 className={cn("font-semibold text-lg leading-tight", headerText)}>{chatType === 'group' ? 'Group' : (
             <EditableText value={displayPerson?.name || 'Contact'} onSave={(newName) => displayPerson && onUpdatePerson?.({ ...displayPerson, name: newName })} />

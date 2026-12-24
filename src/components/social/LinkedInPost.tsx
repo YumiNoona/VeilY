@@ -54,9 +54,9 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
                                 <Globe className="w-3 h-3" />
                             </div>
                         </div>
-                        <button className={cn("rounded-full p-1", isDark ? "hover:bg-zinc-800" : "hover:bg-gray-100")}>
+                        <span data-mock-control className={cn("rounded-full p-1", isDark ? "hover:bg-zinc-800" : "hover:bg-gray-100")}>
                             <MoreHorizontal className={cn("h-5 w-5", isDark ? "text-zinc-400" : "text-gray-600")} />
-                        </button>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -112,13 +112,13 @@ export const LinkedInPost: React.FC<LinkedInPostProps> = ({ state }) => {
 };
 
 const ActionButton = ({ icon: Icon, label, isDark }: { icon: React.ElementType, label: string, isDark: boolean }) => (
-    <button className={cn(
+    <span data-mock-control className={cn(
         "flex items-center gap-1.5 px-3 py-3 rounded-md font-semibold text-[15px] transition-colors flex-1 justify-center relative shadow-none border-0",
         isDark ? "hover:bg-zinc-800 text-zinc-300" : "hover:bg-gray-100/80 text-gray-600"
     )}>
         <Icon className="w-[22px] h-[22px]" />
         <span>{label}</span>
-    </button>
+    </span>
 );
 
 const LinkedInComment = ({ item, isDark, depth, items }: { item: ThreadItem & { children?: ThreadItem[] }, isDark: boolean, depth: number, items: ThreadItem[] }) => {

@@ -40,34 +40,34 @@ export const socialScenarios: SocialScenario[] = [
   },
   {
     platform: 'instagram',
-    name: "Terrace dinner",
-    image: '/stories/rooftop-evening.png',
+    name: "After work",
+    image: '/stories/evening.webp',
     author: { name: 'Kavya Nair', handle: 'kavyaeats' },
-    text: "We only went up to take the washing in. Ended up eating dinner on the terrace.",
+    text: "Got off two stops early just to walk down this street again.",
     metrics: { likes: '1,842', comments: '63', reposts: '0', views: '0' }
   },
   {
     platform: 'instagram',
-    name: "Bus sketch",
-    image: '/stories/weekend-city.svg',
+    name: "Last bus",
+    image: '/stories/city.webp',
     author: { name: 'Aditi Soni', handle: 'aditisoni' },
-    text: "Tried drawing the view from the bus home. The buildings on the right are mostly from memory.",
+    text: "This is the first time I’ve seen this crossing without a single car on it.",
     metrics: { likes: '3,208', comments: '91', reposts: '0', views: '0' }
   },
   {
     platform: 'instagram',
-    name: "New place",
-    image: '/stories/rooftop-evening.png',
+    name: "Along the Seine",
+    image: '/stories/paris.webp',
     author: { name: 'Sofia Martin', handle: 'sofia.makes' },
-    text: "First evening at the new place. The previous tenants left us the fairy lights.",
+    text: "My sister took this just before I dropped my sunglasses in the Seine.",
     metrics: { likes: '742', comments: '34', reposts: '0', views: '0' }
   },
   {
     platform: 'instagram',
-    name: "Sunday drawing",
-    image: '/stories/weekend-city.svg',
+    name: "Sunday on the lake",
+    image: '/stories/lake.webp',
     author: { name: 'Rohan Desai', handle: 'rohanontheroad' },
-    text: "Sunday sketch. Spent most of the train ride trying to get that blue right.",
+    text: "We rented the boat for an hour. Spent the first ten minutes going in circles.",
     metrics: { likes: '2,516', comments: '78', reposts: '0', views: '0' }
   },
   {

@@ -14,7 +14,7 @@ export function XChat({ messages, people, activePerson, chatType, appearance, on
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center border-b", borderColor)}>
-        <button><BackIcon className={cn("w-5 h-5", textColor)} /></button>
+        <span data-mock-control><BackIcon className={cn("w-5 h-5", textColor)} /></span>
         {displayPerson?.avatar ? (
           <img src={displayPerson.avatar} alt="" className="w-10 h-10 rounded-full ml-4 object-cover" />
         ) : (

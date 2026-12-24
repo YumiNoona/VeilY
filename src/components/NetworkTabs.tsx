@@ -3,6 +3,8 @@ import { PlatformIcon } from './icons/PlatformIcons';
 
 import { Mail } from 'lucide-react';
 
+import { pillStyle } from "@/lib/pill-style";
+
 const networks = {
   generic: ['Mail','currentColor'], gmail: ['Gmail',''], outlook: ['Outlook',''],
   snapchat: ['Snapchat','#111'], messenger: ['Messenger','#0084ff'], whatsapp: ['WhatsApp','#20be62'],
@@ -14,7 +16,7 @@ export function NetworkTabs<T extends keyof typeof networks>({items,value,onChan
   items:T[]; value:T; onChange:(network:T)=>void; comments?:boolean; kind?:'story'|'email';
 }) {
   return <Tabs value={value} onValueChange={id=>onChange(id as T)} className="network-picker">
-    <TabsList aria-label={kind || (comments?'Comment platform':'Post platform')} className="network-tabs">
+    <TabsList aria-label={kind || (comments?'Comment platform':'Post platform')} className="network-tabs" style={pillStyle(items, value)}>
       {items.map(id=>{
         const [name,color]=networks[id];
         const type=comments ? id==='twitter' ? 'replies' : 'comments' : 'post';
@@ -29,7 +31,6 @@ export function NetworkTabs<T extends keyof typeof networks>({items,value,onChan
     <path fill="#fbbc04" d="M24 5V3q0-4-4-1v6z"/>
 </svg> :
             <PlatformIcon platform={id} style={{color}} className="h-[19px] w-[19px]"/>}
-          <span>{name}</span>
         </TabsTrigger>;
       })}
     </TabsList>

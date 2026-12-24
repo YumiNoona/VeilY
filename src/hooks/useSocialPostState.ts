@@ -66,8 +66,8 @@ const defaultState: SocialPostState = {
     verified: false,
   },
   content: {
-    text: "We went upstairs to bring the chairs in and ended up staying till the lights came on.",
-    image: '/stories/rooftop-evening.png',
+    text: "Missed the bus by about ten seconds. Walked home through this instead.",
+    image: '/stories/evening.webp',
     date: new Date(),
   },
   metrics: {

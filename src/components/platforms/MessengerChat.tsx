@@ -15,7 +15,7 @@ export function MessengerChat({ messages, people, activePerson, chatType, appear
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-3 py-2 flex items-center shadow-sm z-10", bgColor)}>
-        <button className="p-1"><BackIcon className={cn("w-6 h-6", appearance.darkMode ? "text-white" : "text-[#0084ff]")} /></button>
+        <span data-mock-control className="p-1"><BackIcon className={cn("w-6 h-6", appearance.darkMode ? "text-white" : "text-[#0084ff]")} /></span>
         <div className="ml-2 flex items-center gap-3 flex-1">
           {displayPerson?.avatar ? (
             <img src={displayPerson.avatar} alt="" className="w-9 h-9 rounded-full object-cover" />

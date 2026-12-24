@@ -43,3 +43,13 @@ test('does not relay provider diagnostics', async t => {
   assert.equal(response.status,502);
   assert.deepEqual(await response.json(),{});
 });
+
+test('desktop Smart Fill permits the Windows app preflight only', async () => {
+  const request = origin => api.fetch(new Request('https://example.test/api/smart-fill', {
+    method: 'OPTIONS', headers: {origin},
+  }));
+  const local = await request('http://tauri.localhost');
+  assert.equal(local.status, 204);
+  assert.equal(local.headers.get('access-control-allow-origin'), 'http://tauri.localhost');
+  assert.equal((await request('https://example.org')).headers.has('access-control-allow-origin'), false);
+});

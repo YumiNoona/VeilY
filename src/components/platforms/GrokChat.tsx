@@ -91,10 +91,10 @@ export function GrokChat({ messages, appearance, aiModel, onAiModelChange, devic
             {isDesktop && (
                 <aside className={cn("flex w-[216px] shrink-0 flex-col border-r p-3", appearance.darkMode ? "border-white/10 bg-[#0a0a0a]" : "border-black/10 bg-[#f7f7f7]")}>
                     <div className="mb-4 flex items-center gap-2 px-2 py-1 text-lg font-bold"><AILogo provider="grok" dark={appearance.darkMode} size={24}/> Grok</div>
-                    <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Pencil className="h-4 w-4" /> New chat</button>
-                    <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Search className="h-4 w-4" /> Search</button>
-                    <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Image className="h-4 w-4" /> Imagine</button>
-                    <button className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><History className="h-4 w-4" /> History</button>
+                    <span data-mock-control className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Pencil className="h-4 w-4" /> New chat</span>
+                    <span data-mock-control className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Search className="h-4 w-4" /> Search</span>
+                    <span data-mock-control className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><Image className="h-4 w-4" /> Imagine</span>
+                    <span data-mock-control className={cn("mb-1 flex h-9 items-center gap-2 rounded-lg px-2 text-xs", appearance.darkMode ? "hover:bg-white/10" : "hover:bg-black/5")}><History className="h-4 w-4" /> History</span>
                     <div className="mt-auto flex items-center gap-2 px-2 py-2 text-xs"><div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 font-semibold text-white">Y</div><span>You</span><Settings className="ml-auto h-4 w-4 text-muted-foreground" /></div>
                 </aside>
             )}
@@ -105,9 +105,9 @@ export function GrokChat({ messages, appearance, aiModel, onAiModelChange, devic
                     <AlignJustify className={cn("w-6 h-6 stroke-[1.5]", iconColor)} />
                 </div>
                 <ModelLabel provider="grok" model={aiModel} change={onAiModelChange} dark={appearance.darkMode}/>
-                <button className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-200 rounded-full transition-colors", iconColor)}>
+                <span data-mock-control className={cn("w-8 h-8 flex items-center justify-center hover:bg-gray-200 rounded-full transition-colors", iconColor)}>
                     <Pencil className="w-5 h-5" />
-                </button>
+                </span>
             </header>
 
             {/* Messages */}
@@ -129,21 +129,21 @@ export function GrokChat({ messages, appearance, aiModel, onAiModelChange, devic
 
                                     {/* Action Buttons Row */}
                                     <div className="flex items-center gap-2 mt-2 text-gray-500">
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
+                                        <span data-mock-control className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <RotateCw className="w-[18px] h-[18px] stroke-[1.5]" />
-                                        </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
+                                        </span>
+                                        <span data-mock-control className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <Copy className="w-[18px] h-[18px] stroke-[1.5]" />
-                                        </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
+                                        </span>
+                                        <span data-mock-control className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <ThumbsUp className="w-[18px] h-[18px] stroke-[1.5]" />
-                                        </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
+                                        </span>
+                                        <span data-mock-control className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <ThumbsDown className="w-[18px] h-[18px] stroke-[1.5]" />
-                                        </button>
-                                        <button className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
+                                        </span>
+                                        <span data-mock-control className={cn("p-1.5 rounded-full transition-colors", appearance.darkMode ? 'hover:bg-[#222222]' : 'hover:bg-gray-200')}>
                                             <HelpCircle className="w-[18px] h-[18px] stroke-[1.5]" />
-                                        </button>
+                                        </span>
                                     </div>
                                 </div>
                             )}
@@ -170,23 +170,23 @@ export function GrokChat({ messages, appearance, aiModel, onAiModelChange, devic
 
                     {/* Buttons Row */}
                     <div className="flex gap-2 items-center">
-                            <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                            <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                 <Paperclip className="w-5 h-5 text-[#6B7280]" />
-                            </button>
-                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
+                            </span>
+                            <span data-mock-control className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <circle cx="12" cy="12" r="10" />
                                     <path d="M12 6v6l4 2" />
                                 </svg>
                                 <span className="text-[13px] font-medium">DeepSearch</span>
-                            </button>
-                            <button className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
+                            </span>
+                            <span data-mock-control className={cn("px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 border", appearance.darkMode ? 'hover:bg-[#222222] border-[#303030]' : 'hover:bg-gray-100 border-gray-200')}>
                                 <Lightbulb className="w-4 h-4" />
                                 <span className="text-[13px] font-medium">Think</span>
-                            </button>
-                            <button className={cn("ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors", appearance.darkMode ? 'bg-[#303030] hover:bg-[#404040]' : 'bg-gray-100 hover:bg-gray-200')}>
+                            </span>
+                            <span data-mock-control className={cn("ml-auto w-9 h-9 rounded-full flex items-center justify-center transition-colors", appearance.darkMode ? 'bg-[#303030] hover:bg-[#404040]' : 'bg-gray-100 hover:bg-gray-200')}>
                                 <Mic className="w-5 h-5 text-[#6B7280]" />
-                            </button>
+                            </span>
                     </div>
                 </div>
             </div>

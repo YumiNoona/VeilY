@@ -91,9 +91,9 @@ export function GeminiChat({ messages, appearance, aiModel, onAiModelChange, dev
             {isDesktop && (
                 <aside className={cn("flex w-[220px] shrink-0 flex-col p-3", appearance.darkMode ? "bg-[#1e1f20]" : "bg-[#f0f4f9]")}>
                     <div className="mb-4 flex items-center gap-2 px-2 py-1 text-base font-semibold"><AILogo provider="gemini"/> Gemini</div>
-                    <button className={cn("mb-3 flex h-10 items-center gap-2 rounded-2xl px-3 text-xs font-medium", appearance.darkMode ? "bg-[#282a2c]" : "bg-[#dde3ea]")}><Plus className="h-4 w-4" /> New chat</button>
-                    <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><Gem className="h-4 w-4" /> Explore Gems</button>
-                    <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><History className="h-4 w-4" /> Activity</button>
+                    <span data-mock-control className={cn("mb-3 flex h-10 items-center gap-2 rounded-2xl px-3 text-xs font-medium", appearance.darkMode ? "bg-[#282a2c]" : "bg-[#dde3ea]")}><Plus className="h-4 w-4" /> New chat</span>
+                    <span data-mock-control className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><Gem className="h-4 w-4" /> Explore Gems</span>
+                    <span data-mock-control className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><History className="h-4 w-4" /> Activity</span>
                     <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase text-muted-foreground">Recent</p>
                     {[messages.find(m => m.isOwn)?.text || 'New chat', 'Packing a carry-on for Goa', 'Scan old family photos'].map((item, index) => <div key={index} className={cn("truncate rounded-lg px-2 py-2 text-xs", index === 0 && (appearance.darkMode ? "bg-white/5" : "bg-white/70"))}>{item}</div>)}
                     <div className="mt-auto flex items-center gap-2 px-2 py-2 text-xs"><Settings className="h-4 w-4" /> Settings and help</div>
@@ -133,26 +133,26 @@ export function GeminiChat({ messages, appearance, aiModel, onAiModelChange, dev
 
                                             {/* Action Buttons Row */}
                                             <div className="flex items-center gap-2 mt-2 text-gray-500">
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <ThumbsUp className="w-[18px] h-[18px] stroke-[1.5]" />
-                                                </button>
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                </span>
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <ThumbsDown className="w-[18px] h-[18px] stroke-[1.5]" />
-                                                </button>
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                </span>
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor">
                                                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v-2h-2v2zm0-4h2V7h-2v6z" />
                                                     </svg>
-                                                </button>
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                </span>
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <Share2 className="w-[18px] h-[18px] stroke-[1.5]" />
-                                                </button>
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                </span>
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <Copy className="w-[18px] h-[18px] stroke-[1.5]" />
-                                                </button>
-                                                <button className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
+                                                </span>
+                                                <span data-mock-control className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
                                                     <MoreVertical className="w-[18px] h-[18px] stroke-[1.5]" />
-                                                </button>
+                                                </span>
                                             </div>
                                         </div>
                                     </div>

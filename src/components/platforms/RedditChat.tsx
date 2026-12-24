@@ -18,7 +18,7 @@ export function RedditChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-2 flex items-center border-b", headerBg, appearance.darkMode ? "border-[#343536]" : "border-[#edeff1]")}>
-        <button><BackIcon className={cn("w-6 h-6 mr-4", textColor)} /></button>
+        <span data-mock-control><BackIcon className={cn("w-6 h-6 mr-4", textColor)} /></span>
         <h3 className={cn("font-bold text-[16px]", textColor)}>{chatType === 'group' ? 'Group Chat' : (
           <EditableText value={displayPerson?.name || 'Contact'} onSave={(newName) => displayPerson && onUpdatePerson?.({ ...displayPerson, name: newName })} />
         )}</h3>
@@ -53,7 +53,7 @@ export function RedditChat({ messages, people, activePerson, chatType, appearanc
         {appearance.isTyping && <p className="animate-pulse text-xs text-zinc-500">{displayPerson?.name} is typing…</p>}
       </div>
       <div className={cn("px-4 py-3 flex items-center gap-2 border-t", headerBg, appearance.darkMode ? "border-[#343536]" : "border-[#edeff1]")}>
-        <button className="p-1"><Camera className="w-6 h-6 text-gray-400" /></button>
+        <span data-mock-control className="p-1"><Camera className="w-6 h-6 text-gray-400" /></span>
         <div className="flex-1 bg-[#F6F7F8] rounded-[20px] px-4 py-2 flex items-center gap-2">
           <input type="text" placeholder="Message" className="bg-transparent outline-none w-full text-sm text-black" readOnly />
           <div className="flex gap-2">
@@ -61,7 +61,7 @@ export function RedditChat({ messages, people, activePerson, chatType, appearanc
             <Image className="w-5 h-5 text-gray-400" />
           </div>
         </div>
-        <button><Send className="w-6 h-6 text-[#2378D6]" /></button>
+        <span data-mock-control><Send className="w-6 h-6 text-[#2378D6]" /></span>
       </div>
     </div>
   );

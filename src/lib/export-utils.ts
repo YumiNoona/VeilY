@@ -208,6 +208,7 @@ const isTauri = () =>
     typeof window !== 'undefined' && typeof window.__TAURI_INTERNALS__ !== 'undefined';
 
 export const saveBlob = async (blob: Blob, filename: string): Promise<boolean> => {
+    const notify = () => window.dispatchEvent(new Event("veily:download"));
     if (isTauri()) {
         const [{ save }, { writeFile }] = await Promise.all([
             import('@tauri-apps/plugin-dialog'),
@@ -224,6 +225,7 @@ export const saveBlob = async (blob: Blob, filename: string): Promise<boolean> =
 
         if (!path) return false;
         await writeFile(path, new Uint8Array(await blob.arrayBuffer()));
+        notify();
         return true;
     }
 
@@ -234,6 +236,7 @@ export const saveBlob = async (blob: Blob, filename: string): Promise<boolean> =
     document.body.appendChild(link);
     link.click();
     link.remove();
+    notify();
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
     return true;
 };

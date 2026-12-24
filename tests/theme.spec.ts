@@ -1,3 +1,4 @@
+import { dismissSupport } from './support';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { editors } from './editors.js';
@@ -17,7 +18,7 @@ test('site theme persists independently from the mockup', async ({page})=>{
     const pending = page.waitForEvent('download');
     await modal.getByText('Export image').click();
     const bytes = await readFile(await (await pending).path());
-    await expect(modal).toBeHidden();
+    await dismissSupport(page);
     return bytes;
   };
   const before=await download();

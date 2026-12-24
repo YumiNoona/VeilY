@@ -12,7 +12,7 @@ export function WeChatChat({ deviceView, messages, people, activePerson, chatTyp
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center border-b-[0.5px]", headerBg, appearance.darkMode ? "border-[#3a3a3a]" : "border-[#e0e0e0]")}>
-        <button><BackIcon className={cn("w-6 h-6", textColor)} /></button>
+        <span data-mock-control><BackIcon className={cn("w-6 h-6", textColor)} /></span>
         <h3 className={cn("flex-1 text-center font-bold text-[17px]", textColor)}>{chatType === 'group' ? 'Group Chat' : displayPerson?.name || 'Friend'}</h3>
         <OptionsIcon className={cn("w-6 h-6", textColor)} />
       </div>

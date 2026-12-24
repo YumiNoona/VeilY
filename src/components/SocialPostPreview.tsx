@@ -9,7 +9,6 @@ import { FacebookPost } from './social/FacebookPost';
 import { RedditPost } from './social/RedditPost';
 import { Download, Copy, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Watermark } from '@/components/Watermark';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 import { toast } from 'sonner';
 
@@ -85,7 +84,6 @@ export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPo
             <div className={device === "desktop" ? "relative p-4" : "relative"}>
                 <FeedHeader platform={state.platform} dark={state.config.theme === "dark"} />
                 <PostComponent state={state} />
-                <Watermark isDark={state.config.theme === 'dark'} />
             </div>
         </div>
 

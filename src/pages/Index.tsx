@@ -6,7 +6,7 @@ import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { useChatState } from "@/hooks/useChatState";
 import { useScreenshot } from "@/hooks/useScreenshot";
 import { DeviceView } from "@/types/chat";
-import { useAuth } from "@/contexts/AuthContext";
+import { useStudio } from "@/contexts/StudioContext";
 import { DownloadModal } from "@/components/modals/DownloadModal";
 
 import { isChatPlatform } from '@/lib/platform-capabilities';
@@ -51,7 +51,7 @@ const Index = () => {
     }
   }, [handlePlatformChange, searchParams]);
 
-   const { setDownloadModalOpen } = useAuth();
+   const { setDownloadModalOpen } = useStudio();
    const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
    const [isAnimating, setIsAnimating] = useState(false);
    const chatPreviewRef = useRef<HTMLDivElement>(null);

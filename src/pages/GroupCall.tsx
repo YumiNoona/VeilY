@@ -8,7 +8,7 @@ import { DeviceView, AppearanceSettings, ChatState, Person, Platform } from "@/t
 import { useScreenshot } from "@/hooks/useScreenshot";
 import { DownloadModal } from "@/components/modals/DownloadModal";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/contexts/AuthContext";
+import { useStudio } from "@/contexts/StudioContext";
 
 const defaultCallAppearance: AppearanceSettings = {
     darkMode: true,
@@ -39,7 +39,7 @@ export default function GroupCall() {
     } = useGroupCallState();
 
     const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
-    const { setDownloadModalOpen } = useAuth();
+    const { setDownloadModalOpen } = useStudio();
     const previewRef = useRef<HTMLDivElement>(null);
     const { copyScreenshot } = useScreenshot(previewRef);
 

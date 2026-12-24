@@ -26,16 +26,10 @@ export function useUpdateChecker() {
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+
 
   useEffect(() => {
     if (!isElectron()) return;
-    const dismissedFlag = localStorage.getItem("veily_update_dismissed");
-    if (dismissedFlag) {
-      setDismissed(true);
-      return;
-    }
-
     let cancelled = false;
 
     const check = async () => {
@@ -54,7 +48,7 @@ export function useUpdateChecker() {
         const latest = parseVersion(data.tag_name || data.name || "");
         setLatestVersion(latest);
 
-        if (latest && isNewer(latest, current)) {
+        if (latest && isNewer(latest, current) && localStorage.getItem("veily_update_dismissed") !== latest) {
           setUpdateAvailable(true);
         }
       } catch {
@@ -68,8 +62,7 @@ export function useUpdateChecker() {
 
   const dismiss = () => {
     setUpdateAvailable(false);
-    setDismissed(true);
-    localStorage.setItem("veily_update_dismissed", "true");
+    localStorage.setItem("veily_update_dismissed", latestVersion || "");
   };
 
   return { updateAvailable, currentVersion, latestVersion, dismiss, releasesUrl: RELEASES_URL };

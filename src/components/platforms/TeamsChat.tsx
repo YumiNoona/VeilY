@@ -73,9 +73,9 @@ export function TeamsChat({ messages, people, activePerson, chatType, appearance
       </div>
       <div className={cn("p-4", headerBg)}>
         <div className="flex items-center gap-3">
-          <button className="w-8 h-8 rounded-full bg-[#5B5FC7] flex items-center justify-center text-white">
+          <span data-mock-control className="w-8 h-8 rounded-full bg-[#5B5FC7] flex items-center justify-center text-white">
             <Plus className="w-5 h-5" />
-          </button>
+          </span>
           <div className="flex-1 border rounded-sm px-3 py-2 bg-white">
             <input type="text" placeholder="Type a message" className="w-full text-[13px] outline-none placeholder:text-[#616161]" readOnly />
           </div>

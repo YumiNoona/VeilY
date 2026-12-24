@@ -16,7 +16,7 @@ export function TikTokChat({ messages, people, activePerson, chatType, appearanc
   return (
     <div className={cn("flex flex-col h-full", appearance.transparentBackground ? 'bg-transparent' : bgColor)}>
       <div className={cn("px-4 py-3 flex items-center border-b", borderColor)}>
-        <button><BackIcon className={cn("w-6 h-6", textColor)} /></button>
+        <span data-mock-control><BackIcon className={cn("w-6 h-6", textColor)} /></span>
         <div className="flex-1 text-center">
           <p className={cn("font-semibold", textColor)}>{chatType === 'group' ? 'Group Chat' : (
             <EditableText value={displayPerson?.name || 'Contact'} onSave={(newName) => displayPerson && onUpdatePerson?.({ ...displayPerson, name: newName })} />

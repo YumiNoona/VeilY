@@ -5,7 +5,7 @@ import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { useChatState } from "@/hooks/useChatState";
 import { useScreenshot } from "@/hooks/useScreenshot";
 import { ChatState, DeviceView } from "@/types/chat";
-import { useAuth } from "@/contexts/AuthContext";
+import { useStudio } from "@/contexts/StudioContext";
 import { DownloadModal } from "@/components/modals/DownloadModal";
 
 const AI_CHAT_DEFAULT_STATE: ChatState = {
@@ -58,7 +58,7 @@ const AIChat = () => {
     randomizeState,
   } = useChatState('aiChatState', AI_CHAT_DEFAULT_STATE);
 
-  const { setDownloadModalOpen } = useAuth();
+  const { setDownloadModalOpen } = useStudio();
 
   const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
   const [isAnimating, setIsAnimating] = useState(false);

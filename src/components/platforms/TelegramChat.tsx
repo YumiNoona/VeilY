@@ -45,7 +45,7 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
   const conversation = (
     <div className={cn("flex flex-col h-full font-telegram", appearance.transparentBackground ? 'bg-transparent' : bgClass)}>
       <div className={cn("px-3 py-2 flex items-center border-b", headerBg, appearance.darkMode ? "border-transparent" : "border-[#c8c8cc]")}>
-        {deviceView !== 'desktop' && <button aria-label="Back" className="p-2"><BackIcon className={cn("w-5 h-5", iconColor)} /></button>}
+        {deviceView !== 'desktop' && <span data-mock-control className="p-2"><BackIcon className={cn("w-5 h-5", iconColor)} /></span>}
         {displayPerson?.avatar ? (
           <img src={displayPerson.avatar} alt="" className="w-10 h-10 rounded-full ml-1 object-cover" />
         ) : (
@@ -148,10 +148,10 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
         )}
       </div>
       <div className={cn("p-2 flex items-center gap-2", inputBg)}>
-        <button className={cn("p-2", iconColor)}><Paperclip className="w-6 h-6" /></button>
+        <span data-mock-control className={cn("p-2", iconColor)}><Paperclip className="w-6 h-6" /></span>
         <div className={cn("flex-1 rounded-full px-4 py-2", inputFieldBg)}><input type="text" placeholder="Message" className={cn("w-full bg-transparent outline-none placeholder:text-[#6b7c85]", inputTextColor)} readOnly /></div>
-        <button className={cn("p-2", iconColor)}><Smile className="w-6 h-6" /></button>
-        <button className={cn("p-2", iconColor)}><Mic className="w-6 h-6" /></button>
+        <span data-mock-control className={cn("p-2", iconColor)}><Smile className="w-6 h-6" /></span>
+        <span data-mock-control className={cn("p-2", iconColor)}><Mic className="w-6 h-6" /></span>
       </div>
       {/* Edit Modal */}
       <EditMessageModal
@@ -174,16 +174,16 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
         appearance.darkMode ? "bg-[#17212b] border-[#253340]" : "bg-white border-[#dfe5e8]"
       )}>
         <div className={cn("h-[60px] px-3 flex items-center gap-3 border-b", appearance.darkMode ? "border-[#253340]" : "border-[#e6ebee]")}>
-          <button aria-label="Menu" className={cn("p-2 rounded-full", appearance.darkMode ? "text-[#8b9ba7]" : "text-[#707f89]")}>
+          <span data-mock-control className={cn("p-2 rounded-full", appearance.darkMode ? "text-[#8b9ba7]" : "text-[#707f89]")}>
             <Menu className="w-5 h-5" />
-          </button>
+          </span>
           <div className={cn("flex-1 h-9 rounded-full px-3 flex items-center gap-2", appearance.darkMode ? "bg-[#242f3d]" : "bg-[#f1f3f4]")}>
             <Search className={cn("w-4 h-4", appearance.darkMode ? "text-[#8b9ba7]" : "text-[#7d8b94]")} />
             <span className={cn("text-[13px]", appearance.darkMode ? "text-[#8b9ba7]" : "text-[#7d8b94]")}>Search</span>
           </div>
-          <button aria-label="New message" className={cn("p-2 rounded-full", iconColor)}>
+          <span data-mock-control className={cn("p-2 rounded-full", iconColor)}>
             <SquarePen className="w-5 h-5" />
-          </button>
+          </span>
         </div>
         <div className="flex-1 overflow-y-auto">
           {desktopContacts.filter(contact => contact.active || contact.name !== displayPerson?.name).map((contact) => (

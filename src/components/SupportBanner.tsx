@@ -1,8 +1,8 @@
 import { Heart } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useStudio } from "@/contexts/StudioContext";
 
 export function SupportBanner() {
-  const { setSupportModalOpen } = useAuth();
+  const { setSupportModalOpen } = useStudio();
 
   return (
       <div className="relative z-10 flex w-full max-w-2xl shrink-0 items-center gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-3.5 shadow-lg shadow-zinc-200/50">

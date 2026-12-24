@@ -18,6 +18,22 @@ function conversation(text) {
 
 export default {
   async fetch(request) {
+    const origin = request.headers.get('origin');
+    const desktop = origin === 'http://tauri.localhost' || origin === 'https://tauri.localhost';
+    const response = desktop && request.method === 'OPTIONS'
+      ? new Response(null, { status: 204 })
+      : await handleRequest(request);
+    if (desktop) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+      response.headers.set('Vary', 'Origin');
+      response.headers.set('Access-Control-Allow-Methods', 'POST');
+      response.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    }
+    return response;
+  },
+};
+
+async function handleRequest(request) {
     if (request.method !== 'POST') return reply(405);
     const { SMART_FILL_TOKEN, GROQ_API_KEY, GEMINI_API_KEY, GEMINI_MODEL } = process.env;
     if (!SMART_FILL_TOKEN || (!GROQ_API_KEY && !GEMINI_API_KEY)) return reply(503);
@@ -55,5 +71,4 @@ export default {
       } catch { /* Never send provider diagnostics or generated URLs to the browser. */ }
     }
     return reply(502);
-  },
-};
+}

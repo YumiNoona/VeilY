@@ -1,3 +1,4 @@
+import { dismissSupport } from './support';
 import { chooseDevice } from './editors.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -12,6 +13,7 @@ async function exportImage(page: Page, full = false) {
   const file = page.waitForEvent('download', { timeout: 15000 });
   await dialog.getByText('Export image').click();
   const download = await file;
+  await dismissSupport(page);
   expect(download.suggestedFilename()).toBe('My-test.png');
   const path = await download.path();
   const png = await readFile(path);
@@ -92,6 +94,7 @@ test('video recording when supported', async ({page}) => {
   const file = page.waitForEvent('download', {timeout: 20000});
   await page.getByText('Export video').click();
   const download = await file;
+  await dismissSupport(page);
   expect(download.suggestedFilename()).toMatch(/\.(webm|mp4)$/);
   const bytes = await readFile(await download.path());
   expect(bytes.length).toBeGreaterThan(10000);
@@ -163,6 +166,7 @@ test('HD and 4K respect the longest edge', async ({page}) => {
     const file = page.waitForEvent('download', {timeout: 15000});
     await dialog.getByText('Export image').click();
     const png = await readFile(await (await file).path());
+  await dismissSupport(page);
     expect(png.readUInt32BE(20)).toBe(size);
     expect(png.length).toBeGreaterThan(50000);
   }
@@ -191,7 +195,6 @@ test('small-screen navigation and dialogs', async ({page}) => {
   await page.getByText('OPEN EDITOR', {exact:false}).first().click();
   await expect(page.locator('[data-chat-scroll]')).toBeVisible();
   await page.setViewportSize({width: 668, height: 320});
-  await page.route('https://api.qrserver.com/**', route => route.abort());
   const dialog = page.getByRole('dialog');
   await page.getByLabel('Support Veily').click();
   await expect(dialog).toBeInViewport({ratio:0.98});
@@ -214,4 +217,19 @@ test('copy image via clipboard', async ({context,page,browserName}) => {
   await expect(page.getByText('Screenshot copied to clipboard!')).toBeVisible();
   const types = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap(item => item.types));
   expect(types).toContain('image/png');
+});
+
+test('landing demo, editor links and local profile', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.home-tools a[href^="/app"]')).toHaveCount(7);
+  await page.getByRole('button', {name:/Watch/}).click();
+  await expect(page.locator('video')).toHaveAttribute('src','/tour.mp4');
+  await page.keyboard.press('Escape');
+  await page.getByText('Start creating').click();
+  await page.getByLabel('Profile settings').click();
+  await page.getByLabel('Display Name').fill('Nisha');
+  await page.getByRole('button', {name: 'Save', exact:true}).click();
+  await expect(page.getByLabel('Profile settings')).toHaveText('N');
+  await page.reload();
+  await expect(page.getByLabel('Profile settings')).toHaveText('N');
 });

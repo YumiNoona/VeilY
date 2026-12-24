@@ -44,7 +44,7 @@ export const resizeImageAsDataURL = (
 
       context.drawImage(image, 0, 0, width, height);
       URL.revokeObjectURL(objectUrl);
-      resolve(canvas.toDataURL('image/jpeg', quality));
+      resolve(canvas.toDataURL('image/webp', quality));
     };
 
     image.onerror = () => {

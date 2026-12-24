@@ -1,6 +1,6 @@
 # Reddit launch
 
-Use [the Goa clip](goa.mp4) or [the still](goa.png) in a community that welcomes project demos and self-promotion. Keep the fictional chat label visible.
+Use [the Goa clip](goa.mp4) or [the still](goa.webp) in a community that welcomes project demos and self-promotion. Keep the fictional chat label visible.
 
 ## Title
 
@@ -24,7 +24,7 @@ What’s the most believable reason your group’s trip never happened?
 
 ## Alternative for an English-language community
 
-Attach [the finale screenshot](finale.png).
+Attach [the finale screenshot](finale.webp).
 
 **Title** — I made a chat mockup tool and immediately used it to write a Netflix breakup scene
 

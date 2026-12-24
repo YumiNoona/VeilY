@@ -4,7 +4,7 @@ import { StoriesSidebar } from '@/components/StoriesSidebar';
 import { StoriesPreview, StoriesPreviewRef } from '@/components/StoriesPreview';
 import { EditorWorkspace } from '@/components/EditorWorkspace';
 import { DeviceView } from '@/types/chat';
-import { useAuth } from '@/contexts/AuthContext';
+import { useStudio } from '@/contexts/StudioContext';
 import { DownloadModal } from '@/components/modals/DownloadModal';
 
 const Stories = () => {
@@ -26,7 +26,7 @@ const Stories = () => {
         setAppearance
     } = useStoriesState();
 
-    const { setDownloadModalOpen } = useAuth();
+    const { setDownloadModalOpen } = useStudio();
     const deviceView: DeviceView = studio.design.device === 'desktop' ? 'desktop' : 'mobile';
     const previewRef = useRef<StoriesPreviewRef>(null);
 

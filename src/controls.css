@@ -133,12 +133,13 @@
 }
 .network-picker {padding:10px 12px 0;flex:none}
 .editor-settings .network-tabs {width:100%;height:auto;display:flex;align-items:stretch;gap:4px;background:var(--wash);padding:4px;border-radius:14px}
-.editor-settings .network-tabs [role=tab] {flex:1;flex-direction:column;gap:5px;min-height:56px;border-radius:10px;padding:6px 0;font-size:11px;letter-spacing:-.02em;color:var(--control-ink)}
-.editor-settings .network-tabs [role=tab][aria-selected=true] {color:hsl(var(--foreground));box-shadow:0 1px 5px #0001}
+.editor-settings .network-tabs button {flex:1;flex-direction:column;gap:5px;min-height:56px;border-radius:10px;padding:6px 0;font-size:11px;letter-spacing:-.02em;color:var(--control-ink)}
+.editor-settings .network-tabs button:is([aria-selected=true],[aria-pressed=true]) {color:hsl(var(--foreground));box-shadow:0 1px 5px #0001}
 @container (max-width:337px) {
-  .network-tabs:has(:nth-child(5)) [role=tab] {font-size:10px}
-  .network-tabs:has(:nth-child(5)) [role=tab]:not([aria-selected=true]) span {display:none}
-  .network-tabs:has(:nth-child(5)) [aria-selected=true] {flex:1.6}
+  .editor-settings .network-tabs button {font-size:10px}
+  .editor-settings .network-tabs:has(> button:nth-child(5)) button {min-height:46px}
+  .editor-settings .network-tabs:has(> button:nth-child(5)) button:not([aria-selected=true],[aria-pressed=true]) span {display:none}
+  .editor-settings .network-tabs:has(> button:nth-child(5)) button:is([aria-selected=true],[aria-pressed=true]) {flex:1.6}
 }
 .network-editor .comment-card {background:var(--wash);border:1px solid var(--hairline);border-radius:14px; padding:10px;margin-bottom:10px}
 .network-editor .comment-card[data-reply=true] {padding:10px 0 0 8px;border:0;border-left:2px solid var(--hairline);border-radius:0;margin:0;background:transparent}
@@ -160,3 +161,37 @@
 .comments-preview[data-feed=youtube] .comment-row > div > div {flex-wrap:wrap}
 .post-preview[data-feed=instagram] svg {stroke-width:1.85}
 .post-preview[data-feed=linkedin] .linkedin-actions svg {stroke-width:1.9}
+
+.editor-settings .network-tabs button {display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}
+.editor-settings .network-tabs button svg {width:20px;height:20px}
+.editor-settings .network-tabs button:hover {background:var(--wash)}
+.editor-settings .network-tabs button[aria-pressed=true] {background:hsl(var(--background))}
+:root[data-theme=dark] .editor-settings .network-tabs button:is([aria-selected=true],[aria-pressed=true]) {background:var(--active-fill);color:var(--active-ink)}
+.editor-settings .studio-card {padding:10px;background:var(--wash);box-shadow:none;border:1px solid var(--hairline);border-radius:14px}
+.editor-settings .participant-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.editor-settings .participant-options button {display:flex;justify-content:center;align-items:center;gap:5px;min-height:38px;font-size:12px;font-weight:500;border-radius:10px;background:var(--wash)}
+.editor-settings .participant-options button[aria-pressed=true] {background:var(--active-fill);color:var(--active-ink)}
+.editor-settings .participant-options button:last-child[aria-pressed=true] {background:#10b98124;color:#047857}
+:root[data-theme=dark] .participant-options button:last-child[aria-pressed=true] {color:#6ee7b7}
+.editor-settings .call-settings .grid > div:has(> [role=switch]) {background:var(--wash);border-color:transparent;border-radius:10px}
+.editor-settings .call-settings button[aria-pressed=true] {color:#ed516a;border-color:#ed516a66;background:#ed516a10}
+.editor-settings .call-settings .grid-cols-3 {grid-template-columns:1fr 1fr 1.24fr}
+.editor-settings .call-settings .grid-cols-3 button {padding-inline:4px}
+.editor-settings .call-settings .grid-cols-3 input {padding-inline:8px}
+.editor-settings [aria-label="Choose story image"] {background:var(--wash);border:1px dashed var(--hairline)}
+.editor-settings [aria-label="Choose story image"]:hover {border-color:var(--active-ink)}
+:root .app-dialog.export-dialog button {border-radius:12px}
+:root .app-dialog.export-dialog [role=radio][aria-checked=true] {background:var(--active-fill);color:var(--active-ink);border-color:#76a8f1}
+:root .app-dialog.export-dialog [role=radio][aria-checked=true] span {color:inherit}
+@media(max-width:380px){
+  .editor-settings .participant-options button {flex-direction:column;gap:3px;min-height:50px;font-size:11px}
+  .editor-settings .call-settings .grid-cols-3 {grid-template-columns:1fr 1fr}
+  .editor-settings .call-settings .grid-cols-3 > div:first-child {grid-column:1/-1}
+}
+@media(max-height:680px){
+  .editor-settings:has(.network-picker) {overflow-y:auto}
+  .editor-settings:has(.network-picker) > .overflow-y-auto {flex:none;overflow:visible}
+}
+
+.editor-settings .call-settings label[for="call-blur"] {font-size:12px}
+.export-dialog input[type=checkbox] {width:18px;height:18px;accent-color:#5386cb}

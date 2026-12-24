@@ -2,9 +2,11 @@
 
 # Veily
 
-Create editable chat, AI conversation, social post, comment, story, email, and group-call mockups in your browser or on desktop.
+**Write the chat. Get the shot.**
 
-[Open the web app](https://veily.venusapp.in/) · [Download the desktop app](https://github.com/YumiNoona/VeilY/releases/latest)
+Build fictional conversations, product demos and social posts in a browser or the desktop app. Choose an app, write both sides and export a screenshot or recording.
+
+[Open the editor](https://veily.venusapp.in/app) · [Watch the 37-second tour](./promotion/tour.mp4) · [Download the desktop app](https://github.com/YumiNoona/VeilY/releases/latest)
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
@@ -14,6 +16,26 @@ Create editable chat, AI conversation, social post, comment, story, email, and g
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 </div>
+
+[![Veily in dark mode showing a LinkedIn post preview and the controls for editing its author, caption and media](./promotion/studio.png)](./promotion/tour.mp4)
+
+## Made with Veily
+
+<p align="center">
+  <a href="./promotion/goa.mp4"><img src="./promotion/goa.gif" width="30%" alt="A fictional Goa trip group chat plays one message at a time"></a>
+  <a href="./promotion/finale.png"><img src="./promotion/finale.png" width="25%" alt="A couple argues about watching the finale alone"></a>
+  <a href="./promotion/mars.png"><img src="./promotion/mars.png" width="40%" alt="A parody post about the baggage allowance on Mars flights"></a>
+</p>
+
+[Play the Goa chat](./promotion/goa.mp4) · [Download the still](./promotion/goa.png) · [Browse the launch kit](./promotion/README.md)
+
+These examples are fictional. Label parody clearly and use names, images and conversations you have permission to share.
+
+## Make your first mockup
+
+1. Open **Chat** and pick an app. Choose **Direct** or **Group**, then add people and messages. On a phone, use **Edit** and **Preview** to switch views.
+2. Choose **iOS**, **Android** or **Desktop**. Open **Design** to add a frame or background. The editor theme and the mockup theme are independent.
+3. Use **Play** to check the timing, then open **Export**. Choose a PNG, a full conversation for longer threads, or a video in a supported browser.
 
 ## What Veily includes
 
@@ -32,9 +54,9 @@ No account is required for the editor. Most work stays in the browser or desktop
 
 ## Editing and saving
 
-Use the moon or sun beside Donate to change the editor theme. The site remembers your choice on this browser. Each mockup keeps its own appearance and export colors.
+Use the moon or sun beside Donate to change the editor theme. The site remembers your choice on this browser.
 
-Choose iOS, Android or Desktop beside Design in the left panel. The right toolbar contains undo, redo, zoom, fit, fullscreen, playback where supported, copy and export. On a phone, switch between Edit and Preview. Open Design for a frame, gradient, custom background or transparent margins. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
+The toolbar contains undo, redo, zoom, fit, fullscreen, playback where supported, copy and export. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
 
 Undo and redo keep up to 50 changes per editor for the current session. Use Ctrl or Command with Z and Shift+Z outside text fields. Switching between editors keeps your changes in memory. Reloading or closing the tab clears the session. Export before leaving. In AI Chat, type a model name in the left panel or edit the label directly in the preview. Each provider remembers its own label during the session.
 
@@ -61,7 +83,7 @@ Device previews are approximations. iMessage and FaceTime on Android are marked 
 - Rust and the Tauri prerequisites only if you want to run or build the desktop app
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -94,7 +116,7 @@ npx playwright test media.spec.ts
 Remove-Item Env:MEDIA_QA
 ```
 
-The extended suite records three-second Standard videos where supported and checks the PNG fallback elsewhere. It expands long threads in all 20 chat and AI apps. Each comparison PNG in `test-results` shows the native preview on the left and the downloaded file on the right. Video comparisons include the first and last frames. Browser emulation does not test a physical phone’s share sheet or photo library.
+The extended suite records three-second Standard videos where supported and checks the PNG fallback elsewhere. It expands long threads in all 20 chat and AI apps. Each comparison PNG in `.cache/playwright` shows the native preview on the left and the downloaded file on the right. Video comparisons include the first and last frames. Browser emulation does not test a physical phone’s share sheet or photo library.
 
 ### Desktop app
 
@@ -113,14 +135,16 @@ Enter only the access code in Smart Fill. A submitted prompt goes to Groq first 
 
 ```text
 Veily/
+├── promotion/                      Example screenshots, recordings and post drafts
+├── tests/                          Browser and Smart Fill regression tests
 ├── public/                         Static assets
 ├── src/
 │   ├── components/
 │   │   ├── platforms/              Chat platform previews
 │   │   ├── social/                 Social post previews
 │   │   ├── comments/               Comment previews
-│   │   ├── call/                   Calling-platform previews
-│   │   ├── modals/                 Export, support, import, and update dialogs
+│   │   ├── GroupCallPreview.tsx    Calling-platform previews
+│   │   ├── modals/                 Export, support, editing and update dialogs
 │   │   ├── sidebar/sections/       Chat configuration panels
 │   │   └── ui/                     Shared UI primitives
 │   ├── hooks/                      Editor state and randomized scenarios

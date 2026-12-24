@@ -140,7 +140,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
 
     return (
         <Dialog open={isDownloadModalOpen} onOpenChange={(open) => !isExporting && setDownloadModalOpen(open)}>
-            <DialogContent hideClose className="max-h-[92vh] overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-0 shadow-2xl sm:max-w-[620px]">
+            <DialogContent hideClose className="export-dialog max-h-[92dvh] overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-0 shadow-2xl sm:max-w-[620px]">
                 <div className="relative p-3 sm:p-7">
                     <button
                         type="button"
@@ -153,8 +153,8 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                     </button>
 
                     <div className="pr-12">
-                        <DialogTitle className="text-2xl font-bold tracking-tight text-zinc-950">Export preview</DialogTitle>
-                        <DialogDescription className="mt-1.5 text-sm leading-6 text-zinc-500">
+                        <DialogTitle className="text-xl font-semibold tracking-tight text-zinc-950">Export preview</DialogTitle>
+                        <DialogDescription className="sr-only">
                             Save a crisp image or record the live preview as a shareable video.
                         </DialogDescription>
                     </div>

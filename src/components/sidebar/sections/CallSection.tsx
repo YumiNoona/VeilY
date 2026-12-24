@@ -1,9 +1,8 @@
 import React from "react";
 import { AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { Users, MicOff, VideoOff, Plus, Trash2, SignalHigh, SignalLow, Disc, Clock, Camera, MonitorUp, LayoutGrid, Image as ImageIcon, X, Captions, MessageSquare, PanelRight } from "lucide-react";
+import { Users, AudioLines, MicOff, VideoOff, Plus, Trash2, SignalHigh, SignalLow, Disc, Clock, Camera, MonitorUp, LayoutGrid, Image as ImageIcon, X, Captions, MessageSquare, PanelRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { CallState, CallParticipant } from "@/types/chat";
 import { cn } from "@/lib/utils";
@@ -81,7 +80,7 @@ export function CallSection({
                     <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center">
                         <Users className="w-3.5 h-3.5 text-emerald-600" />
                     </div>
-                    <span className="text-base font-semibold">Participants & Settings</span>
+                    <span className="text-base font-semibold">Call settings</span>
                     <span className="ml-1 w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
                         {state.participants.length}
                     </span>
@@ -114,11 +113,11 @@ export function CallSection({
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs uppercase text-muted-foreground flex items-center gap-1">
+                            <Label className="text-xs text-muted-foreground flex items-center gap-1">
                                 <LayoutGrid className="w-3 h-3" /> Layout
                             </Label>
                             <Select value={state.layout} onValueChange={(value) => onUpdateSettings({ layout: value as CallState['layout'] })}>
-                                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Call layout" className="h-9 text-sm"><SelectValue /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="grid">Grid</SelectItem>
                                     <SelectItem value="speaker">Speaker</SelectItem>
@@ -127,9 +126,9 @@ export function CallSection({
                             </Select>
                         </div>
                         <div className="space-y-1.5">
-                            <Label className="text-xs uppercase text-muted-foreground">Quality</Label>
+                            <Label className="text-xs text-muted-foreground">Quality</Label>
                             <Select value={state.quality} onValueChange={(value) => onUpdateSettings({ quality: value as CallState['quality'] })}>
-                                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Video quality" className="h-9 text-sm"><SelectValue /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="auto">Auto</SelectItem>
                                     <SelectItem value="hd">HD</SelectItem>
@@ -140,11 +139,11 @@ export function CallSection({
                     </div>
                     <div className="grid grid-cols-3 items-end gap-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs uppercase text-muted-foreground flex items-center gap-1">
+                            <Label className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Clock className="w-3 h-3" /> Duration
                             </Label>
                             <Input
-                                value={state.duration}
+                                aria-label="Duration" value={state.duration}
                                 onChange={(e) => onUpdateDuration(e.target.value)}
                                 className="h-9 text-sm"
                             />
@@ -153,7 +152,7 @@ export function CallSection({
                             variant="outline" 
                             size="sm" 
                             className={cn("h-9 gap-1 px-2 text-xs", state.isSignalLow && "border-red-500 text-red-500")}
-                            onClick={onToggleSignal}
+                            aria-pressed={state.isSignalLow} onClick={onToggleSignal}
                         >
                             {state.isSignalLow ? <SignalLow className="w-3 h-3" /> : <SignalHigh className="w-3 h-3" />}
                             Signal
@@ -162,7 +161,7 @@ export function CallSection({
                             variant="outline" 
                             size="sm" 
                             className={cn("h-9 gap-1 px-2 text-xs", state.isRecording && "border-red-500 text-red-500")}
-                            onClick={onToggleRecording}
+                            aria-pressed={state.isRecording} onClick={onToggleRecording}
                         >
                             <Disc className={cn("w-3 h-3", state.isRecording && "animate-pulse fill-current")} />
                             Recording
@@ -226,8 +225,9 @@ export function CallSection({
 
                 {/* Participant List */}
                 <div className="space-y-3">
+                    <h4 className="font-semibold">Participants</h4>
                     {state.participants.map((p) => (
-                        <div key={p.id} className="p-2.5 border rounded-lg bg-secondary/20 space-y-2.5">
+                        <div key={p.id} className="studio-card space-y-2.5">
                             <div className="flex items-center gap-2">
                                 <label className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-full bg-muted group">
                                     {p.avatar ? (
@@ -250,42 +250,21 @@ export function CallSection({
                                     variant="ghost" 
                                     size="icon" 
                                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                                    onClick={() => onRemoveParticipant(p.id)}
+                                    aria-label={"Remove " + p.name} onClick={() => onRemoveParticipant(p.id)}
                                 >
                                     <Trash2 className="w-3.5 h-3.5" />
                                 </Button>
                             </div>
-                            <div className="participant-options grid grid-cols-3 gap-2">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox 
-                                        id={`mute-${p.id}`} 
-                                        checked={p.isMuted} 
-                                        onCheckedChange={(val) => onUpdateParticipant(p.id, { isMuted: !!val })} 
-                                    />
-                                    <Label htmlFor={`mute-${p.id}`} className="text-xs font-medium flex items-center gap-1">
-                                        <MicOff className="w-3 h-3" /> Mute
-                                    </Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox 
-                                        id={`cam-${p.id}`} 
-                                        checked={p.isCameraOff} 
-                                        onCheckedChange={(val) => onUpdateParticipant(p.id, { isCameraOff: !!val })} 
-                                    />
-                                    <Label htmlFor={`cam-${p.id}`} className="text-xs font-medium flex items-center gap-1">
-                                        <VideoOff className="w-3 h-3" /> Cam Off
-                                    </Label>
-                                </div>
-                                <div className="flex items-center space-x-2 ml-auto">
-                                    <Checkbox 
-                                        id={`speak-${p.id}`} 
-                                        checked={p.isSpeaking} 
-                                        onCheckedChange={(val) => onUpdateParticipant(p.id, { isSpeaking: !!val })} 
-                                    />
-                                    <Label htmlFor={`speak-${p.id}`} className="text-xs font-medium text-emerald-600">
-                                        Speaking
-                                    </Label>
-                                </div>
+                            <div className="participant-options" role="group" aria-label={p.name + " controls"}>
+                                <button type="button" aria-pressed={p.isMuted} onClick={() => onUpdateParticipant(p.id, { isMuted: !p.isMuted })}>
+                                    <MicOff size={14}/> Mute
+                                </button>
+                                <button type="button" aria-pressed={p.isCameraOff} onClick={() => onUpdateParticipant(p.id, { isCameraOff: !p.isCameraOff })}>
+                                    <VideoOff size={14}/> Cam off
+                                </button>
+                                <button type="button" aria-pressed={p.isSpeaking} onClick={() => onUpdateParticipant(p.id, { isSpeaking: !p.isSpeaking })}>
+                                    <AudioLines size={14}/> Speaking
+                                </button>
                             </div>
                         </div>
                     ))}

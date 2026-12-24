@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { NetworkTabs } from './NetworkTabs';
 import {
     Accordion,
     AccordionContent,
@@ -22,7 +22,6 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { AppearanceSection } from './sidebar/sections/AppearanceSection';
-import { PlatformIcon } from './icons/PlatformIcons';
 import { cn } from '@/lib/utils';
 import { STORIES_TEMPLATES } from '@/lib/templates/template_files/stories';
 import { AppearanceSettings } from '@/types/chat';
@@ -135,28 +134,7 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                 </div>
             </div>
 
-            <div className="px-3 py-2.5 border-b border-sidebar-border shrink-0 flex items-center justify-center min-h-[56px]">
-                <Tabs
-                    value={state.platform}
-                    onValueChange={(val) => setPlatform(val as 'instagram' | 'snapchat' | 'whatsapp' | 'messenger')}
-                    className="w-full"
-                >
-                    <TabsList className="grid h-10 w-full grid-cols-4">
-                        <TabsTrigger value="instagram" aria-label="Instagram story">
-                            <PlatformIcon platform="instagram" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="snapchat" aria-label="Snapchat story">
-                            <PlatformIcon platform="snapchat" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="whatsapp" aria-label="WhatsApp status">
-                            <PlatformIcon platform="whatsapp" className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="messenger" aria-label="Messenger story">
-                            <PlatformIcon platform="messenger" className="w-4 h-4" />
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            </div>
+            <NetworkTabs kind="story" value={state.platform} items={['instagram','snapchat','whatsapp','messenger']} onChange={setPlatform}/>
 
             <div className="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
                 <Accordion type="multiple" defaultValue={["profile", "content"]} className="space-y-2">
@@ -173,17 +151,17 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             <div className="grid gap-2 mt-1">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Username</Label>
+                                <Label className="text-xs font-medium text-muted-foreground" htmlFor="story-username">Username</Label>
                                 <Input
-                                    value={state.username}
+                                    id="story-username" value={state.username}
                                     onChange={e => setUsername(e.target.value)}
                                     placeholder="username"
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
                                 />
                             </div>
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Verified Badge</Label>
-                                <Switch checked={state.verified} onCheckedChange={setVerified} />
+                                <Label className="text-xs font-medium text-muted-foreground" htmlFor="story-verified">Verified badge</Label>
+                                <Switch id="story-verified" checked={state.verified} onCheckedChange={setVerified} />
                             </div>
                         </AccordionContent>
                     </AccordionItem>
@@ -195,30 +173,25 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <FileText className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Story Content ({state.slides.length})</span>
+                                <span className="text-base font-semibold">Story content ({state.slides.length})</span>
                             </div>
                         </AccordionTrigger>
-                        <AccordionContent className="space-y-6 pt-2 px-3 pb-3">
+                        <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             
                             {/* Slides navigator */}
                             <div className="grid gap-2 mt-1">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Slides</Label>
+                                <Label className="text-xs font-medium text-muted-foreground">Slides</Label>
                                 <div className="flex items-center gap-2 flex-wrap">
                                     {state.slides.map((slide, i) => (
                                         <div
                                             key={slide.id}
-                                            role="button"
-                                            tabIndex={0}
+                                            className="relative"
+                                        >
+                                          <button type="button" aria-pressed={state.activeSlideIndex === i}
                                             onClick={() => setActiveSlide(i)}
-                                            onKeyDown={(event) => {
-                                                if (event.key === 'Enter' || event.key === ' ') {
-                                                    event.preventDefault();
-                                                    setActiveSlide(i);
-                                                }
-                                            }}
                                             aria-label={`Select slide ${i + 1}`}
                                             className={cn(
-                                                "group relative flex h-12 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 text-xs font-medium",
+                                                "group relative flex h-16 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 text-xs font-medium",
                                                 state.activeSlideIndex === i
                                                     ? 'border-primary border-solid'
                                                     : 'border-border border-solid hover:border-primary/50'
@@ -229,6 +202,7 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                             ) : (
                                                 <span className="text-muted-foreground">{i + 1}</span>
                                             )}
+                                            </button>
                                             {state.slides.length > 1 && (
                                                 <button
                                                     type="button"
@@ -245,7 +219,7 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                         type="button"
                                         aria-label="Add slide"
                                         onClick={addSlide}
-                                        className="w-12 h-12 rounded-lg border-2 border-dashed border-border hover:border-primary/50 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
+                                        className="w-14 h-16 rounded-lg border-2 border-dashed border-border hover:border-primary/50 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
                                     >
                                         <Plus className="w-4 h-4" />
                                     </button>
@@ -254,7 +228,7 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
 
                             {/* Active Slide Image Upload */}
                             <div className="grid gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Slide {state.activeSlideIndex + 1} Image</Label>
+                                <Label className="text-xs font-medium text-muted-foreground">Slide {state.activeSlideIndex + 1} image</Label>
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -262,11 +236,11 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                     className="hidden"
                                     onChange={e => handleImageUpload(e, state.activeSlideIndex)}
                                 />
-                                <div
+                                <button type="button" aria-label="Choose story image"
                                     onClick={() => fileInputRef.current?.click()}
                                     className={cn(
                                         "border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/50 hover:bg-muted/20 transition-all",
-                                        activeSlide?.imageUrl ? 'h-32 p-2' : 'h-48 p-6'
+                                        activeSlide?.imageUrl ? 'h-28 p-2' : 'h-24 p-3'
                                     )}
                                 >
                                     {activeSlide?.imageUrl ? (
@@ -276,28 +250,28 @@ export const StoriesSidebar: React.FC<StoriesSidebarProps> = ({
                                     ) : (
                                         <>
                                             <Upload className="w-8 h-8 text-muted-foreground" />
-                                            <span className="text-sm font-medium text-muted-foreground">Click to upload</span>
+                                            <span className="text-sm font-medium text-muted-foreground">Choose image</span>
                                         </>
                                     )}
-                                </div>
-                                <p className="text-xs text-muted-foreground">9:16 aspect ratio recommended. Supports JPEG, PNG, WebP.</p>
+                                </button>
+                                <p className="text-xs text-muted-foreground">9:16 · JPG, PNG or WebP</p>
                             </div>
 
                             <div className="grid gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Posted At</Label>
+                                <Label className="text-xs font-medium text-muted-foreground" htmlFor="story-time">Posted at</Label>
                                 <Input
                                     type="datetime-local"
-                                    value={state.postedAt}
+                                    id="story-time" value={state.postedAt}
                                     onChange={e => setPostedAt(e.target.value)}
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
                                 />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Time Label (shown on preview)</Label>
+                                <Label className="text-xs font-medium text-muted-foreground" htmlFor="story-time-label">Preview time</Label>
                                 <Input
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
-                                    value={state.timeAgo}
+                                    id="story-time-label" value={state.timeAgo}
                                     onChange={e => setTimeAgo(e.target.value)}
                                     placeholder="e.g. 3 months"
                                 />

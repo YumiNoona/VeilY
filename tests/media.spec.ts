@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
 
-// Extended suite. Run with MEDIA_QA=1 and keep the comparison sheets in test-results.
+// Extended suite. Run with MEDIA_QA=1 and keep the comparison sheets in .cache/playwright.
 test.describe.configure({mode:'parallel'});
 
 

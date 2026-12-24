@@ -128,7 +128,7 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
           const continues = i + 1 < messages.length && isSameGroup(messages[i + 1], message);
 
           return (
-            <div key={message.id} className="flex flex-col" style={{ marginBottom: continues ? '2px' : '8px' }}>
+            <div key={message.id} className="flex flex-col" style={{ marginBottom: message.reaction ? 21 : continues ? '2px' : '8px' }}>
               {appearance.showTimestamps && showDateSeparator && (
                 <div className="flex justify-center my-2">
                   <span className={cn(
@@ -155,17 +155,17 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
                       )}
                       {message.image && <img src={message.image} alt="" className="max-w-full rounded-lg mb-1" />}
                       {message.isVoiceNote ? (
-                        <div data-reaction={message.reaction || undefined}><VoiceNoteBubble
+                        <VoiceNoteBubble
                           duration={message.voiceDuration || "0:12"}
                           isOwn={message.isOwn}
                           platform="whatsapp"
                           darkMode={appearance.darkMode}
                           timestamp={appearance.showTimestamps ? formatTime(message.timestamp, appearance.use24HourFormat ?? false) : undefined}
                           senderAvatar={people.find(p => p.id === message.senderId)?.avatar}
-                        /></div>
+                        />
                       ) : (
                         <div className="relative leading-[1.3] [width:fit-content]">
-                          <span data-chat-message data-reaction={message.reaction || undefined} className={cn(
+                          <span data-chat-message className={cn(
                             "leading-[1.32] break-words whitespace-pre-wrap", ios ? "text-[16px]" : "text-[15px]",
                             appearance.darkMode ? "text-[#e9edef]" : "text-black"
                           )}>
@@ -183,6 +183,8 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
                           </span>
                         </div>
                       )}
+                      {message.reaction && <span data-reaction={message.reaction}
+                        className={cn("absolute -bottom-4 z-10 leading-none", message.isOwn ? "right-0" : "left-0")}/>}
                     </div>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align={message.isOwn ? "end" : "start"} className="w-40">

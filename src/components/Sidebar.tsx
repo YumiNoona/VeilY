@@ -288,10 +288,26 @@ export function Sidebar({
           platform={chatState.platform}
         />
 
+        {mode === 'call' && callState && (
+          <CallPlatformSection
+            platform={callState.platform}
+            onPlatformChange={(platform) => onPlatformChange(platform as any)}
+          />
+        )}
+
+        {mode === 'ai' && (
+          <AIModelSection
+            platform={chatState.platform}
+            onPlatformChange={onPlatformChange}
+            model={chatState.aiModel ?? ''}
+            onModelChange={onAiModelChange || (() => { })}
+          />
+        )}
+
         <div className="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
           <Accordion type="multiple" defaultValue={
-            mode === 'ai' ? ["app-model", "messages", "appearance"] : 
-            mode === 'call' ? ["call-participants", "app", "appearance"] :
+            mode === 'ai' ? ["messages", "appearance"] :
+            mode === 'call' ? ["call-participants", "appearance"] :
             ["app", "type", "people", "messages", "appearance"]
           } className="space-y-2">
 
@@ -315,13 +331,6 @@ export function Sidebar({
               />
             )}
 
-            {mode === 'call' && callState && (
-              <CallPlatformSection
-                platform={callState.platform}
-                onPlatformChange={(platform) => onPlatformChange(platform as any)}
-              />
-            )}
-
             {mode === 'default' && (
               <>
                 <TypeSection
@@ -337,15 +346,6 @@ export function Sidebar({
                   onRemovePerson={onRemovePerson}
                 />
               </>
-            )}
-
-            {mode === 'ai' && (
-              <AIModelSection
-                platform={chatState.platform}
-                onPlatformChange={onPlatformChange}
-                model={chatState.aiModel ?? ''}
-                onModelChange={onAiModelChange || (() => { })}
-              />
             )}
 
             {mode !== 'call' && (

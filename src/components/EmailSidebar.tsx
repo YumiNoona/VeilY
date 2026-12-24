@@ -1,6 +1,5 @@
-import { PlatformIcon } from './icons/PlatformIcons';
 import React from 'react';
-import { Plus, Trash2, ChevronDown, ChevronRight, RotateCcw, Wand2, FileText, Users, MessageCircle, Mail, Sparkles } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight, RotateCcw, Wand2, FileText, Users, MessageCircle, Sparkles } from 'lucide-react';
 import { useEmailState } from '@/hooks/useEmailState';
 import { SmartFillModal } from './modals/SmartFillModal';
 import { ParsedChat } from '@/lib/parsers';
@@ -25,7 +24,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { NetworkTabs } from './NetworkTabs';
 import { AppearanceSection } from './sidebar/sections/AppearanceSection';
 import { cn } from '@/lib/utils';
 import { EMAIL_TEMPLATES } from '@/lib/templates/template_files/email';
@@ -174,34 +173,10 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                 platform="email_thread"
             />
 
-            <div className="px-3 py-2.5 border-b border-sidebar-border shrink-0 flex items-center justify-center min-h-[56px]">
-                <Tabs
-                    value={state.provider}
-                    onValueChange={(val) => handleProviderChange(val as any)}
-                    className="w-full"
-                >
-                    <TabsList className="grid h-10 w-full grid-cols-3">
-                        <TabsTrigger value="generic" aria-label="Generic email">
-                            <Mail className="w-4 h-4" />
-                        </TabsTrigger>
-                        <TabsTrigger value="gmail" aria-label="Gmail">
-                            <svg viewBox="0 0 24 20" className="h-5 w-5">
-                                <path fill="#4285f4" d="M0 5l4 3v11H2q-2 0-2-2z"/>
-                                <path fill="#34a853" d="M24 5l-4 3v11h2q2 0 2-2z"/>
-                                <path fill="#ea4335" d="M4 2l8 6 8-6v6l-8 6-8-6z"/>
-                                <path fill="#c5221f" d="M0 5V3q0-4 4-1v6z"/>
-                                <path fill="#fbbc04" d="M24 5V3q0-4-4-1v6z"/>
-                            </svg>
-                        </TabsTrigger>
-                        <TabsTrigger value="outlook" aria-label="Outlook">
-                            <PlatformIcon platform="outlook" className="size-5"/>
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            </div>
+            <NetworkTabs kind="email" value={state.provider} items={['generic','gmail','outlook']} onChange={handleProviderChange}/>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                <Accordion type="multiple" defaultValue={["subject", "participants", "thread", "appearance"]} className="w-full">
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-2 scrollbar-thin">
+                <Accordion type="multiple" defaultValue={["subject", "thread"]} className="w-full">
                     
                     {/* SUBJECT & ATTACHMENT */}
                     <AccordionItem value="subject" className="border rounded-xl bg-card shadow-sm overflow-hidden">
@@ -210,23 +185,23 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <FileText className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Subject & Attachment</span>
+                                <span className="text-base font-semibold">Subject & attachment</span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
                             <div className="grid gap-2 mt-1">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Subject</Label>
+                                <Label htmlFor="email-subject" className="text-xs font-medium text-muted-foreground">Subject</Label>
                                 <Input
-                                    value={state.subject}
+                                    id="email-subject" value={state.subject}
                                     onChange={e => setSubject(e.target.value)}
                                     placeholder="Email subject..."
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
                                 />
                             </div>
                             <div className="grid grid-cols-1 gap-2">
-                                <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Attachment</Label>
+                                <Label className="text-xs font-medium text-muted-foreground" htmlFor="attachment-name">Attachment</Label>
                                 <Input
-                                    value={state.attachment}
+                                    id="attachment-name" value={state.attachment}
                                     onChange={e => setAttachment(e.target.value)}
                                     placeholder="file.pdf"
                                     className="h-10 text-sm font-medium bg-background border-zinc-200"
@@ -253,7 +228,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                             </div>
                             <div className="space-y-3">
                                 {state.participants.map((p, i) => (
-                                    <div key={p.id} className="p-3 border rounded-lg bg-card space-y-3 relative">
+                                    <div key={p.id} className="studio-card space-y-3 relative">
                                         <div className="flex items-center justify-between">
                                             <Label className="font-medium">Participant {i + 1}</Label>
                                             {state.participants.length > 1 && (
@@ -261,7 +236,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                     variant="ghost"
                                                     size="icon"
                                                     className="h-6 w-6 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
-                                                    onClick={() => removeParticipant(p.id)}
+                                                    aria-label={"Remove " + p.name} onClick={() => removeParticipant(p.id)}
                                                 >
                                                     <Trash2 className="h-3 w-3" />
                                                 </Button>
@@ -269,13 +244,13 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                         </div>
                                         <div className="grid gap-3">
                                             <Input
-                                                value={p.name}
+                                                aria-label={"Participant " + (i+1) + " name"} value={p.name}
                                                 onChange={e => updateParticipant(p.id, { name: e.target.value })}
                                                 placeholder="Full Name"
                                                 className="h-10 text-sm font-medium bg-background border-zinc-200"
                                             />
                                             <Input
-                                                value={p.email}
+                                                aria-label={"Participant " + (i+1) + " email"} value={p.email}
                                                 onChange={e => updateParticipant(p.id, { email: e.target.value })}
                                                 placeholder="email@example.com"
                                                 className="h-10 text-sm font-medium bg-background border-zinc-200"
@@ -312,7 +287,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                 <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                     <MessageCircle className="w-3.5 h-3.5 text-primary" />
                                 </div>
-                                <span className="text-base font-semibold">Email Thread</span>
+                                <span className="text-base font-semibold">Email thread</span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2 px-3 pb-3">
@@ -329,7 +304,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                             </div>
                             
                             <p className="text-xs text-muted-foreground mb-4">
-                                Use <strong>**double asterisks**</strong> around text to redact it (e.g., **secret info**)
+                                Wrap private text in **double asterisks** to hide it.
                             </p>
 
                             <div className="space-y-3">
@@ -338,7 +313,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                     const sender = state.participants.find(p => p.id === email.fromParticipantId);
 
                                     return (
-                                        <Card key={email.id} className="p-3 bg-muted/30 relative">
+                                        <Card key={email.id} className="studio-card relative">
                                             <Button 
                                                 variant="ghost" 
                                                 size="icon" 
@@ -349,12 +324,11 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                 <Trash2 className="h-3 w-3"/>
                                             </Button>
 
-                                            <div 
-                                                className="mb-3 pr-8 flex items-center cursor-pointer select-none"
+                                            <button type="button" aria-expanded={!isCollapsed} className="w-full min-h-8 pr-8 flex items-center aria-expanded:mb-3"
                                                 onClick={() => toggleEmailCollapse(email.id)}
                                             >
                                                 {isCollapsed ? <ChevronRight className="w-4 h-4 mr-1 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 mr-1 text-muted-foreground" />}
-                                                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground mr-2">
+                                                <span className="text-xs font-medium text-muted-foreground mr-2">
                                                     Email {idx + 1}
                                                 </span>
                                                 {isCollapsed && (
@@ -362,7 +336,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                         {sender?.name || 'Unknown'}
                                                     </span>
                                                 )}
-                                            </div>
+                                            </button>
 
                                             {!isCollapsed && (
                                                 <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -372,7 +346,7 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                             value={email.fromParticipantId}
                                                             onValueChange={(val) => updateEmail(email.id, { fromParticipantId: val })}
                                                         >
-                                                            <SelectTrigger className="w-full text-sm font-medium h-10 bg-background border-zinc-200">
+                                                            <SelectTrigger aria-label="Sender" className="w-full text-sm font-medium h-10 bg-background border-zinc-200">
                                                                 <SelectValue placeholder="Select sender..." />
                                                             </SelectTrigger>
                                                             <SelectContent>
@@ -384,23 +358,23 @@ export const EmailSidebar: React.FC<EmailSidebarProps> = ({
                                                     </div>
 
                                                     <div className="grid grid-cols-1 gap-2">
-                                                        <Label>Date & Time</Label>
+                                                        <Label htmlFor={"sent-" + email.id}>Date & time</Label>
                                                         <Input
                                                             type="datetime-local"
                                                             style={{ minWidth: 0, width: "100%", paddingInline: 4 }}
-                                                            value={email.dateTime}
+                                                            id={"sent-" + email.id} value={email.dateTime}
                                                             onChange={e => updateEmail(email.id, { dateTime: e.target.value })}
                                                             className="h-10 text-sm font-medium bg-background border-zinc-200"
                                                         />
                                                     </div>
 
                                                     <div className="grid grid-cols-1 gap-2">
-                                                        <Label>Body</Label>
+                                                        <Label htmlFor={"body-" + email.id}>Body</Label>
                                                         <Textarea
-                                                            value={email.body}
+                                                            id={"body-" + email.id} value={email.body}
                                                             onChange={e => updateEmail(email.id, { body: e.target.value })}
                                                             placeholder="Email body... Use **text** to redact."
-                                                            className="min-h-[120px] font-mono whitespace-pre-wrap text-sm border-zinc-200 leading-relaxed"
+                                                            className="min-h-[120px] whitespace-pre-wrap text-sm border-zinc-200 leading-relaxed"
                                                         />
                                                     </div>
                                                 </div>

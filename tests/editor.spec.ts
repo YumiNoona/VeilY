@@ -65,6 +65,7 @@ test('Gmail and Outlook retain replies and redact headers', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 800});
   await page.goto('/app/email');
   await page.getByText('+ Add Email').click();
+  await page.getByRole('button',{name:/^Participants/}).click();
   await page.locator('#redact-name-p1').click();
   await page.locator('#redact-email-p1').click();
   for (const name of ['Gmail', 'Outlook']) {

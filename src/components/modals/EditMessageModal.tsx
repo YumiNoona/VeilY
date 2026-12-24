@@ -33,21 +33,21 @@ export function EditMessageModal({ isOpen, onClose, onSave, initialText }: EditM
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px] bg-[#1a1b1e] border-[#2c2d31] text-white">
+            <DialogContent className="studio-modal sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-[17px] font-semibold">
                         <div className="p-1.5 rounded-full bg-blue-500/10">
                             <Edit2 className="w-4 h-4 text-blue-400" />
                         </div>
-                        Edit Message
+                        Edit message
                     </DialogTitle>
                     <DialogDescription className="sr-only">Change the text of this chat message.</DialogDescription>
                 </DialogHeader>
 
-                <div className="py-4">
+                <div>
                     <Textarea
-                        className="min-h-[120px] bg-[#0f1012] border-[#2c2d31] text-white placeholder:text-zinc-600 focus-visible:ring-blue-500/50 resize-none rounded-xl"
-                        value={text}
+                        className="min-h-[120px] bg-background text-foreground resize-y rounded-xl"
+                        aria-label="Message text" value={text}
                         onChange={(e) => setText(e.target.value)}
                         placeholder="Type your message here..."
                         autoFocus
@@ -58,16 +58,16 @@ export function EditMessageModal({ isOpen, onClose, onSave, initialText }: EditM
                     <Button 
                         variant="ghost" 
                         onClick={onClose}
-                        className="text-zinc-400 hover:text-white hover:bg-white/5 rounded-xl px-6"
+                        className="text-muted-foreground rounded-xl px-6"
                     >
                         Cancel
                     </Button>
                     <Button 
                         onClick={handleSave}
-                        className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-6 flex items-center gap-2"
+                        className="rounded-xl px-6 flex items-center gap-2"
                     >
                         <Save className="w-4 h-4" />
-                        Save Changes
+                        Save changes
                     </Button>
                 </DialogFooter>
             </DialogContent>

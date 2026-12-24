@@ -1,26 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Download, Heart, Images, MessageCircle, MessagesSquare, Moon, Sun, Share2, Sparkles, Video } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Heart, MessagesSquare, Moon, Sun } from 'lucide-react';
 import { useSiteTheme } from "@/hooks/useSiteTheme";
 import { SupportModal } from '@/components/modals/SupportModal';
 import '@fontsource-variable/sora/index.css';
 import './landing.css';
-
-const tools = [
-  ['', MessagesSquare, 'Chats', 'Write both sides of a conversation or bring the whole group in.'],
-  ['/ai-chat', Sparkles, 'AI chats', 'Name your model and script the most unlikely answer.'],
-  ['/social', Share2, 'Social posts', 'Try a caption, add a photo and set the reactions.'],
-  ['/comments', MessageCircle, 'Comments', 'Build a thread, one perfectly timed reply at a time.'],
-  ['/stories', Images, 'Stories', 'Turn travel photos into a sequence of slides.'],
-  ['/email', AtSign, 'Email', 'Mock up an inbox exchange, subject line to signature.'],
-  ['/group-call', Video, 'Calls', 'Set the cast, camera states and meeting layout.'],
-] as const;
 
 const examples = [
   {name:'Messages', path:'', src:'/messages.webp', alt:'Maya names her new kitten Ravioli in a fictional iMessage chat'},
   {name:'Stories', path:'/stories', src:'/sample-stories.webp', alt:'A story overlooking the Seine at sunset'},
   {name:'Posts', path:'/social', src:'/sample-social.webp', alt:'A photo post about walking home through the city'},
   {name:'Comments', path:'/comments', src:'/sample-comments.webp', alt:'Bakers swapping tips in a comment thread'},
+  {name:'AI chats', path:'/ai-chat', src:'/sample-ai-chat.webp', alt:'Claude helps write a note to neighbours about a piano delivery'},
+  {name:'Email', path:'/email', src:'/sample-email.webp', alt:'An email with homepage review notes and a PDF attachment'},
+  {name:'Group calls', path:'/group-call', src:'/sample-group-call.webp', alt:'Three friends planning their weekend on a group video call'},
 ];
 
 function Showcase() {
@@ -94,14 +87,6 @@ export default function Landing() {
         <video aria-label="Veily editor walkthrough with music and on-screen instructions"
           src="/tour.mp4" poster="/tour-cover.webp" preload="none" controls playsInline/>
       </div>
-      <section className="home-tools">
-        <h2>What are you making?</h2>
-        <div>{tools.map(([path, Icon, label, copy]) =>
-          <Link key={label} to={'/app' + path}><Icon/><ArrowUpRight size={19}/><h3>{label}</h3><p>{copy}</p></Link>)}
-          <a href={installer}
-            onClick={() => setSupport(true)}><Download/><ArrowUpRight size={19}/><h3>Windows app</h3><p>Download Veily for Windows x64 and edit offline.</p></a>
-        </div>
-      </section>
     </main>
     <SupportModal isOpen={support} onOpenChange={setSupport}/>
   </div>;

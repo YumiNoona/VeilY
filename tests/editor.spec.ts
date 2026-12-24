@@ -221,13 +221,17 @@ test('copy image via clipboard', async ({context,page,browserName}) => {
 
 test('landing demo, editor links and local profile', async ({page}) => {
   await page.goto('/');
-  await expect(page.locator('.home-tools a[href^="/app"]')).toHaveCount(7);
+  await expect(page.locator('main > :last-child')).toHaveClass('home-tour');
   await expect(page.locator('footer')).toHaveCount(0);
   await page.getByLabel('Like comment').click();
   await expect(page.getByLabel('Like comment')).toHaveAttribute('aria-pressed','true');
-  for (const name of ['Stories','Posts','Comments','Messages']) {
+  for (const [name, path] of Object.entries({
+    Stories:'/stories', Posts:'/social', Comments:'/comments', 'AI chats':'/ai-chat',
+    Email:'/email', 'Group calls':'/group-call', Messages:'',
+  })) {
     await page.getByLabel('Next mockup').click();
     await expect(page.locator('.gallery-nav span')).toHaveText(name);
+    await expect(page.locator('.main-print')).toHaveAttribute('href', '/app' + path);
     const dimensions = await page.locator('.main-print img').evaluate(async (img: HTMLImageElement) => {
       await img.decode();
       return [img.naturalWidth, img.naturalHeight];

@@ -327,6 +327,8 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
     const format = getVideoFormat();
     if (!format) throw new Error('Video recording is unavailable in this browser.');
     const scroller = autoScroll ? findChatScroller(element) : null;
+    // Static feeds can reuse their rasterized frame instead of rebuilding the DOM at 30 fps.
+    const staticFeed = element.matches("[data-static-feed]") || !!element.querySelector("[data-static-feed]");
     const originalScrollTop = scroller?.scrollTop ?? 0;
     const output = document.createElement('canvas');
     let stream: MediaStream | undefined;
@@ -388,7 +390,7 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
                 }
             } else if (reachedEnd && layer) {
                 layer.paint(context, 1);
-            } else if (!autoScroll) {
+            } else if (!autoScroll && !staticFeed) {
                 draw(await captureElement(element, scale));
             } else {
                 context.drawImage(output, 0, 0);

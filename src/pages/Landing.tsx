@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, AtSign, Download, Heart, Images, MessageCircle, MessagesSquare, Play, Share2, Sparkles, Video } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Download, Heart, Images, MessageCircle, MessagesSquare, Share2, Sparkles, Video } from 'lucide-react';
 import { SupportModal } from '@/components/modals/SupportModal';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import '@fontsource-variable/sora/index.css';
 import './landing.css';
 
@@ -16,9 +15,84 @@ const tools = [
   ['/group-call', Video, 'Calls', 'Set the cast, camera states and meeting layout.'],
 ] as const;
 
+const examples = [
+  {name:'Messages', path:'', src:'/messages.webp', alt:'Maya names her new kitten Ravioli in a fictional iMessage chat'},
+  {name:'Stories', path:'/stories', src:'/sample-stories.webp', alt:'A story overlooking the Seine at sunset'},
+  {name:'Posts', path:'/social', src:'/sample-social.webp', alt:'A photo post about walking home through the city'},
+  {name:'Comments', path:'/comments', src:'/sample-comments.webp', alt:'Bakers swapping tips in a comment thread'},
+];
+
+function Showcase() {
+  const [index, setIndex] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const move = (step: number) => setIndex(i => (i + step + examples.length) % examples.length);
+  const current = examples[index];
+  const next = examples[(index + 1) % examples.length];
+  return <section className="showcase" aria-label="Mockup gallery" aria-roledescription="carousel">
+    <div className="home-art" onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+      onTouchEnd={e => {
+        if (touch.current === null) return;
+        const distance = touch.current.x - e.changedTouches[0].clientX;
+        const vertical = touch.current.y - e.changedTouches[0].clientY;
+        if (Math.abs(distance) > Math.max(55, Math.abs(vertical))) move(Math.sign(distance));
+        touch.current = null;
+      }}>
+      <div className="print-stack" key={current.name}>
+        <button className="back-print" onClick={() => move(1)} aria-label={'Show ' + next.name}>
+          <img src={next.src} alt=""/>
+        </button>
+        <Link className="main-print" to={'/app' + current.path} aria-label={'Create ' + current.name}>
+          <img src={current.src} alt={current.alt}/>
+        </Link>
+      </div>
+      {index === 0 && <div className="home-comment">
+        <img width="38" height="38" src="/avatars/ravioli.webp" alt=""/>
+        <Link to="/app/comments"><b>the.dog</b> <small>2m · Parody</small><br/>I would like to speak to the landlord.<small>Reply</small></Link>
+        <button aria-label="Like comment" aria-pressed={liked} onClick={() => setLiked(!liked)}>
+          <Heart size={19} fill={liked ? 'currentColor' : 'none'}/>{liked ? 843 : 842}
+        </button>
+      </div>}
+    </div>
+    <div className="gallery-nav">
+      <button aria-label="Previous mockup" onClick={() => move(-1)}><ArrowLeft size={19}/></button>
+      <span aria-live="polite">{current.name}</span>
+      <button aria-label="Next mockup" onClick={() => move(1)}><ArrowRight size={19}/></button>
+    </div>
+  </section>;
+}
+
+const chapters = [
+  [3,'Edit a conversation'], [9,'Style it and press play'], [15,'Name your AI model'],
+  [20,'Add posts and replies'], [25.5,'Create a story'], [30,'Try email and calls'], [36,'Export your mockup'],
+] as const;
+
+function Tour() {
+  const player = useRef<HTMLVideoElement>(null);
+  const [time, setTime] = useState(0);
+  function seek(seconds: number) {
+    const video = player.current;
+    if (!video) return;
+    video.currentTime = seconds;
+    video.play().catch(() => video.focus());
+  }
+  return <section className="home-tour">
+    <div>
+      <h2>See it in action.</h2>
+      <div className="chapters">{chapters.map(([start,title], i) =>
+        <button key={start} onClick={() => seek(start)}
+          aria-current={time >= start && time < (chapters[i+1]?.[0] ?? Infinity) ? 'true' : undefined}>
+          <span>0:{String(Math.floor(start)).padStart(2,'0')}</span>{title}
+        </button>)}</div>
+    </div>
+    <video ref={player} aria-label="Veily editor walkthrough with music and on-screen instructions"
+      onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
+      src="/tour.mp4" poster="/tour-cover.webp" preload="none" controls playsInline/>
+  </section>;
+}
+
 export default function Landing() {
   const [support, setSupport] = useState(false);
-  const [demo, setDemo] = useState(false);
   useEffect(() => { document.title = 'Veily · Chat and social mockup maker'; }, []);
   return <div className="home">
     <nav aria-label="Main">
@@ -29,24 +103,15 @@ export default function Landing() {
     <main>
       <section className="home-hero">
         <div>
-          <div className="home-tag"><span/> Free mockup studio</div>
           <h1>Make chat<br/>screenshots.<br/><em>Write both sides.</em></h1>
           <p>Design fictional chats, posts and comment threads. Preview them on iOS, Android or desktop, then save an image or video.</p>
           <div className="home-actions">
             <Link to="/app" className="home-primary">Start creating <ArrowRight size={19}/></Link>
-            <button onClick={() => setDemo(true)}><Play size={16} fill="currentColor"/> Watch 45s demo</button>
           </div>
-          <small>No account needed · Edits stay in this tab</small>
         </div>
-        <div className="home-art">
-          <img width="750" height="1512" className="home-phone" src="/messages.webp" alt="Fictional iMessage conversation with Maya about keeping a stray kitten named Ravioli"/>
-          <Link className="home-comment" to="/app/comments">
-            <img width="38" height="38" src="/avatars/ravioli.webp" className="object-cover h-[38px]" alt=""/>
-            <div><b>the.dog</b> <small>2m · Parody</small><br/>I would like to speak to the landlord.<small>Reply</small></div>
-            <span><Heart size={18} fill="#fb4c73" color="#fb4c73"/>842</span>
-          </Link>
-        </div>
+        <Showcase/>
       </section>
+      <Tour/>
       <section className="home-tools">
         <h2>What are you making?</h2>
         <div>{tools.map(([path, Icon, label, copy]) =>
@@ -56,14 +121,6 @@ export default function Landing() {
         </div>
       </section>
     </main>
-    <footer><b>Veily</b> Label fictional content when sharing. <a href="https://github.com/YumiNoona/VeilY">GitHub ↗</a></footer>
     <SupportModal isOpen={support} onOpenChange={setSupport}/>
-    <Dialog open={demo} onOpenChange={setDemo}>
-      <DialogContent className="max-w-5xl w-[94vw] p-2 pt-10 bg-black text-white">
-        <DialogTitle className="sr-only">Veily in 45 seconds</DialogTitle>
-        <DialogDescription className="sr-only">Silent walkthrough of the editors, device previews and export options.</DialogDescription>
-        {demo && <video className="w-full max-h-[78dvh]" src="/tour.mp4" autoPlay muted playsInline controls/>}
-      </DialogContent>
-    </Dialog>
   </div>;
 }

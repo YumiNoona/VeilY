@@ -75,3 +75,6 @@ src-tauri/gen/schemas/
 # Playwright
 /test-results/
 /playwright-report/
+
+# Local soundtrack source for the published tour
+/assets/intro.mp3

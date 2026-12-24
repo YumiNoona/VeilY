@@ -1,0 +1,29 @@
+:root .app-dialog.support-card[role=dialog],
+:root[data-theme=dark] .app-dialog.support-card[role=dialog] {
+  background:#fcf8ee;color:#1b332b;color-scheme:light;max-width:410px;
+  border:1px solid #fff9;border-radius:28px;padding:30px 24px 24px;
+  font:500 14px/1.55 'Sora Variable',sans-serif;gap:16px;
+  box-shadow:0 24px 90px #17231840;
+}
+.support-card .support-heart {
+  display:grid;place-items:center;background:#f9dda7;color:#b74116;
+  width:54px;height:54px;margin:0 auto 10px;border-radius:50%;transform:rotate(-10deg);
+}
+.support-card h2 {font-size:26px;letter-spacing:-.055em;text-align:center}
+.support-card p {font-size:14px;font-weight:400;line-height:1.6;max-width:290px;align-self:center;color:#565d51;text-align:center}
+.support-card img {border-radius:16px;margin:auto;box-shadow:0 2px 12px #3f2e140d}
+.support-id {display:flex;align-items:center;gap:6px;border:1px solid #1b332b29;padding:4px 6px 4px 12px;border-radius:16px;font-size:13px}
+.support-id span {flex:1;overflow-wrap:anywhere;user-select:all}
+.support-id button {display:flex;align-items:center;gap:6px;color:#a13b14;padding:12px 8px;font-weight:600}
+.support-done {border-radius:999px;padding:14px;background:#1b332b;color:white;font-weight:600}
+.support-done:hover {background:#b74116}
+.support-card button:focus-visible {outline:2px solid #b74116;outline-offset:2px}
+@media(max-width:380px),(max-height:600px) {
+  :root[data-theme] .app-dialog.support-card[role=dialog] {padding:20px 14px;gap:12px}
+  .support-card img {width:156px}
+  .support-id {font-size:12px;gap:2px;padding-left:8px}
+  .support-id button {padding-inline:4px}
+}
+@media(max-width:350px) {
+  .support-id {flex-direction:column;padding:10px 6px 0;gap:0}
+}

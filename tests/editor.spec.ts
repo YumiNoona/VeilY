@@ -222,9 +222,20 @@ test('copy image via clipboard', async ({context,page,browserName}) => {
 test('landing demo, editor links and local profile', async ({page}) => {
   await page.goto('/');
   await expect(page.locator('.home-tools a[href^="/app"]')).toHaveCount(7);
-  await page.getByRole('button', {name:/Watch/}).click();
-  await expect(page.locator('video')).toHaveAttribute('src','/tour.mp4');
-  await page.keyboard.press('Escape');
+  await expect(page.locator('footer')).toHaveCount(0);
+  await page.getByLabel('Like comment').click();
+  await expect(page.getByLabel('Like comment')).toHaveAttribute('aria-pressed','true');
+  for (const name of ['Stories','Posts','Comments','Messages']) {
+    await page.getByLabel('Next mockup').click();
+    await expect(page.locator('.gallery-nav span')).toHaveText(name);
+    await page.locator('.main-print img').evaluate((img: HTMLImageElement) => img.decode());
+  }
+  await expect(page.locator('video')).toHaveAttribute('preload','none');
+  await page.getByRole('button', {name:/Export your mockup/}).click();
+  await expect.poll(() => page.locator('video').evaluate((v:HTMLVideoElement) => v.currentTime)).toBeGreaterThan(36);
+  await page.locator('video').evaluate((v:HTMLVideoElement) => v.pause());
+  await page.getByLabel('Support Veily').click();
+  await dismissSupport(page);
   await page.getByText('Start creating').click();
   await page.getByLabel('Profile settings').click();
   await page.getByLabel('Display Name').fill('Nisha');

@@ -163,7 +163,7 @@ Veily/
 
 ## Media in v5.0
 
-The [45-second silent walkthrough](./public/tour.mp4) loads when you open the demo. The [iOS example](./public/messages.webp) comes from the editor. The editor uses local WebP photos, so story slides and avatars also work without a connection. Four full-resolution avatar originals are kept in [assets/avatars](./assets/avatars) outside the production bundle.
+The [45-second walkthrough](./public/tour.mp4) plays inline on the homepage with a soundtrack and chapter controls. The [iOS example](./public/messages.webp) comes from the editor. The editor uses local WebP photos, so story slides and avatars also work without a connection. Four full-resolution avatar originals are kept in [assets/avatars](./assets/avatars) outside the production bundle.
 
 See [photo credits](./assets/README.md) for the stock photo sources. The app icons and trademarks belong to their respective owners.
 

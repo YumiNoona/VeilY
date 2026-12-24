@@ -162,6 +162,12 @@ const captureElement = async (
     const safeScale = getSafeCanvasScale(width, height, requestedScale);
 
     try {
+        // SVG foreignObject serialization loses ::placeholder styling. Paint
+        // read-only composer hints as text in the export clone only.
+        const hints = new Map<string, string>();
+        for (const input of captureTarget.querySelectorAll<HTMLInputElement>('input[readonly][placeholder]')) {
+            if (!input.value) hints.set(input.placeholder, getComputedStyle(input, '::placeholder').color);
+        }
         return await domToCanvas(captureTarget, {
             scale: safeScale,
             width,
@@ -176,6 +182,14 @@ const captureElement = async (
                     node.style.animationPlayState = 'paused';
                     node.style.transition = 'none';
                     node.style.caretColor = 'transparent';
+                    if (node instanceof HTMLInputElement && node.readOnly && !node.value) {
+                        const color = hints.get(node.placeholder);
+                        if (color) {
+                            node.setAttribute('value', node.placeholder);
+                            node.style.color = color;
+                            node.style.webkitTextFillColor = color;
+                        }
+                    }
                     // The exported subtree is detached from the app's theme provider.
                     // Preserve the theme on the capture root so Tailwind dark variants
                     // inside previews render exactly as they do on screen.
@@ -278,6 +292,36 @@ export const copyToClipboard = async (
 };
 
 /** Record the active preview with the best supported browser encoder. */
+// Render a scrolling conversation once. Only move the message viewport, so the
+// status bar, desktop sidebar, composer and frame remain stationary.
+async function prepareScrollLayer(element: HTMLElement, scroller: HTMLElement, distance: number,
+    scale: number, output: HTMLCanvasElement) {
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    // Keep the extra bitmap below 8 MP. Long/4K recordings fall back to live capture.
+    if (width * (height + distance) * scale ** 2 > 8_000_000 || (height + distance) * scale > 16384) return;
+    const source = await captureElement(element, scale, 'full');
+    const bounds = element.getBoundingClientRect();
+    const rect = scroller.getBoundingClientRect();
+    const x = (rect.left - bounds.left) / bounds.width;
+    const y = (rect.top - bounds.top) / bounds.height;
+    const w = rect.width / bounds.width;
+    const h = rect.height / bounds.height;
+    const sourceHeight = source.height * height / (height + distance);
+    const dx = Math.round(x * output.width);
+    const dy = Math.round(y * output.height);
+    const dw = Math.round(w * output.width);
+    const dh = Math.round(h * output.height);
+    return {
+        paint(context: CanvasRenderingContext2D, progress: number) {
+            context.clearRect(dx, dy, dw, dh);
+            context.drawImage(source, x * source.width, y * sourceHeight + progress * (source.height - sourceHeight),
+                w * source.width, h * sourceHeight, dx, dy, dw, dh);
+        },
+        release() { source.width = source.height = 0; },
+    };
+}
+
 export const exportAsVideo = async (element: HTMLElement, options: VideoExportOptions = {}) => {
     const { scale = 1.5, durationMs = 6000, fps = 30, autoScroll, onProgress } = options;
     const format = getVideoFormat();
@@ -287,6 +331,8 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
     const output = document.createElement('canvas');
     let stream: MediaStream | undefined;
     let recorder: MediaRecorder | undefined;
+    let layer: Awaited<ReturnType<typeof prepareScrollLayer>>;
+    const scrollDistance = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
     try {
         if (scroller) scroller.scrollTop = 0;
         const first = await captureElement(element, scale);
@@ -300,7 +346,9 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
             context.drawImage(frame, 0, 0, output.width, output.height);
             frame.width = frame.height = 0;
         };
-        draw(first);
+        if (scroller && scrollDistance) {
+            layer = await prepareScrollLayer(element, scroller, scrollDistance, scale, output);
+        }
         stream = output.captureStream(fps);
         const pixels = output.width * output.height;
         recorder = new MediaRecorder(stream, {
@@ -318,19 +366,35 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
             recording.onerror = () => { failed = true; resolve(); };
         });
         recorder.start(500);
+        draw(first);
         const start = performance.now();
-        const scrollDistance = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
-        while (!failed && performance.now() - start < durationMs) {
+        let reachedEnd = !scrollDistance;
+        let finish = durationMs;
+        const hold = Math.min(700, durationMs * 0.22);
+        const lead = Math.min(350, durationMs * 0.1);
+        while (!failed && (performance.now() - start < finish || !reachedEnd)) {
             const elapsed = performance.now() - start;
-            if (scroller) scroller.scrollTop = scrollDistance * Math.min(1, elapsed / (durationMs * 0.88));
-            // Static previews only need a heartbeat. Animated chats and stories need fresh frames.
-            if (scrollDistance || !autoScroll) {
+            const progress = Math.max(0, Math.min(1, (elapsed - lead) / (durationMs - lead - hold)));
+            if (scroller && progress && !reachedEnd) {
+                if (layer) layer.paint(context, progress);
+                else {
+                    scroller.scrollTop = scrollDistance * progress;
+                    draw(await captureElement(element, scale));
+                }
+                if (progress === 1) {
+                    reachedEnd = true;
+                    // Allow the encoder to receive the last frame even after a slow render.
+                    finish = Math.max(durationMs, performance.now() - start + hold);
+                }
+            } else if (reachedEnd && layer) {
+                layer.paint(context, 1);
+            } else if (!autoScroll) {
                 draw(await captureElement(element, scale));
             } else {
                 context.drawImage(output, 0, 0);
             }
             onProgress?.(Math.min(0.98, elapsed / durationMs));
-            await new Promise(resolve => window.setTimeout(resolve, 60));
+            await new Promise(resolve => window.setTimeout(resolve, 1000 / fps));
         }
         if (recorder.state !== 'inactive') recorder.stop();
         await stopped;
@@ -342,6 +406,7 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
     } finally {
         if (recorder && recorder.state !== 'inactive') recorder.stop();
         stream?.getTracks().forEach(track => track.stop());
+        layer?.release();
         output.width = output.height = 0;
         if (scroller) scroller.scrollTop = originalScrollTop;
     }

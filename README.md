@@ -32,6 +32,8 @@ No account is required for the editor. Most work stays in the browser or desktop
 
 ## Editing and saving
 
+Use the moon or sun beside Donate to change the editor theme. The site remembers your choice on this browser. Each mockup keeps its own appearance and export colors.
+
 Choose iOS, Android or Desktop beside Design in the left panel. The right toolbar contains undo, redo, zoom, fit, fullscreen, playback where supported, copy and export. On a phone, switch between Edit and Preview. Open Design for a frame, gradient, custom background or transparent margins. In the chat editors, Design also controls playback speed and incoming notification banners. Choose reactions beside each message. Drag its handle or focus it and use Space, arrow keys and Space to move it.
 
 Undo and redo keep up to 50 changes per editor for the current session. Use Ctrl or Command with Z and Shift+Z outside text fields. Switching between editors keeps your changes in memory. Reloading or closing the tab clears the session. Export before leaving. In AI Chat, type a model name in the left panel or edit the label directly in the preview. Each provider remembers its own label during the session.
@@ -42,12 +44,12 @@ Device previews are approximations. iMessage and FaceTime on Android are marked 
 
 | Editor | Included content |
 | --- | --- |
-| Chat | 30 templates and more than 60 randomized conversations |
-| AI Chat | 11 templates with customizable provider and model labels |
+| Chat | 30 templates and 28 randomized conversations |
+| AI Chat | 11 templates, 8 randomized conversations and editable model labels |
 | Social | 10 templates and 20 randomized posts |
 | Comments | 5 templates and 20 randomized threads |
-| Email | 15 templates and 20 randomized email scenarios |
-| Stories | 18 templates and 20 randomized story scenarios |
+| Email | 15 templates and 10 randomized email exchanges |
+| Stories | 18 templates and 16 randomized story scenarios |
 | Calls | Presets for five calling platforms |
 
 ## Local development
@@ -82,6 +84,17 @@ npm run test:e2e
 ```
 
 The suite checks mobile editing, chat layouts, email redaction and export controls. It downloads a Standard PNG for 41 editor variants in three device modes in Chromium and WebKit, checking the file signature, dimensions and minimum size. Clipboard permission automation runs in Chromium only.
+
+For the extended export checks, run these commands in PowerShell.
+
+```powershell
+npm run build
+$env:MEDIA_QA = '1'
+npx playwright test media.spec.ts
+Remove-Item Env:MEDIA_QA
+```
+
+The extended suite records three-second Standard videos where supported and checks the PNG fallback elsewhere. It expands long threads in all 20 chat and AI apps. Each comparison PNG in `test-results` shows the native preview on the left and the downloaded file on the right. Video comparisons include the first and last frames. Browser emulation does not test a physical phone’s share sheet or photo library.
 
 ### Desktop app
 

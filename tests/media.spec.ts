@@ -1,4 +1,4 @@
-import { chooseDevice, editors } from './editors.js';
+import { chooseDevice, editors, waitForPreviewAssets } from './editors.js';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -46,7 +46,7 @@ async function compare(page: Page, video: boolean, app: string, device: string) 
   await canvas.evaluate((el:HTMLElement,{extra,video})=>{
     const copy = el.cloneNode(true) as HTMLElement;
     copy.id = 'reference';
-    Object.assign(copy.style,{position:'fixed',top:0,left:0,zIndex:2147483647,pointerEvents:'none',backgroundColor:'#fff'});
+    Object.assign(copy.style,{position:'fixed',top:0,left:0,zIndex:2147483647,pointerEvents:'none',backgroundColor:video && copy.querySelector('[data-export-theme=dark]') ? '#09090b' : '#fff'});
     document.body.append(copy);
     const root = copy.querySelector<HTMLElement>('[data-export-root]')!;
     if (!video && extra) root.style.height = root.offsetHeight + extra + 'px';
@@ -75,6 +75,7 @@ async function compare(page: Page, video: boolean, app: string, device: string) 
     ctx.fillRect(0,0,sheet.width,sheet.height);
     ctx.drawImage(await load(start),0,0);
     let duration=0;
+    let declaredDuration: number | null = null;
     if (video) {
       ctx.drawImage(await load(end),0,height);
       const v=document.createElement('video');
@@ -84,6 +85,7 @@ async function compare(page: Page, video: boolean, app: string, device: string) 
       const ready = new Promise<void>((resolve,reject)=>{v.onloadeddata=()=>resolve();v.onerror=()=>reject(Error(v.error?.message));});
       v.load();
       await ready;
+      if (extension === 'webm' && Number.isFinite(v.duration)) declaredDuration = v.duration;
       if (Math.abs(v.videoWidth-width)>1 || Math.abs(v.videoHeight-height)>1) throw Error('Wrong video dimensions');
       const firstFrame = new Promise<void>(resolve => v.requestVideoFrameCallback(()=>{
         ctx.drawImage(v,width,0,width,height);
@@ -110,19 +112,25 @@ async function compare(page: Page, video: boolean, app: string, device: string) 
       for(let i=0;i<a.length;i++) diff+=Math.abs(a[i]-b[i]);
       errors.push(Math.round(diff*400/(3*a.length))/100);
     }
-    return {duration,errors,png:sheet.toDataURL().split(',')[1]};
+    return {duration,declaredDuration,errors,png:sheet.toDataURL().split(',')[1]};
   },{start:start.toString('base64'),end:end.toString('base64'),bytes:bytes.toString('base64'),width,height,video,extension:file.suggestedFilename().split('.').pop()});
   const name = [app,device,video?'video':extra?'full':'fallback'].join('-');
   await writeFile(test.info().outputPath(name+'.png'),Buffer.from(result.png,'base64'));
   console.log(name,result.errors,result.duration);
-  if(video) expect.soft(result.duration).toBeGreaterThan(2.4);
+  if (video) {
+    expect.soft(result.duration).toBeGreaterThan(2.4);
+    // Timestamped WebM files carry a finite duration in the container.
+    // Real-time recordings can be streamed without this metadata.
+    if (result.declaredDuration != null) expect.soft(result.declaredDuration).toBeCloseTo(3, 1);
+  }
   for(const error of result.errors) expect.soft(error,name).toBeLessThan(video ? 10 : 5);
 }
 
 if (process.env.MEDIA_QA === '1') for(const [route,apps] of Object.entries(editors)) {
   for(const device of ['ios','android','desktop']) {
-    for(const app of apps) test((route||'/chat')+' '+app+' '+device,async({page})=>{
+    for(const app of apps) test((route||'/chat')+' '+app+' '+device,async({page,browserName})=>{
       test.setTimeout(70000);
+      await page.emulateMedia({colorScheme:browserName==='chromium'?'dark':'light'});
       await page.setViewportSize({width:1366,height:840});
       await page.goto('/app'+route);
       await chooseDevice(page, device);
@@ -139,7 +147,7 @@ if (process.env.MEDIA_QA === '1') for(const [route,apps] of Object.entries(edito
       for (const video of chat?[false,true]:[true]) {
         if(device!=='desktop') await page.setViewportSize({width:375,height:667});
         await expect(page.locator('[data-canvas]')).toBeVisible();
-        await page.evaluate(()=>document.fonts.ready.then(()=>true));
+        await waitForPreviewAssets(page);
         await compare(page,video,app,device);
       }
     });

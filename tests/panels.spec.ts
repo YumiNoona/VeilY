@@ -10,8 +10,10 @@ test('dark studio picker and design controls at phone width',async({page})=>{
   await expect(panel.locator('select:visible, [title]')).toHaveCount(0);
   for(const width of [320,375,768,1024,1340]){
     await page.setViewportSize({width,height:740});
-    expect(await panel.locator('.app-choice').evaluateAll(buttons=>buttons.filter(el=>el.scrollWidth>el.clientWidth+1||el.clientHeight>44).map(el=>el.textContent))).toEqual([]);
+    expect(await panel.locator('.app-choice').evaluateAll(buttons=>buttons.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||el.clientHeight<44).map(el=>el.textContent))).toEqual([]);
   }
+  await expect(panel.locator('.app-choice')).toHaveCount(editors[''].length);
+  await expect(panel.locator('.app-choice[aria-pressed=true] .app-check')).toHaveCount(1);
   await page.setViewportSize({width:320,height:568});
   await page.getByLabel('Customize design').click();
   const dialog=page.getByRole('dialog');

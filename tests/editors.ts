@@ -15,3 +15,13 @@ export async function chooseDevice(page:Page, device:string) {
   await trigger.click();
   await page.getByRole('option',{name:new RegExp('^'+device+'$','i')}).click();
 }
+
+// Measure after the post image has its natural height. The exporter also waits
+// for these assets, so an earlier reading can be a whole image too short.
+export async function waitForPreviewAssets(page:Page) {
+  await page.locator('[data-canvas]').evaluate(async el=>{
+    await document.fonts.ready;
+    await Promise.all(Array.from(el.querySelectorAll('img'),image=>image.decode()));
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  });
+}

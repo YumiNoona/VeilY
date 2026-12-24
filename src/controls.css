@@ -27,13 +27,6 @@
   background:#1b2332; border-color:var(--hairline); box-shadow:inset 0 1px #ffffff03;
 }
 :root[data-theme=dark] .editor-workspace > aside :is(.border-b,.border-t,.border-r,.border-l) {border-color:var(--hairline)}
-:root[data-theme=dark] .app-shell .editor-settings .app-choice {
-  background:#ffffff04; border-color:var(--hairline); color:var(--control-ink);
-}
-:root[data-theme=dark] .app-shell .editor-settings .app-choice:hover {background:var(--wash)}
-:root[data-theme=dark] .app-shell .editor-settings .app-choice[aria-pressed=true] {
-  background:var(--active-fill); border-color:#7eb4ff99; color:#eff6ff;
-}
 :root[data-theme=dark] .editor-settings :is([data-brand=x],[data-brand=tiktok],[data-brand=twitter],[aria-label="Snapchat story"]) svg {color:#f5f8ff!important}
 :root[data-theme=dark] .editor-settings [data-brand=snapchat] svg {color:#ffef49}
 :root[data-theme=dark] .editor-settings [data-brand=slack] svg {color:#d4a1da}
@@ -51,12 +44,66 @@
 .editor-settings > .shrink-0 button:not([role=combobox]) {width:40px; padding:0; flex:none}
 .editor-settings > .shrink-0 button svg {width:16px;height:16px}
 .editor-settings :is(button, input, textarea),.studio-tools button,.studio-modal button {transition:background-color .14s,border-color .14s,color .14s,box-shadow .14s}
-.editor-settings .app-choice {min-width:0; gap:6px; font-size:13px; letter-spacing:-.012em}
-.editor-settings .app-choice :is(img,svg) {width:17px; height:17px; flex:none}
-.editor-settings .app-picker .app-choice {justify-content:flex-start; padding:8px 6px;white-space:nowrap}
-.editor-settings .app-picker .app-choice:last-child {justify-content:center}
-@container (min-width:388px) {
-  .editor-settings .app-picker .app-choice {justify-content:center; font-size:12.5px;gap:5px}
+.app-picker {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+}
+.editor-settings .app-choice {
+  --tint:6%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  min-width:0;
+  min-height:56px;
+  gap:5px;
+  padding:6px 0;
+  border-radius:14px;
+  color:var(--control-ink);
+  font-size:11px;
+  font-weight:500;
+  line-height:1.2;
+  letter-spacing:-.02em;
+  background:var(--wash);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--brand) var(--tint),transparent),var(--wash));
+  border:1px solid color-mix(in srgb,var(--brand) 12%,var(--wash));
+}
+.editor-settings .app-choice[data-wide] {
+  flex-direction:row;
+  grid-column:span 2;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+  --tint:12%;
+}
+.app-choice .app-mark {width:21px;height:21px;color:var(--brand)}
+.app-choice:is([data-brand=x],[data-brand=tiktok],[data-brand=snapchat]) .app-mark {color:#111827}
+.app-choice[data-wide] .app-mark {width:26px;height:26px}
+.app-choice[data-brand=instagram] {background:linear-gradient(140deg,#984cff15,#ff3b8518,#ffac391e)}
+.app-choice .app-check {
+  position:absolute;right:4px;top:4px;width:14px;height:14px;
+  color:hsl(var(--background));background:hsl(var(--foreground));border-radius:50%;padding:2px;
+}
+.editor-settings .app-choice[aria-pressed=true] {
+  background:color-mix(in srgb,var(--brand) 19%,transparent);
+  color:hsl(var(--foreground));
+  border-color:color-mix(in srgb,var(--brand) 80%,var(--control-ink));
+}
+.editor-settings .app-choice:focus-visible {outline:2px solid var(--active-ink);outline-offset:1px}
+@media (hover:hover) {
+  .editor-settings .app-choice:hover {border-color:var(--brand);box-shadow:0 3px 9px #10204010}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .app-mark {transition:transform .16s ease}
+  .app-choice:hover .app-mark {transform:translateY(-1px) scale(1.09)}
+}
+@container (max-width:355px) {
+  .editor-settings .app-choice {font-size:10px}
+  .editor-settings .app-choice[data-wide] {font-size:12px;gap:5px}
+  .app-choice[data-wide] .app-mark {width:21px;height:21px}
+  .app-choice .app-check {width:12px;height:12px;right:2px;top:2px}
 }
 .editor-workspace .editor-settings .message-actions button:focus-visible {outline:2px solid #609afe99;outline-offset:1px}
 .editor-workspace .editor-settings .message-actions button:focus:not(:focus-visible) {outline:none}
@@ -77,9 +124,7 @@
 .editor-workspace .editor-settings .network-tabs button {overflow-wrap:normal}
 :root[data-theme=dark] .app-shell .studio-tools {background:transparent}
 :root[data-theme=dark] .app-shell .editor-settings .studio-select {border-color:var(--hairline)}
-@container (max-width:387px) { .editor-settings .app-picker .app-choice:last-child {justify-content:flex-start} }
 @container (max-width:310px) {
-  .editor-settings .app-picker .app-choice {padding-inline:7px; font-size:12px}
   .thread-fields {grid-template-columns:minmax(0,1fr)}
 }
 .editor-workspace .editor-settings textarea.ai-message-text {min-height:90px; line-height:1.5; field-sizing:content; max-height:240px}

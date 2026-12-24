@@ -75,7 +75,7 @@ export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPo
         <div
             ref={previewRef}
             data-export-root
-            data-static-feed
+            data-static-preview
             data-export-theme={state.config.theme}
             data-feed={state.platform} className="post-preview overflow-hidden rounded-xl [overflow-wrap:anywhere]"
             style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, facebook: 500, linkedin: 550, reddit: 650 })[state.platform] + 32,

@@ -5,7 +5,7 @@ import { useDevice } from './StudioCanvas';
 export function FeedHeader({platform, comments, dark, count}: {platform:string; comments?:boolean; dark:boolean; count?: number}) {
   const device = useDevice();
   if (device === 'desktop') {
-    const colors = dark ? 'text-white border-white/15' : 'text-[#17191c] border-black/10';
+    const colors = dark ? 'text-white border-white/15 bg-zinc-950' : 'text-[#17191c] border-black/10 bg-white';
     if (platform === 'twitter') return <div className={'flex items-center gap-7 px-4 pb-4 text-xl font-bold '+colors}><ArrowLeft size={20}/>Post</div>;
     const name = ({youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',reddit:'reddit'} as Record<string,string>)[platform];
     return <div className={'mb-3 flex h-12 items-center gap-3 border-b px-2 pb-3 '+colors}>

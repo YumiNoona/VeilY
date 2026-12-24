@@ -210,7 +210,7 @@ export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>
     }));
 
     return (
-        <div ref={captureRef} data-export-root data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" && state.provider === "generic" ? "p-4" : ""}>
+        <div ref={captureRef} data-export-root data-static-preview data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" && state.provider === "generic" ? "p-4" : ""}>
             <div className="relative">
                 {device === "desktop" && state.provider !== "generic" ? <WebMail state={state}/> : <EmailCard state={state}/> }
                 <Watermark isDark={state.appearance.darkMode} />

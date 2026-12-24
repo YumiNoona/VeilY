@@ -94,7 +94,7 @@ export default function GroupCall() {
       >
         <div
             ref={previewRef}
-            data-export-root
+            data-export-root data-static-preview
             data-export-theme={appearance.darkMode ? "dark" : "light"}
             className={cn(
                 "call-preview flex flex-col overflow-hidden shadow-2xl",

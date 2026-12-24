@@ -193,7 +193,7 @@ export const StoriesPreview = React.forwardRef<StoriesPreviewRef, StoriesPreview
     }));
 
     return (
-        <div ref={captureRef} data-export-root data-export-theme="dark" className={device === "desktop" ? "flex w-[1040px] items-center justify-center gap-10 bg-[#151515] text-white" : "block relative"}>
+        <div ref={captureRef} data-export-root data-static-preview={state.platform === 'instagram' || state.platform === 'snapchat' || undefined} data-export-theme="dark" className={device === "desktop" ? "flex w-[1040px] items-center justify-center gap-10 bg-[#151515] text-white" : "block relative"}>
             {device === "desktop" && <button aria-label="Previous story" disabled={state.activeSlideIndex === 0} onClick={() => onSlideChange?.(state.activeSlideIndex-1)} className="rounded-full bg-white/30 p-2 disabled:opacity-25"><ChevronLeft/></button>}
             <StoryFrame state={state} onSlideChange={onSlideChange} />
             {device === "desktop" && <button aria-label="Next story" disabled={state.activeSlideIndex >= state.slides.length-1} onClick={() => onSlideChange?.(state.activeSlideIndex+1)} className="rounded-full bg-white/30 p-2 disabled:opacity-25"><ChevronRight/></button>}

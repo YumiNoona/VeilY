@@ -1,7 +1,8 @@
 export const getVideoFormat = () => {
     if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported ||
         typeof HTMLCanvasElement.prototype.captureStream !== 'function') return null;
-    const mimeType = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
+    // Prefer the lower-cost VP8 encoder for real-time screen capture on busy devices.
+    const mimeType = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4']
         .find(type => MediaRecorder.isTypeSupported(type));
     if (!mimeType) return null;
     return { mimeType, extension: mimeType === 'video/mp4' ? 'mp4' : 'webm' };
@@ -137,6 +138,7 @@ const captureElement = async (
     scale: number,
     captureMode: CaptureMode = 'viewport',
     targetLongEdge?: number | null,
+    backgroundColor: string | null = null,
 ) => {
     if (!element.isConnected || !element.offsetWidth || !element.offsetHeight) {
         throw new Error('Preview unavailable. Open the preview and retry.');
@@ -172,7 +174,7 @@ const captureElement = async (
             scale: safeScale,
             width,
             height,
-            backgroundColor: null,
+            backgroundColor,
             timeout: 15000,
             maximumCanvasSize: 32760,
             filter: (node) => !(node instanceof HTMLElement && node.hasAttribute('data-html2canvas-ignore')),
@@ -295,12 +297,12 @@ export const copyToClipboard = async (
 // Render a scrolling conversation once. Only move the message viewport, so the
 // status bar, desktop sidebar, composer and frame remain stationary.
 async function prepareScrollLayer(element: HTMLElement, scroller: HTMLElement, distance: number,
-    scale: number, output: HTMLCanvasElement) {
+    scale: number, output: HTMLCanvasElement, matte: string) {
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     // Keep the extra bitmap below 8 MP. Long/4K recordings fall back to live capture.
     if (width * (height + distance) * scale ** 2 > 8_000_000 || (height + distance) * scale > 16384) return;
-    const source = await captureElement(element, scale, 'full');
+    const source = await captureElement(element, scale, 'full', null, matte);
     const bounds = element.getBoundingClientRect();
     const rect = scroller.getBoundingClientRect();
     const x = (rect.left - bounds.left) / bounds.width;
@@ -327,8 +329,7 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
     const format = getVideoFormat();
     if (!format) throw new Error('Video recording is unavailable in this browser.');
     const scroller = autoScroll ? findChatScroller(element) : null;
-    // Static feeds can reuse their rasterized frame instead of rebuilding the DOM at 30 fps.
-    const staticFeed = element.matches("[data-static-feed]") || !!element.querySelector("[data-static-feed]");
+    const staticPreview = element.matches('[data-static-preview]') || !!element.querySelector('[data-static-preview]');
     const originalScrollTop = scroller?.scrollTop ?? 0;
     const output = document.createElement('canvas');
     let stream: MediaStream | undefined;
@@ -337,7 +338,12 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
     const scrollDistance = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
     try {
         if (scroller) scroller.scrollTop = 0;
-        const first = await captureElement(element, scale);
+        // Video encoders discard alpha. Composite transparent regions against
+        // the mockup theme, independent of the surrounding editor theme.
+        const dark = element.matches('[data-export-theme="dark"]') || element.querySelector('[data-export-theme="dark"]');
+        const matte = dark ? '#09090b' : '#ffffff';
+        const captureFrame = () => captureElement(element, scale, 'viewport', null, matte);
+        const first = await captureFrame();
         // H.264 requires even dimensions.
         output.width = first.width + first.width % 2;
         output.height = first.height + first.height % 2;
@@ -349,13 +355,46 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
             frame.width = frame.height = 0;
         };
         if (scroller && scrollDistance) {
-            layer = await prepareScrollLayer(element, scroller, scrollDistance, scale, output);
+            layer = await prepareScrollLayer(element, scroller, scrollDistance, scale, output, matte);
         }
-        stream = output.captureStream(fps);
         const pixels = output.width * output.height;
+        // Sending identical frames at full rate can starve the encoder on mobile.
+        const frameRate = Math.min(fps, staticPreview ? 8 : pixels >= 8_000_000 ? 15 : 30);
+        const bitrate = pixels >= 8_000_000 ? 24_000_000 : pixels >= 2_000_000 ? 12_000_000 : 6_000_000;
+        const hold = Math.min(700, durationMs * 0.22);
+        const lead = Math.min(350, durationMs * 0.1);
+        const scrollProgress = (elapsed: number) =>
+            Math.max(0, Math.min(1, (elapsed - lead) / (durationMs - lead - hold)));
+        const name = (options.filename || 'mockup-' + Date.now()).replace(/\.(webm|mp4)$/i, '');
+        // Very large scrolls use real-time capture to avoid another full bitmap.
+        const sampleLive = !staticPreview && !autoScroll;
+        if ((!scrollDistance || layer) && format.extension === 'webm' && typeof VideoEncoder !== 'undefined') {
+            let video: Blob | null = null;
+            try {
+                const { encodeTimeline } = await import('./encode-timeline');
+                context.drawImage(first, 0, 0, output.width, output.height);
+                video = await encodeTimeline({
+                    canvas: output, durationMs, fps: layer || sampleLive ? frameRate : 4, bitrate,
+                    sampleLive: sampleLive ? async () => draw(await captureFrame()) : undefined,
+                    paint: elapsed => layer?.paint(context, scrollProgress(elapsed)),
+                    progress: onProgress,
+                });
+            } catch (error) {
+                // A device can advertise WebCodecs but reject this size or run out of encoder slots.
+                console.warn('Using real-time recording for this preview.', error);
+                onProgress?.(0);
+            }
+            if (video) {
+                first.width = first.height = 0;
+                onProgress?.(1);
+                return await saveBlob(video, name + '.webm');
+            }
+        }
+
+        stream = output.captureStream(frameRate);
         recorder = new MediaRecorder(stream, {
             mimeType: format.mimeType,
-            videoBitsPerSecond: pixels >= 8_000_000 ? 24_000_000 : pixels >= 2_000_000 ? 12_000_000 : 6_000_000,
+            videoBitsPerSecond: bitrate,
         });
         const chunks: Blob[] = [];
         let failed = false;
@@ -372,16 +411,14 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
         const start = performance.now();
         let reachedEnd = !scrollDistance;
         let finish = durationMs;
-        const hold = Math.min(700, durationMs * 0.22);
-        const lead = Math.min(350, durationMs * 0.1);
         while (!failed && (performance.now() - start < finish || !reachedEnd)) {
             const elapsed = performance.now() - start;
-            const progress = Math.max(0, Math.min(1, (elapsed - lead) / (durationMs - lead - hold)));
+            const progress = scrollProgress(elapsed);
             if (scroller && progress && !reachedEnd) {
                 if (layer) layer.paint(context, progress);
                 else {
                     scroller.scrollTop = scrollDistance * progress;
-                    draw(await captureElement(element, scale));
+                    draw(await captureFrame());
                 }
                 if (progress === 1) {
                     reachedEnd = true;
@@ -390,20 +427,29 @@ export const exportAsVideo = async (element: HTMLElement, options: VideoExportOp
                 }
             } else if (reachedEnd && layer) {
                 layer.paint(context, 1);
-            } else if (!autoScroll && !staticFeed) {
-                draw(await captureElement(element, scale));
+            } else if (!autoScroll && !staticPreview) {
+                draw(await captureFrame());
             } else {
                 context.drawImage(output, 0, 0);
             }
             onProgress?.(Math.min(0.98, elapsed / durationMs));
-            await new Promise(resolve => window.setTimeout(resolve, 1000 / fps));
+            const interval = 1000 / frameRate;
+            const remaining = finish - (performance.now() - start);
+            // Leave room for a final sample without filling the queue during the still tail.
+            const delay = reachedEnd && autoScroll ? Math.max(interval, Math.min(125, remaining - interval)) : interval;
+            await new Promise(resolve => window.setTimeout(resolve, delay));
+        }
+        // Canvas capture is asynchronous. Submit the final paint, then let the
+        // encoder drain without advancing the scene or adding more frames.
+        if (!failed && recorder.state === 'recording') {
+            context.drawImage(output, 0, 0);
+            await new Promise(resolve => window.setTimeout(resolve, 350));
         }
         if (recorder.state !== 'inactive') recorder.stop();
         await stopped;
         if (failed || !chunks.length) throw new Error('Video encoding failed. Try Standard quality or a different browser.');
         const video = new Blob(chunks, { type: format.mimeType.split(';')[0] });
         onProgress?.(1);
-        const name = (options.filename || 'mockup-' + Date.now()).replace(/\.(webm|mp4)$/i, '');
         return await saveBlob(video, name + '.' + format.extension);
     } finally {
         if (recorder && recorder.state !== 'inactive') recorder.stop();

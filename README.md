@@ -105,7 +105,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-The suite checks mobile editing, chat layouts, email redaction and export controls. It downloads a Standard PNG for 41 editor variants in three device modes in Chromium and WebKit, checking the file signature, dimensions and minimum size. Clipboard permission automation runs in Chromium only.
+The suite checks all seven editors in light and dark themes, including the app picker, template menus, Design and Export dialogs. It downloads Standard PNGs for 41 app layouts in three device modes in Chromium and WebKit. The phone tests switch between Edit and Preview at 375 × 667, and desktop tests use 1366 × 840. Clipboard permission automation runs in Chromium only.
 
 For the extended export checks, run these commands in PowerShell.
 
@@ -114,9 +114,14 @@ npm run build
 $env:MEDIA_QA = '1'
 npx playwright test media.spec.ts
 Remove-Item Env:MEDIA_QA
+
+# Run separately to check each ZIP and all three PNG sizes inside it.
+$env:ZIP_QA = '1'
+npx playwright test downloads.spec.ts
+Remove-Item Env:ZIP_QA
 ```
 
-The extended suite records three-second Standard videos where supported and checks the PNG fallback elsewhere. It expands long threads in all 20 chat and AI apps. Each comparison PNG in `.cache/playwright` shows the native preview on the left and the downloaded file on the right. Video comparisons include the first and last frames. Browser emulation does not test a physical phone’s share sheet or photo library.
+The media suite records three-second Standard videos where supported and checks the PNG fallback elsewhere. It expands long threads in all 20 chat and AI apps. Each comparison PNG in `.cache/playwright` shows the native preview on the left and the downloaded file on the right. Video comparisons include the first and last frames. Use a separate `--output` directory for each run to retain earlier reports. Browser emulation does not test a physical phone’s share sheet or photo library.
 
 ### Desktop app
 
@@ -159,7 +164,9 @@ Veily/
 ## Export notes
 
 - Image export creates a PNG of the active preview and design. Batch export packages Standard, HD and 4K PNGs of that preview into a ZIP. Transparent margins preserve opaque app content. Large canvases are limited to 16 million pixels.
-- Video export uses WebM or MP4 depending on browser support and can restart chat animation before capture.
+- Video export uses WebM or MP4 depending on browser support. When WebCodecs supports VP8, the encoder uses explicit frame timestamps for static scenes, live playback and pre-rendered scrolls. [Mediabunny](https://github.com/Vanilagy/mediabunny) loads on demand for these exports.
+- Video uses the mockup theme to fill transparent areas. Use PNG to keep transparent pixels.
+- Very large scrolls and browsers without a compatible encoder use real-time recording. Keep the tab visible until recording finishes.
 - Standard preserves the preview dimensions. HD and 4K scale the longest edge up to 1920 and 3840 pixels.
 - Browsers without compatible `MediaRecorder` and canvas capture support offer PNG only.
 

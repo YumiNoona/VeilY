@@ -1,3 +1,4 @@
+import { pickScenario } from './scenarios';
 import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
 import { getAvatarUrl } from '@/lib/avatar-utils';
@@ -38,9 +39,9 @@ export interface CommentsState {
 const INITIAL_PROFILES: Profile[] = [
     {
         id: 'creator',
-        name: 'Meera Makes',
+        name: 'Meera Iyer',
         handle: 'meeramakes',
-        avatar: getAvatarUrl('Meera Makes'),
+        avatar: getAvatarUrl('Meera Iyer'),
         verified: false,
         isCreator: true,
     },
@@ -64,7 +65,7 @@ const INITIAL_COMMENTS: Comment[] = [
     {
         id: 'c1',
         userId: 'user1',
-        text: 'Tried this with the smaller tin and it still baked evenly. Saving the recipe.',
+        text: 'Used my 6 inch tin and gave it another 8 mins. Came out clean!',
         likes: '84',
         timeAgo: '2h',
         isLikedByAuthor: true,
@@ -72,7 +73,7 @@ const INITIAL_COMMENTS: Comment[] = [
             {
                 id: 'r1',
                 userId: 'creator',
-                text: 'Good to know. I was worried the centre would stay soft in that size.',
+                text: 'Priya thank you! Two people asked me about that tin yesterday.',
                 likes: '18',
                 timeAgo: '1h',
                 replies: [],
@@ -232,7 +233,7 @@ export const useCommentState = () => {
     };
 
     const randomizeState = () => {
-        const scenario = commentScenarios[Math.floor(Math.random() * commentScenarios.length)];
+        const scenario = pickScenario(commentScenarios.filter(s => s.platform === state.platform), s => s.comments[0].text === state.comments[0]?.text);
         
         const newProfiles: Profile[] = [
             { id: 'creator', ...scenario.creator, handle: scenario.creator.handle.replace(/^@/, ''), avatar: getAvatarUrl(scenario.creator.name), verified: false, isCreator: true },
@@ -257,13 +258,8 @@ export const useCommentState = () => {
 
         setState(prev => ({
             ...prev,
-            platform: scenario.platform as CommentPlatform,
             profiles: newProfiles,
             comments: newComments,
-            config: {
-                ...prev.config,
-                theme: Math.random() > 0.5 ? 'dark' : 'light'
-            }
         }));
         
         toast.success(`Randomized: ${scenario.name}`);

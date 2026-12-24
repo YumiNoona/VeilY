@@ -15,7 +15,7 @@ import {
     Mail,
     Video,
     ChevronDown,
-    Heart
+    Sun, Moon, Heart
 } from "lucide-react";
 import {
     DropdownMenu,
@@ -32,6 +32,13 @@ import {
 } from "@/components/ui/avatar";
 
 export const Navbar = () => {
+    const [night, setNight] = useState(() => document.documentElement.dataset.theme === 'dark');
+    const toggleTheme = () => {
+        const theme = night ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        setNight(!night);
+        try { localStorage.setItem('veily-theme', theme); } catch { /* Private browsing */ }
+    };
     const location = useLocation();
     const { 
         user, 
@@ -198,7 +205,7 @@ export const Navbar = () => {
                             aria-label={`Switch editor, current editor is ${activeTab.label}`}
                         >
                             <ActiveIcon className="h-4 w-4" />
-                            <span className="hidden min-[375px]:inline">{activeTab.label}</span>
+                            <span className="hidden min-[450px]:inline">{activeTab.label}</span>
                             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -232,24 +239,29 @@ export const Navbar = () => {
             />
 
             {/* RIGHT: User Actions */}
-            <div className="flex items-center justify-end gap-1 sm:gap-3 shrink-0">
+            <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0">
                 <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setSupportModalOpen(true)}
-                    className="h-9 rounded-full border-rose-200 bg-rose-50 px-3 text-rose-600 shadow-sm hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700"
+                    className="h-9 rounded-full border-rose-200 bg-rose-50 px-2 sm:px-3 text-rose-600 shadow-sm hover:border-rose-300 hover:bg-rose-100 hover:text-rose-700"
                     aria-label="Support Veily"
                 >
                     <Heart className="h-4 w-4 fill-current" />
                     <span className="hidden xl:inline">Donate</span>
+                </Button>
+                <Button type="button" variant="outline" size="icon" className="h-9 w-9 rounded-full"
+                    aria-label="Dark theme" aria-pressed={night} title={night ? 'Use light theme' : 'Use dark theme'}
+                    onClick={toggleTheme}>
+                    {night ? <Sun size={17}/> : <Moon size={17}/>}
                 </Button>
                 {!user ? (
                     <Button 
                         variant="ghost" 
                         size="sm" 
                         onClick={() => setAuthModalOpen(true)}
-                        className="text-[13px] font-bold h-9 px-5 rounded-full hover:bg-muted"
+                        className="text-[13px] font-bold h-9 px-2 sm:px-4 rounded-full hover:bg-muted"
                     >
                         Sign In
                     </Button>

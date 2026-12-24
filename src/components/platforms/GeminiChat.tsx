@@ -95,7 +95,7 @@ export function GeminiChat({ messages, appearance, aiModel, onAiModelChange, dev
                     <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><Gem className="h-4 w-4" /> Explore Gems</button>
                     <button className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs"><History className="h-4 w-4" /> Activity</button>
                     <p className="mb-1 mt-4 px-2 text-[10px] font-semibold uppercase text-muted-foreground">Recent</p>
-                    {['UI portfolio mockups', 'Trip ideas', 'Research outline'].map((item, index) => <div key={item} className={cn("truncate rounded-lg px-2 py-2 text-xs", index === 0 && (appearance.darkMode ? "bg-white/5" : "bg-white/70"))}>{item}</div>)}
+                    {[messages.find(m => m.isOwn)?.text || 'New chat', 'Packing a carry-on for Goa', 'Scan old family photos'].map((item, index) => <div key={index} className={cn("truncate rounded-lg px-2 py-2 text-xs", index === 0 && (appearance.darkMode ? "bg-white/5" : "bg-white/70"))}>{item}</div>)}
                     <div className="mt-auto flex items-center gap-2 px-2 py-2 text-xs"><Settings className="h-4 w-4" /> Settings and help</div>
                 </aside>
             )}

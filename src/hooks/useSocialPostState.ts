@@ -1,3 +1,4 @@
+import { pickScenario } from './scenarios';
 import { createEditorDraft } from "./useEditorDraft";
 import { useCallback } from "react";
 import { toast } from 'sonner';
@@ -65,7 +66,7 @@ const defaultState: SocialPostState = {
     verified: false,
   },
   content: {
-    text: "Pune at sunset. A quiet moment above the city.",
+    text: "We went upstairs to bring the chairs in and ended up staying till the lights came on.",
     image: '/stories/rooftop-evening.png',
     date: new Date(),
   },
@@ -121,11 +122,10 @@ export const useSocialPostState = () => {
   };
 
   const randomizeState = () => {
-    const scenario = socialScenarios[Math.floor(Math.random() * socialScenarios.length)];
+    const scenario = pickScenario(socialScenarios.filter(s => s.platform === state.platform), s => s.text === state.content.text);
     
     setState(prev => ({
       ...prev,
-      platform: scenario.platform as SocialPlatform,
       author: {
         name: scenario.author.name,
         handle: scenario.author.handle,
@@ -140,10 +140,6 @@ export const useSocialPostState = () => {
       metrics: {
         ...prev.metrics,
         ...scenario.metrics
-      },
-      config: {
-        ...prev.config,
-        theme: Math.random() > 0.5 ? 'dark' : 'light'
       },
       threadItems: [],
     }));

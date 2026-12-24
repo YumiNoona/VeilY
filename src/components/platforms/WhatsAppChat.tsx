@@ -40,12 +40,12 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
   const conversationTitle = chatType === 'group' ? groupTitle : (displayPerson?.name || 'Contact');
   const latestMessage = messages.at(-1)?.text || 'No messages yet';
   const desktopChats: DesktopSidebarChat[] = [
-    { id: 'maya', name: 'Maya Chen', snippet: 'The final screens look great. Sending notes now.', time: '3:48 PM' },
-    { id: 'design-team', name: 'Design Team', snippet: 'Sofia: I updated the prototype link.', time: '2:15 PM', unread: 3, groupAvatars: ['/avatars/sofia-martinez.png', '/avatars/liam-carter.png'] },
-    { id: 'weekend', name: 'Weekend Plans', snippet: 'Dinner at 8 works for everyone 🙌', time: 'Yesterday', groupAvatars: ['/avatars/maya-chen.png', '/avatars/daniel-kim.png'] },
-    { id: 'daniel', name: 'Daniel Kim', snippet: 'Thanks! I’ll review it tomorrow morning.', time: 'Tuesday' },
-    { id: 'sofia', name: 'Sofia Martinez', snippet: 'Coffee after the client call?', time: 'Monday' },
-    { id: 'liam', name: 'Liam Carter', snippet: 'The photos are uploaded. Take a look.', time: 'Sunday' },
+    { id: 'maya', name: 'Maya Chen', snippet: 'Is that your tote by the door?', time: '3:48 PM' },
+    { id: 'design-team', name: 'Design Team', snippet: 'Sofia: Try the second link, the first one expired', time: '2:15 PM', unread: 3, groupAvatars: ['/avatars/sofia-martinez.png', '/avatars/liam-carter.png'] },
+    { id: 'weekend', name: 'Weekend Plans', snippet: 'Priya: Table for six, under my name', time: 'Yesterday', groupAvatars: ['/avatars/maya-chen.png', '/avatars/daniel-kim.png'] },
+    { id: 'daniel', name: 'Daniel Kim', snippet: 'Found the spare, I’ll bring it over', time: 'Tuesday' },
+    { id: 'sofia', name: 'Sofia Martinez', snippet: 'Flat white or your usual?', time: 'Monday' },
+    { id: 'liam', name: 'Liam Carter', snippet: 'Photo 24 is the one with Mum in it', time: 'Sunday' },
   ];
 
   const updateDesktopChat = (id: string, field: 'name' | 'snippet', value: string) => {
@@ -55,7 +55,7 @@ export function WhatsAppChat({ messages, people, activePerson, chatType, deviceV
 
   const sidebarChats: DesktopSidebarChat[] = [
     { id: 'active', name: conversationTitle, snippet: latestMessage, time: messages.length ? formatTime(messages[messages.length - 1].timestamp, appearance.use24HourFormat) : '', active: true },
-    ...desktopChats.map(chat => ({...chat, ...appearance.inboxOverrides?.[chat.id]})),
+    ...desktopChats.map(chat => ({...chat, ...appearance.inboxOverrides?.[chat.id]})).filter(chat => chat.name !== conversationTitle),
   ];
 
   const isSameGroup = (msg: typeof messages[0], prevMsg: typeof messages[0] | null) => {

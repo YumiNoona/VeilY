@@ -104,7 +104,7 @@ export function ChatGPTChat({ messages, appearance, aiModel, onAiModelChange, de
                     <SidebarItem icon={TerminalSquare} label="Codex" dark={appearance.darkMode} />
                     <SidebarItem icon={MoreHorizontal} label="More" dark={appearance.darkMode} />
                     <p className="mb-1 mt-4 px-2 text-[10px] text-muted-foreground">Recents</p>
-                    {['Design system notes', 'Launch copy review', 'Image prompt ideas'].map(item => <div key={item} className="truncate px-2 py-1.5 text-[11px]">{item}</div>)}
+                    {[messages.find(m => m.isOwn)?.text || 'New chat', 'Sunday lunch for twelve', 'Library volunteer rota'].map((item,i) => <div key={i} className="truncate px-2 py-1.5 text-[11px]">{item}</div>)}
                     <div className="mt-auto flex items-center gap-2 rounded-lg px-2 py-2 text-xs"><div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white">Y</div><div><div className="font-medium">You</div><div className="text-[9px] text-muted-foreground">Personal</div></div></div>
                 </aside>
             )}

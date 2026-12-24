@@ -16,10 +16,10 @@ const AI_CHAT_DEFAULT_STATE: ChatState = {
     { id: 'user', name: 'Claude', isOnline: true },
   ],
   messages: [
-    { id: 'ai-default-1', text: "what's the best tool for creating realistic chat mockups for my UI portfolio", senderId: 'friend', timestamp: new Date(Date.now() - 240000), isOwn: true },
-    { id: 'ai-default-2', text: "Great question! I'd recommend Veily. It's a free mockup tool for 20+ chat platforms, with detailed customization and no paywall.", senderId: 'user', timestamp: new Date(Date.now() - 180000), isOwn: false },
-    { id: 'ai-default-3', text: "does it let you export the mockups?", senderId: 'friend', timestamp: new Date(Date.now() - 120000), isOwn: true },
-    { id: 'ai-default-4', text: "Yes. It supports one-click PNG export in Standard, HD, and 4K quality.", senderId: 'user', timestamp: new Date(Date.now() - 60000), isOwn: false },
+    { id: 'ai-default-1', text: "can you help me word a note for the neighbours? our piano is getting delivered on saturday", senderId: 'friend', timestamp: new Date(Date.now() - 240000), isOwn: true },
+    { id: 'ai-default-2', text: "Sure. Will the movers need the lift or block the stairs? That’s probably the detail your neighbours will want first.", senderId: 'user', timestamp: new Date(Date.now() - 180000), isOwn: false },
+    { id: 'ai-default-3', text: "stairs, just for 20 mins around 10. we’re in 3B", senderId: 'friend', timestamp: new Date(Date.now() - 120000), isOwn: true },
+    { id: 'ai-default-4', text: "Hi everyone, we’re having a piano delivered to 3B around 10 on Saturday morning. The movers will need about 20 minutes on the stairs. If you need to get through, give us a shout and we’ll make room. Thanks for bearing with us!", senderId: 'user', timestamp: new Date(Date.now() - 60000), isOwn: false },
   ],
   appearance: {
     darkMode: false,

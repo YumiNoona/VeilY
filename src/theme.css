@@ -1,0 +1,76 @@
+/* The editor and portalled controls share a palette. Mockups own their theme. */
+[data-canvas] { color-scheme: light; color:hsl(var(--foreground)); }
+:root[data-theme=dark] :is(.app-shell, [role=dialog], [role=alertdialog], [data-radix-popper-content-wrapper], [data-sonner-toast]) {
+  color-scheme: dark;
+  --background: 222 29% 10%;
+  --foreground: 215 33% 95%;
+  --card: 222 23% 15%;
+  --card-foreground: var(--foreground);
+  --popover: 222 23% 15%;
+  --popover-foreground: var(--foreground);
+  --muted: 219 21% 21%;
+  --muted-foreground: 216 20% 74%;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: 219 24% 25%;
+  --accent-foreground: var(--foreground);
+  --primary: 213 96% 78%;
+  --primary-foreground: 222 47% 11%;
+  --ring: var(--primary);
+  --border: 219 20% 26%;
+  --input: var(--border);
+  color: hsl(var(--foreground));
+}
+:root[data-theme=dark] :is(.app-shell, .editor-workspace > aside) {
+  background:hsl(var(--background)); color:hsl(var(--foreground));
+  --border:219 20% 26%; --muted-foreground:216 20% 74%;
+}
+:root[data-theme=dark] .preview-panel {
+  background: radial-gradient(#2a354b .8px, transparent 1px) 0 0 / 18px 18px, #0e1320;
+}
+:root[data-theme=dark] .action-rail {
+  background:#1b2333; color:#dae5f5; border-color:#354159; box-shadow:0 6px 24px #0004;
+}
+:root[data-theme=dark] .action-rail button:enabled:hover { background:#313e56; color:white; }
+:root[data-theme=dark] .action-rail button:is([data-primary],[aria-pressed=true]) {
+  background:#a0c9ff; color:#101a30;
+}
+:root[data-theme=dark] :is(.app-shell nav,.editor-workspace > aside,.editor-workspace > div,[role=dialog],[role=alertdialog],[data-radix-popper-content-wrapper],[data-sonner-toast]) {
+  &:is(nav,[role=dialog],[role=alertdialog],[data-sonner-toast],.bg-white),
+  & :is(.bg-white,.editor-settings > .shrink-0,.app-choice) {
+    background-color:hsl(var(--card)); color:hsl(var(--foreground));
+  }
+  & :is(.bg-slate-50,.bg-zinc-50,.bg-gray-50,.bg-gray-100,.bg-zinc-100,.bg-slate-100,.bg-zinc-200,.bg-slate-200) {
+    background-color:hsl(var(--muted));
+  }
+  & :is(.border-slate-200,.border-zinc-200,.border-zinc-100,.border-gray-200,.border-slate-100,.app-choice) {
+    border-color:hsl(var(--border));
+  }
+  & :is(.text-black,.text-zinc-950,.text-zinc-900,.text-zinc-800,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800) {
+    color:hsl(var(--foreground));
+  }
+  & :is(.text-zinc-400,.text-zinc-500,.text-zinc-600,.text-zinc-700,.text-slate-500,.text-slate-600,.text-slate-700,.text-gray-500,.text-gray-600,.text-gray-700) {
+    color:hsl(var(--muted-foreground));
+  }
+  & :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),select,textarea,button[role=combobox]) {
+    background-color:#111827; border-color:#3b4860; color:#edf2fc;
+  }
+  & :is(.app-choice:hover,.hover\:bg-zinc-50:hover,.hover\:bg-zinc-100:hover,.hover\:bg-slate-50:hover,.hover\:bg-white:hover) {
+    background-color:hsl(var(--accent));
+  }
+  & :is(.app-choice[aria-pressed=true],[role=radio][aria-checked=true],.border-zinc-900,[role=tab][aria-selected=true]) {
+    background-color:#263c5b; border-color:#8abaff; color:#eff6ff; --tw-ring-color:#8abaff;
+  }
+  & :is(.bg-zinc-900,.bg-zinc-950,.bg-black,.bg-slate-900).text-white {
+    background-color:#354868; color:white;
+  }
+  & [aria-label="Support Veily"] { background:#402334; color:#ffa3b9; border-color:#75364e; }
+}
+:root[data-theme=dark] .editor-workspace > aside .app-choice :is(svg,img) {
+  border-radius: 4px;
+  background:#f6f8ff;
+  box-shadow:0 0 0 2px #f6f8ff;
+}
+:root[data-theme=dark] .app-shell :is(.editor-workspace > aside,nav,.action-rail,.app-dialog) :where(hr,.border-b,.border-t,.border-r) {
+  border-color:hsl(var(--border));
+}

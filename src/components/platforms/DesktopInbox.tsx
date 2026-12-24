@@ -1,4 +1,5 @@
-import { Home, Bell, MessageCircle, Search, SquarePen, Settings, Users, Bookmark, CalendarDays, Phone, MoreHorizontal } from 'lucide-react';
+import { getAvatarUrl } from '@/lib/avatar-utils';
+import { Clapperboard, Compass, Hash, Headphones, PlusSquare, Home, Bell, MessageCircle, Search, SquarePen, Settings, Users, Bookmark, CalendarDays, Phone, MoreHorizontal } from 'lucide-react';
 import type { Platform, Person, Message } from '@/types/chat';
 import { PlatformIcon } from '../icons/PlatformIcons';
 import { Avatar, formatTime } from './shared';
@@ -30,9 +31,18 @@ export function DesktopInbox({platform, person, message, dark, hour24}: {
   const slack = platform === 'slack';
   const rail = spec.rail;
   const items = platform === 'teams' ? [Bell,MessageCircle,CalendarDays,Phone,MoreHorizontal] :
-    platform === 'instagram' ? [Home,Search,MessageCircle,Bell,Users] :
+    platform === 'instagram' ? [Home,Search,Compass,Clapperboard,MessageCircle,Bell,PlusSquare] :
+    slack ? [Home,MessageCircle,Bell,Bookmark,Headphones] :
+    platform === 'tiktok' ? [Home,Compass,Users,PlusSquare,MessageCircle] :
     platform === 'x' ? [Home,Search,Bell,MessageCircle,Bookmark,Users] : [MessageCircle,Users,Phone,Bookmark];
   const selected = apple || slack;
+  const work = slack || platform === 'teams';
+  const contacts = (work ? [
+    ['Meera Iyer','I left two notes on page 8'], ['Daniel Kim','Can we do 3:30 instead?'], ['Tara Desai','Sent the revised invite'], ['Aditya Bose','Room 4 is free now'],
+  ] : [
+    ['Maya Chen','Found your keys by the kettle'], ['Kabir Singh','Photo'], ['Sofia Martinez','Two seats in row F?'], ['Daniel Kim','I’m outside the east gate'], ['Kavya Nair','Voice message'],
+  ]).filter(([name]) => name !== person?.name);
+  const rows = [person, ...contacts.map(([name]) => ({id:name,name,avatar:getAvatarUrl(name)}))];
   return <aside className={cn('flex h-full shrink-0 border-r text-sm',dark ? 'border-white/10 bg-[#191a1e] text-white':'border-black/10 bg-white text-[#151619]')}>
     {rail && <div className="flex w-[60px] flex-col items-center gap-7 border-r border-current/10 py-5"
       style={rail === 'auto' ? {} : {background:rail,color:'#fff'}}>
@@ -40,7 +50,7 @@ export function DesktopInbox({platform, person, message, dark, hour24}: {
       {items.map((Icon,i) => <Icon key={i} size={22} style={{color:Icon === MessageCircle && !slack ? spec.accent:undefined}}/>)}
       <Settings size={20} className="mt-auto"/>
     </div>}
-    <div className={cn('w-[294px] p-3',slack && 'bg-[#49214d] text-white',!dark && ['imessage','wechat','teams'].includes(platform) && 'bg-[#f3f3f6]')}>
+    <div className={cn('w-[294px] overflow-hidden p-3',slack && 'bg-[#49214d] text-white',!dark && ['imessage','wechat','teams'].includes(platform) && 'bg-[#f3f3f6]')}>
       {apple && <div className="mb-4 flex gap-2 p-1">{['#ff5e57','#febc2e','#28c840'].map(c => <span className="h-3 w-3 rounded-full" key={c} style={{background:c}}/>)}</div>}
       <div className={cn('mb-4 flex items-center justify-between px-2 py-2 text-xl font-bold',platform==='tinder' && 'rounded-xl bg-gradient-to-r from-pink-600 to-orange-400 p-4 text-white')}>
         {spec.title}<SquarePen size={19}/>
@@ -51,16 +61,16 @@ export function DesktopInbox({platform, person, message, dark, hour24}: {
       {spec.tabs && <div className="mb-4 flex items-center justify-around text-[13px] font-semibold">
         {spec.tabs.map((tab,i) => <span key={tab} className="border-b-2 px-2 py-2" style={{borderColor:i===(platform==='tinder'?1:0)?spec.accent:'transparent'}}>{tab}</span>)}
       </div>}
-      {spec.sections?.map(s => <div key={s} className="px-3 py-1.5 font-medium opacity-80">{s}</div>)}
-      {[person,{id:'a',name:'Maya Chen'},{id:'b',name:'Alex Rivera'},{id:'c',name:'Sam Taylor'}].map((p,i) =>
+      {spec.sections?.map(s => <div key={s} className="flex items-center gap-2 px-3 py-1.5 font-medium opacity-80">{s.startsWith('# ') ? <><Hash size={15}/>{s.slice(2)}</> : s}</div>)}
+      {rows.map((p,i) =>
         <div key={i} className={cn('flex items-center gap-3 rounded-xl px-3',slack?'py-1.5':'py-3',!i && (selected?'text-white':dark?'bg-white/10':'bg-black/5'))}
           style={{background:!i && selected ? apple ? spec.accent : '#1264a3':undefined}}>
           <Avatar person={p} size={slack?'sm':'md'} className={slack||platform==='wechat'?'rounded-md':''}/>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1"><span className="flex-1 truncate font-semibold">{p?.name ?? 'Conversation'}</span>
-              {!slack && <span className="text-[11px] opacity-70">{!i && message ? formatTime(message.timestamp,hour24) : ['','Yesterday','Mon','Sun'][i]}</span>}
+              {!slack && <span className="text-[11px] opacity-70">{!i && message ? formatTime(message.timestamp,hour24) : ['','Yesterday','Mon','Sun','Sat','Fri'][i]}</span>}
             </div>
-            {!slack && <div className="truncate text-[13px] opacity-70">{i ? ['','See you then!','Sent a photo','Thank you'][i] : message?.text || (message?.isVoiceNote?'Voice message':'')}</div>}
+            {!slack && <div className="truncate text-[13px] opacity-70">{i ? contacts[i-1][1] : message?.text || (message?.isVoiceNote?'Voice message':'')}</div>}
           </div>
         </div>)}
     </div>

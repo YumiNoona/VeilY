@@ -2,7 +2,7 @@ import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
 import type { EmailParticipant, EmailState } from '@/hooks/useEmailState';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, Archive, ArrowLeft, ChevronDown, ExternalLink, FolderInput, Forward, Mail, MoreHorizontal, MoreVertical, OctagonAlert, Paperclip, Printer, Reply, ReplyAll, Star, Trash2, User, X } from 'lucide-react';
+import { Inbox, Send, File, Menu, Search, Settings, Pen, Grid3X3, Clock, ChevronLeft, Archive, ArrowLeft, ChevronDown, ExternalLink, FolderInput, Forward, Mail, MoreHorizontal, MoreVertical, OctagonAlert, Paperclip, Printer, Reply, ReplyAll, Star, Trash2, User, X } from 'lucide-react';
 import { Watermark } from '@/components/Watermark';
 import { exportAsImage, copyToClipboard } from '@/lib/export-utils';
 import { toast } from 'sonner';
@@ -67,11 +67,11 @@ const EmailCard = ({ state }: { state: EmailState }) => {
     const subject = <RedactedText text={state.subject} />;
 
     return (
-        <article className={cn('rounded-xl [overflow-wrap:anywhere]', mobile ? device === 'ios' ? 'w-[375px]' : 'w-[392px]' : 'w-[640px]',
+        <article className={cn('rounded-xl [overflow-wrap:anywhere]', mobile ? device === 'ios' ? 'w-[375px]' : 'w-[392px]' : generic ? 'w-[640px]' : 'w-[808px] min-h-[550px]',
             dark ? 'text-zinc-100' : 'text-[#202124]',
             !appearance.transparentBackground && (dark ? 'bg-[#202124]' : 'bg-white'),
             mobile ? 'p-4' : generic ? 'p-10' : 'p-5')}
-            style={{ fontFamily: generic ? 'Georgia, serif' : gmail ? 'Roboto, Arial, sans-serif' : '"Segoe UI", sans-serif' }}>
+            style={{ fontFamily: generic ? 'Georgia, serif' : gmail ? '"Roboto Variable", Arial, sans-serif' : '"Segoe UI", sans-serif' }}>
             {!generic && <>
                 {mobile && <div className={cn("mb-6 flex items-center gap-5", !gmail && "text-[#0f6cbd]")}>
                     {device === "ios" ? <ChevronLeft size={24}/> : <ArrowLeft size={22}/>}
@@ -144,6 +144,41 @@ const EmailCard = ({ state }: { state: EmailState }) => {
     );
 };
 
+function WebMail({state}: EmailPreviewProps) {
+    const gmail = state.provider === 'gmail';
+    const dark = state.appearance.darkMode;
+    const folders = gmail ? [Inbox, Star, Clock, Send, File, ChevronDown] : [Inbox, File, Send, Trash2, Archive];
+    const names = gmail ? ['Inbox','Starred','Snoozed','Sent','Drafts','More'] : ['Inbox','Drafts','Sent Items','Deleted Items','Archive'];
+    return <div className={cn('overflow-hidden rounded-xl text-sm', dark ? 'text-zinc-100' : 'text-[#202124]',
+        !state.appearance.transparentBackground && (dark ? 'bg-[#17181a]' : gmail ? 'bg-[#f6f8fc]' : 'bg-[#f5f5f5]'))}
+        style={{fontFamily:gmail ? '"Roboto Variable", Arial, sans-serif' : '"Segoe UI", sans-serif'}}>
+        <header className={cn('flex items-center gap-4 px-5', gmail ? 'h-16' : 'h-12 bg-[#0f6cbd] text-white')}>
+            {gmail ? <Menu size={21}/> : <Grid3X3 size={20}/>}
+            <div className="flex w-36 items-center gap-2 text-xl">
+                {gmail && <svg width="30" height="24" viewBox="0 0 30 24" fill="none" strokeWidth="5">
+                    <path stroke="#4285f4" d="M3 23V5"/><path stroke="#34a853" d="M27 23V5"/>
+                    <path stroke="#ea4335" d="M2 3L15 13L28 3"/><path stroke="#c5221f" d="M3 9V3L7 6"/><path stroke="#fbbc04" d="M27 9V3L23 6"/>
+                </svg>}{gmail ? 'Gmail' : 'Outlook'}
+            </div>
+            <div className={cn('flex w-[540px] items-center gap-4 px-4',gmail ? dark ? 'h-11 rounded-full bg-white/10' : 'h-11 rounded-full bg-[#eaf1fb]' : 'h-8 rounded bg-white text-zinc-600')}>
+                <Search size={18}/>{gmail ? 'Search mail' : 'Search'}
+            </div>
+            <Settings className="ml-auto" size={21}/>{gmail && <Grid3X3 size={20}/>}<User size={23}/>
+        </header>
+        <div className="flex pb-3 pr-3">
+            <aside className="w-[220px] pr-4">
+                <div className={cn('m-3 mb-5 flex w-fit items-center gap-3 font-medium',gmail ? 'rounded-2xl bg-[#c2e7ff] p-4 text-[#001d35]' : 'rounded bg-[#0f6cbd] px-4 py-2 text-white')}>
+                    <Pen size={17}/>{gmail ? 'Compose' : 'New mail'}
+                </div>
+                {!gmail && <strong className="ml-6 block py-2">Favorites</strong>}
+                {folders.map((Icon,i)=><div key={names[i]} className={cn('flex items-center gap-4 py-2 pl-6',gmail && 'rounded-r-full',
+                    !i && (dark ? 'bg-white/15 font-bold' : 'bg-[#d3e3fd] font-bold'))}><Icon size={16}/>{names[i]}</div>)}
+            </aside>
+            <EmailCard state={state}/>
+        </div>
+    </div>;
+}
+
 export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>(({ state }, ref) => {
     const device = useDevice();
     const captureRef = useRef<HTMLDivElement>(null);
@@ -175,9 +210,9 @@ export const EmailPreview = React.forwardRef<EmailPreviewRef, EmailPreviewProps>
     }));
 
     return (
-        <div ref={captureRef} data-export-root data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" ? "p-4" : ""}>
+        <div ref={captureRef} data-export-root data-export-theme={state.appearance.darkMode ? "dark" : "light"} className={device === "desktop" && state.provider === "generic" ? "p-4" : ""}>
             <div className="relative">
-                <EmailCard state={state} />
+                {device === "desktop" && state.provider !== "generic" ? <WebMail state={state}/> : <EmailCard state={state}/> }
                 <Watermark isDark={state.appearance.darkMode} />
             </div>
         </div>

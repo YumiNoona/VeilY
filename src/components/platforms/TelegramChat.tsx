@@ -34,10 +34,10 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
   const desktopContacts = [
     { name: displayPerson?.name || 'Contact', snippet: messages.at(-1)?.text || 'No messages yet', time: messages.length ? formatTime(messages[messages.length - 1].timestamp, appearance.use24HourFormat) : '', active: true, avatar: displayPerson?.avatar },
     { name: 'Priya Sharma', snippet: 'Cold coffee without sugar, remember?', time: '3:48 PM' },
-    { name: 'Daniel Kim', snippet: 'The files are in the shared folder.', time: '2:31 PM' },
+    { name: 'Daniel Kim', snippet: 'Check the folder called May scans', time: '2:31 PM' },
     { name: 'Design Crew', snippet: 'Maya: Review moved to 3:30.', time: '1:05 PM' },
-    { name: 'Sofia Martinez', snippet: 'Dinner after the client call?', time: 'Tue' },
-    { name: 'Aarav Patel', snippet: 'Train tickets are confirmed 👍', time: 'Mon' },
+    { name: 'Sofia Martinez', snippet: 'I’m in the booth by the window', time: 'Tue' },
+    { name: 'Aarav Patel', snippet: 'B4, seats 17 and 18 👍', time: 'Mon' },
   ];
 
   const latest = messages.at(-1);
@@ -186,7 +186,7 @@ export function TelegramChat({ messages, people, activePerson, chatType, deviceV
           </button>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {desktopContacts.map((contact) => (
+          {desktopContacts.filter(contact => contact.active || contact.name !== displayPerson?.name).map((contact) => (
             <div
               key={contact.name}
               className={cn(

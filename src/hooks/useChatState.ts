@@ -5,11 +5,10 @@ import { ChatState, Message, Person, Platform, ChatType, AppearanceSettings } fr
 import { ParsedChat } from "@/lib/parsers";
 import { getAvatarUrl } from '@/lib/avatar-utils';
 import { toast } from "sonner";
-import { aiScenarios } from './scenarios';
+import { aiScenarios, pickScenario } from './scenarios';
 import { globalScenarios, indianScenarios } from './scenarios-natural';
 
 const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
 // Templates use me/p1/ai. Normalize them to the IDs used by the editor and imports.
 const editorId = (id: string) => id === 'me' ? 'friend' : id === 'p1' || id === 'ai' ? 'user' : id;
 
@@ -19,27 +18,17 @@ const ensureParticipants = (people: Person[]) => {
 };
 
 const getConversationTimestamp = (index: number, total: number, now = Date.now()): Date => {
-    const olderExchangeEnd = Math.min(4, Math.max(2, total - 7));
-    const recentExchangeEnd = olderExchangeEnd + Math.ceil((total - olderExchangeEnd) * 0.4);
-
-    if (index < olderExchangeEnd) {
-        return new Date(now - (7 * DAY) + (index * 3 * MINUTE));
-    }
-
-    if (index < recentExchangeEnd) {
-        return new Date(now - (2 * DAY) + ((index - olderExchangeEnd) * 4 * MINUTE));
-    }
-
-    return new Date(now - ((total - index) * 2 * MINUTE));
+    const remaining = total - index;
+    return new Date(now - (Math.floor(remaining / 4) * 3 * MINUTE + remaining * 41000));
 };
 
 const initialMessages: Message[] = [
-    { id: '1', text: "Kal wali client call ka recording mila?", senderId: 'user', timestamp: getConversationTimestamp(0, 6), isOwn: false },
-    { id: '2', text: "Haan, Drive folder mein daal diya. 18 minute tak unka screen share blank tha.", senderId: 'friend', timestamp: getConversationTimestamp(1, 6), isOwn: true },
-    { id: '3', text: "Classic. Main notes clean karke bhej deta hoon.", senderId: 'user', timestamp: getConversationTimestamp(2, 6), isOwn: false },
-    { id: '4', text: "Please. Point 6 ka actual decision abhi bhi unclear hai.", senderId: 'friend', timestamp: getConversationTimestamp(3, 6), isOwn: true },
-    { id: '5', text: "Deck update kar diya. Slide 9 ek baar check kar lena.", senderId: 'user', timestamp: getConversationTimestamp(4, 6), isOwn: false },
-    { id: '6', text: "Dekh raha hoon. Numbers sahi hain, title thoda chhota lag raha hai.", senderId: 'friend', timestamp: getConversationTimestamp(5, 6), isOwn: true },
+    { id: '1', text: "Kal wali call ki recording mili?", senderId: 'user', timestamp: getConversationTimestamp(0, 6), isOwn: false },
+    { id: '2', text: "haan Drive pe hai. 18 min se dekhna, usse pehle screen blank hai", senderId: 'friend', timestamp: getConversationTimestamp(1, 6), isOwn: true },
+    { id: '3', text: "achha isliye 😂", senderId: 'user', timestamp: getConversationTimestamp(2, 6), isOwn: false },
+    { id: '4', text: "slide 9 pe kaunsa number bola tha unhone?", senderId: 'friend', timestamp: getConversationTimestamp(3, 6), isOwn: true },
+    { id: '5', text: "42. maine abhi change kar diya", senderId: 'user', timestamp: getConversationTimestamp(4, 6), isOwn: false },
+    { id: '6', text: "mil gaya, thanks", senderId: 'friend', timestamp: getConversationTimestamp(5, 6), isOwn: true },
 ];
 
 const initialPeople: Person[] = [
@@ -222,91 +211,28 @@ export const useChatState = (storageKey: string = 'chatState', fallbackState: Ch
     }, [setChatState]);
 
     const randomizeState = useCallback(() => {
-        const isAIPlatform = ['chatgpt', 'claude', 'gemini', 'grok'].includes(chatState.platform);
-        
-        const indianNames = [
-            "Rohan Mehta", "Arjun Kapoor", "Priya Sharma", "Kavya Nair", "Rahul Verma",
-            "Neha Joshi", "Aarav Patel", "Ananya Rao", "Ishaan Malhotra", "Diya Shah",
-            "Meera Iyer", "Kabir Singh", "Tara Desai", "Vikram Sethi", "Saanvi Gupta",
-            "Aditya Bose", "Leena Menon", "Nikhil Jain", "Riya Kulkarni", "Dev Khanna",
-        ];
-        const westernNames = [
-            "Jake Miller", "Sarah Collins", "Tyler Brooks", "Zoe Bennett", "Marcus Reed",
-            "Emma Wilson", "Liam Carter", "Olivia Parker", "Ethan Hayes", "Sophia Turner",
-            "Maya Chen", "Daniel Kim", "Sofia Martinez", "Noah Williams", "Ava Thompson",
-            "Lucas Martin", "Chloe Anderson", "Elena Rossi", "Mia Johnson", "Theo Morgan",
-        ];
-        
-        if (isAIPlatform) {
-            const scenario = aiScenarios[Math.floor(Math.random() * aiScenarios.length)];
-            const senderName = chatState.platform === 'chatgpt' ? 'ChatGPT' : chatState.platform === 'claude' ? 'Claude' : chatState.platform === 'gemini' ? 'Gemini' : 'Grok';
-
-            const newMessages: Message[] = scenario.messages.map((m, i) => ({
-                id: crypto.randomUUID(),
-                text: m.text,
-                senderId: m.isOwn ? 'friend' : 'user',
-                timestamp: getConversationTimestamp(i, scenario.messages.length),
-                isOwn: m.isOwn
-            }));
-
-            const newPeople: Person[] = [
-                { id: 'friend', name: 'You', isOnline: true },
-                { id: 'user', name: senderName, isOnline: true }
-            ];
-
-            setChatState(prev => ({
-                ...prev,
-                platform: chatState.platform,
-                people: newPeople,
-                messages: newMessages,
-                appearance: {
-                    ...prev.appearance,
-                    darkMode: Math.random() > 0.5,
-                }
-            }));
-
-            toast.success("Randomized AI chat");
-        } else {
-            const selectedStyle = chatState.appearance.chatStyle ?? 'mixed';
-            const isIndian = selectedStyle === 'indian' || (selectedStyle === 'mixed' && Math.random() < 0.5);
-            const scenarios = isIndian ? indianScenarios : globalScenarios;
-            const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
-            const platform = chatState.platform;
-
-            const senderName = scenario.contactName || (isIndian
-                ? indianNames[Math.floor(Math.random() * indianNames.length)]
-                : westernNames[Math.floor(Math.random() * westernNames.length)]);
-
-            const newMessages: Message[] = scenario.messages.map((m, i) => ({
-                id: crypto.randomUUID(),
-                text: m.text,
-                senderId: m.isOwn ? 'friend' : 'user',
-                timestamp: getConversationTimestamp(i, scenario.messages.length),
-                isOwn: m.isOwn
-            }));
-
-            const newPeople: Person[] = [
-                { id: 'friend', name: 'You', isOnline: true },
-                { id: 'user', name: senderName, isOnline: Math.random() > 0.3, avatar: getAvatarUrl(senderName) }
-            ];
-
-            setChatState(prev => ({
-                ...prev,
-                platform,
-                chatType: 'direct',
-                people: newPeople,
-                messages: newMessages,
-                appearance: {
-                    ...prev.appearance,
-                    darkMode: Math.random() > 0.5,
-                    use24HourFormat: false,
-                    chatStyle: selectedStyle,
-                }
-            }));
-
-            toast.success(`Randomized: ${scenario.name}`);
-        }
-    }, [setChatState, chatState.appearance.chatStyle, chatState.platform]);
+        const {platform, appearance, messages} = chatState;
+        const style = appearance.chatStyle ?? 'mixed';
+        const options = isAIPlatform(platform) ? aiScenarios
+            : style === 'indian' ? indianScenarios
+            : style === 'global' ? globalScenarios : [...globalScenarios, ...indianScenarios];
+        const scenario = pickScenario(options, s => s.messages[0].text === messages[0]?.text);
+        const name = isAIPlatform(platform) ? AI_PROVIDER_CONFIG[platform].label : scenario.contactName ?? 'Contact';
+        const contact = {name, avatar: isAIPlatform(platform) ? undefined : getAvatarUrl(name)};
+        const now = Date.now();
+        setChatState(prev => ({
+            ...prev,
+            chatType: 'direct',
+            people: [{id:'friend',name:'You',isOnline:true}, {id:'user',...contact,isOnline:true}],
+            messages: scenario.messages.map((m,i)=>({
+                ...m,
+                id:crypto.randomUUID(),
+                senderId:m.isOwn ? 'friend' : 'user',
+                timestamp:getConversationTimestamp(i, scenario.messages.length, now),
+            })),
+        }));
+        toast.success(scenario.name);
+    }, [setChatState, chatState]);
 
     return {
         studio,

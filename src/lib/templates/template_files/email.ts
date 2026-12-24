@@ -148,7 +148,7 @@ export const EMAIL_TEMPLATES = {
     attachment: 'Project_Timeline.xlsx',
     participants: [
       { id: 'p1', name: 'Emma Watson', email: 'emma@design-agency.com', redactName: false, redactEmail: false },
-      { id: 'p2', name: 'John Doe', email: 'john@client-group.com', redactName: false, redactEmail: false }
+      { id: 'p2', name: 'John Bennett', email: 'john.bennett@example.com', redactName: false, redactEmail: false }
     ],
     emails: [
       {

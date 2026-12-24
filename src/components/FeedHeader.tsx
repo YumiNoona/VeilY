@@ -1,9 +1,25 @@
-import { ArrowLeft, ChevronLeft, MoreHorizontal, MoreVertical, Search, X } from 'lucide-react';
+import { PlatformIcon } from './icons/PlatformIcons';
+import { Home, Bell, MessageCircle, Menu, PlusSquare, ArrowLeft, ChevronLeft, MoreHorizontal, MoreVertical, Search, X } from 'lucide-react';
 import { useDevice } from './StudioCanvas';
 
 export function FeedHeader({platform, comments, dark}: {platform:string; comments?:boolean; dark:boolean}) {
   const device = useDevice();
-  if (device === 'desktop') return null;
+  if (device === 'desktop') {
+    const colors = dark ? 'text-white border-white/15' : 'text-[#17191c] border-black/10';
+    if (platform === 'twitter') return <div className={'flex items-center gap-7 px-4 pb-4 text-xl font-bold '+colors}><ArrowLeft size={20}/>Post</div>;
+    const name = ({youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',reddit:'reddit'} as Record<string,string>)[platform];
+    return <div className={'mb-3 flex h-12 items-center gap-3 border-b px-2 pb-3 '+colors}>
+      {['youtube','reddit'].includes(platform) && <Menu size={21}/>}
+      <PlatformIcon platform={platform} className="h-7 w-7"/>
+      {name && <strong className={'text-lg tracking-tight '+(platform==='instagram'?'font-serif italic':'')}>{name}</strong>}
+      <div className="mx-1 flex flex-1 items-center gap-2 rounded-full border border-current/15 px-3 py-1.5 text-sm opacity-70">
+        <Search size={16}/>Search
+      </div>
+      {['linkedin','facebook'].includes(platform) && <Home size={21}/>}
+      {['youtube','instagram','tiktok'].includes(platform) ? <PlusSquare size={21}/> : <MessageCircle size={21}/>}
+      <Bell size={21}/>
+    </div>;
+  }
   const ios = device === 'ios';
   const title = comments ? platform === 'twitter' ? 'Post' : 'Comments' :
     ({ instagram:'Posts', twitter:'Post', linkedin:'Post', facebook:'Posts', reddit:'Post' } as Record<string,string>)[platform];

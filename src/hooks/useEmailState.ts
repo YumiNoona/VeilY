@@ -1,3 +1,4 @@
+import { pickScenario } from './scenarios';
 import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
 import { AppearanceSettings } from '@/types/chat';
@@ -162,18 +163,17 @@ export const useEmailState = () => {
     };
 
     const randomizeState = () => {
-        const scenario = emailScenarios[Math.floor(Math.random() * emailScenarios.length)];
+        const scenario = pickScenario(emailScenarios, s => s.subject === state.subject);
         
         setState(prev => ({
             ...prev,
             subject: scenario.subject,
             attachment: scenario.attachment,
             participants: scenario.participants,
-            emails: scenario.emails.map(e => ({ ...e, id: uuidv4(), dateTime: normalizeEmailDate(e.dateTime) })),
-            appearance: {
-                ...prev.appearance,
-                darkMode: Math.random() > 0.5
-            }
+            emails: scenario.emails.map(({ minutesAgo, ...e }) => {
+                const date = new Date(Date.now() - minutesAgo * 60000);
+                return { ...e, id: uuidv4(), dateTime: new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,16) };
+            }),
         }));
         
         toast.success(`Randomized: ${scenario.name}`);

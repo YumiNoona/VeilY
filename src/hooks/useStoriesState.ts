@@ -1,3 +1,4 @@
+import { pickScenario } from './scenarios';
 import { createEditorDraft } from "./useEditorDraft";
 import { v4 as uuidv4 } from 'uuid';
 import { toast } from 'sonner';
@@ -112,19 +113,15 @@ export const useStoriesState = () => {
     };
 
     const randomizeState = () => {
-        const scenario = storyScenarios[Math.floor(Math.random() * storyScenarios.length)];
+        const scenario = pickScenario(storyScenarios.filter(s => s.platform === state.platform), s => s.username === state.username);
         
         setState(prev => ({
             ...prev,
-            platform: scenario.platform as StoryPlatform,
             username: scenario.username,
+            verified: false,
             slides: scenario.slides.map(s => ({ ...s, id: uuidv4() })),
             activeSlideIndex: 0,
             postedAt: new Date().toISOString().slice(0, 16),
-            appearance: {
-                ...prev.appearance,
-                darkMode: Math.random() > 0.5
-            }
         }));
         
         toast.success(`Randomized: ${scenario.name}`);

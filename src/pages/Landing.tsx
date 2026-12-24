@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Download, Heart, Images, MessageCircle, MessagesSquare, Share2, Sparkles, Video } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, AtSign, Download, Heart, Images, MessageCircle, MessagesSquare, Moon, Sun, Share2, Sparkles, Video } from 'lucide-react';
+import { useSiteTheme } from "@/hooks/useSiteTheme";
 import { SupportModal } from '@/components/modals/SupportModal';
 import '@fontsource-variable/sora/index.css';
 import './landing.css';
@@ -62,42 +63,19 @@ function Showcase() {
   </section>;
 }
 
-const chapters = [
-  [3,'Edit a conversation'], [9,'Style it and press play'], [15,'Name your AI model'],
-  [20,'Add posts and replies'], [25.5,'Create a story'], [30,'Try email and calls'], [36,'Export your mockup'],
-] as const;
-
-function Tour() {
-  const player = useRef<HTMLVideoElement>(null);
-  const [time, setTime] = useState(0);
-  function seek(seconds: number) {
-    const video = player.current;
-    if (!video) return;
-    video.currentTime = seconds;
-    video.play().catch(() => video.focus());
-  }
-  return <section className="home-tour">
-    <div>
-      <h2>See it in action.</h2>
-      <div className="chapters">{chapters.map(([start,title], i) =>
-        <button key={start} onClick={() => seek(start)}
-          aria-current={time >= start && time < (chapters[i+1]?.[0] ?? Infinity) ? 'true' : undefined}>
-          <span>0:{String(Math.floor(start)).padStart(2,'0')}</span>{title}
-        </button>)}</div>
-    </div>
-    <video ref={player} aria-label="Veily editor walkthrough with music and on-screen instructions"
-      onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
-      src="/tour.mp4" poster="/tour-cover.webp" preload="none" controls playsInline/>
-  </section>;
-}
+const installer = 'https://github.com/YumiNoona/VeilY/releases/latest/download/Veily-Setup.exe';
 
 export default function Landing() {
+  const {night, toggleTheme} = useSiteTheme();
   const [support, setSupport] = useState(false);
   useEffect(() => { document.title = 'Veily · Chat and social mockup maker'; }, []);
   return <div className="home">
     <nav aria-label="Main">
       <div className="home-brand"><MessagesSquare size={31} strokeWidth={2.5}/>Veily</div>
       <button onClick={() => setSupport(true)} aria-label="Support Veily"><Heart size={17}/><span>Support</span></button>
+      <button className="home-theme" onClick={toggleTheme} aria-label="Dark theme" aria-pressed={night}>
+        <Sun size={19}/><Moon size={19}/>
+      </button>
       <Link to="/app" className="home-primary">Open editor <ArrowUpRight size={17}/></Link>
     </nav>
     <main>
@@ -107,17 +85,21 @@ export default function Landing() {
           <p>Design fictional chats, posts and comment threads. Preview them on iOS, Android or desktop, then save an image or video.</p>
           <div className="home-actions">
             <Link to="/app" className="home-primary">Start creating <ArrowRight size={19}/></Link>
+            <a className="studio-download" href={installer} onClick={() => setSupport(true)}><Download size={18}/>Download Studio</a>
           </div>
         </div>
         <Showcase/>
       </section>
-      <Tour/>
+      <div className="home-tour">
+        <video aria-label="Veily editor walkthrough with music and on-screen instructions"
+          src="/tour.mp4" poster="/tour-cover.webp" preload="none" controls playsInline/>
+      </div>
       <section className="home-tools">
         <h2>What are you making?</h2>
         <div>{tools.map(([path, Icon, label, copy]) =>
           <Link key={label} to={'/app' + path}><Icon/><ArrowUpRight size={19}/><h3>{label}</h3><p>{copy}</p></Link>)}
-          <a href="https://github.com/YumiNoona/VeilY/releases/download/v5.0.0/Veily_5.0.0_x64-setup.exe"
-            onClick={() => setSupport(true)}><Download/><ArrowUpRight size={19}/><h3>Windows app</h3><p>Download Veily 5.0 for Windows x64 and edit offline.</p></a>
+          <a href={installer}
+            onClick={() => setSupport(true)}><Download/><ArrowUpRight size={19}/><h3>Windows app</h3><p>Download Veily for Windows x64 and edit offline.</p></a>
         </div>
       </section>
     </main>

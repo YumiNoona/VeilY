@@ -65,6 +65,9 @@ export const InstagramComments: React.FC<InstagramCommentsProps> = ({ state }) =
                 {state.comments.map(c => renderComment(c))}
             </div>
 
+            <div className="ig-reactions" aria-hidden="true">
+                {['❤️','🙌','🔥','👏','😢','😍','😮','😂'].map(emoji => <span key={emoji}>{emoji}</span>)}
+            </div>
             <div className={cn("flex items-center gap-3 border-t p-3", isDark ? "border-zinc-800" : "border-gray-100")}>
                 <Avatar className="w-8 h-8">
                     <AvatarImage src={state.profiles[0]?.avatar} className="object-cover" />

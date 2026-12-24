@@ -1,3 +1,4 @@
+import { InstagramPhone } from "./InstagramPhone";
 import { FeedHeader } from './FeedHeader';
 import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
@@ -25,6 +26,7 @@ export interface SocialPostPreviewRef {
 export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPostPreviewProps>(({ state }, ref) => {
     const previewRef = useRef<HTMLDivElement>(null);
     const device = useDevice();
+    const phone = device === "ios" && state.platform === "instagram";
 
 
     React.useImperativeHandle(ref, () => ({
@@ -77,14 +79,18 @@ export const SocialPostPreview = React.forwardRef<SocialPostPreviewRef, SocialPo
             data-static-preview
             data-export-theme={state.config.theme}
             data-feed={state.platform} className="post-preview overflow-hidden rounded-xl [overflow-wrap:anywhere]"
-            style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, facebook: 500, linkedin: 550, reddit: 650 })[state.platform] + 32,
+            style={{ width: phone ? 402 : device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, facebook: 500, linkedin: 550, reddit: 650 })[state.platform] + 32,
                 backgroundColor: state.config.transparentBackground ? 'transparent' : state.config.theme === 'dark' ? '#09090b' : '#fff',
             }}
         >
-            <div className={device === "desktop" ? "relative p-4" : "relative"}>
+            {phone ? (
+                <InstagramPhone dark={state.config.theme === "dark"} author={state.author}>
+                    <PostComponent state={state}/>
+                </InstagramPhone>
+            ) : <div className={device === "desktop" ? "relative p-4" : "relative"}>
                 <FeedHeader platform={state.platform} dark={state.config.theme === "dark"} />
                 <PostComponent state={state} />
-            </div>
+            </div>}
         </div>
 
     );

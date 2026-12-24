@@ -130,6 +130,8 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
+The homepage links to the [latest Windows installer](https://github.com/YumiNoona/VeilY/releases/latest/download/Veily-Setup.exe). For each Windows release, publish the x64 NSIS installer from `src-tauri/target/release/bundle/nsis/` as `Veily-Setup.exe`. Keep the installer version in its metadata and the release tag.
+
 ### Optional server-side Smart Fill
 
 Deploy `api/smart-fill.js` as a Vercel Function alongside the web build. Set `SMART_FILL_TOKEN` to a long random access code and configure `GROQ_API_KEY`, `GEMINI_API_KEY`, or both in the server environment. Set `GEMINI_MODEL` to override the default model. Remove old `VITE_` provider keys and rotate any previously shipped keys. Keep provider credentials separate from the access code.
@@ -163,7 +165,7 @@ Veily/
 
 ## Media in v5.0
 
-The [45-second walkthrough](./public/tour.mp4) plays inline on the homepage with a soundtrack and chapter controls. The [iOS example](./public/messages.webp) comes from the editor. The editor uses local WebP photos, so story slides and avatars also work without a connection. Four full-resolution avatar originals are kept in [assets/avatars](./assets/avatars) outside the production bundle.
+The [45-second walkthrough](./public/tour.mp4) plays inline on the homepage with a soundtrack and native playback controls. The [iOS example](./public/messages.webp) comes from the editor. The editor uses local WebP photos, so story slides and avatars also work without a connection. Four full-resolution avatar originals are kept in [assets/avatars](./assets/avatars) outside the production bundle.
 
 See [photo credits](./assets/README.md) for the stock photo sources. The app icons and trademarks belong to their respective owners.
 

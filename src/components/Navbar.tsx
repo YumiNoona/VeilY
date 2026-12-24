@@ -1,3 +1,4 @@
+import { useSiteTheme } from "@/hooks/useSiteTheme";
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from "@/lib/utils";
@@ -23,13 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export const Navbar = () => {
-    const [night, setNight] = useState(() => document.documentElement.dataset.theme === 'dark');
-    const toggleTheme = () => {
-        const theme = night ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        setNight(!night);
-        try { localStorage.setItem('veily-theme', theme); } catch { /* Private browsing */ }
-    };
+    const { night, toggleTheme } = useSiteTheme();
     const location = useLocation();
     const { setProfileModalOpen, setSupportModalOpen, fullName } = useStudio();
 

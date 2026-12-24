@@ -228,11 +228,22 @@ test('landing demo, editor links and local profile', async ({page}) => {
   for (const name of ['Stories','Posts','Comments','Messages']) {
     await page.getByLabel('Next mockup').click();
     await expect(page.locator('.gallery-nav span')).toHaveText(name);
-    await page.locator('.main-print img').evaluate((img: HTMLImageElement) => img.decode());
+    const dimensions = await page.locator('.main-print img').evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    });
+    if (name === 'Posts' || name === 'Comments') expect(dimensions).toEqual([804,1748]);
   }
   await expect(page.locator('video')).toHaveAttribute('preload','none');
-  await page.getByRole('button', {name:/Export your mockup/}).click();
-  await expect.poll(() => page.locator('video').evaluate((v:HTMLVideoElement) => v.currentTime)).toBeGreaterThan(36);
+  await expect(page.locator('.home-tour')).toHaveText('');
+  await expect(page.getByRole('link',{name:'Download Studio'})).toHaveAttribute('href', /releases\/latest\/download\/Veily-Setup\.exe$/);
+  const toggle = page.getByLabel('Dark theme');
+  const night = await toggle.getAttribute('aria-pressed') === 'true';
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', String(!night));
+  await page.locator('video').evaluate((v:HTMLVideoElement) => { v.muted=true; return v.play(); });
+  await expect.poll(() => page.locator('video').evaluate((v:HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
   await page.locator('video').evaluate((v:HTMLVideoElement) => v.pause());
   await page.getByLabel('Support Veily').click();
   await dismissSupport(page);

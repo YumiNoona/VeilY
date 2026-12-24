@@ -1,3 +1,4 @@
+import { InstagramPhone } from "./InstagramPhone";
 import { FeedHeader } from './FeedHeader';
 import { useDevice } from './StudioCanvas';
 import React, { useRef } from 'react';
@@ -30,6 +31,7 @@ export interface CommentsPreviewRef {
 export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPreviewProps>(({ state }, ref) => {
     const previewRef = useRef<HTMLDivElement>(null);
     const device = useDevice();
+    const phone = device === "ios" && state.platform === "instagram";
 
 
     React.useImperativeHandle(ref, () => ({
@@ -82,13 +84,17 @@ export const CommentsPreview = React.forwardRef<CommentsPreviewRef, CommentsPrev
             data-static-preview
             data-export-theme={state.config.theme}
             data-feed={state.platform} className="comments-preview overflow-hidden rounded-xl [overflow-wrap:anywhere]"
-            style={{ width: device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, tiktok: 400, youtube: 800 })[state.platform] + 32,
+            style={{ width: phone ? 402 : device === "ios" ? 375 : device === "android" ? 392 : ({ instagram: 400, twitter: 600, tiktok: 400, youtube: 800 })[state.platform] + 32,
             }}
         >
-            <div className={device === "desktop" ? "relative p-4" : "relative"}>
+            {phone ? (
+                <InstagramPhone dark={state.config.theme === "dark"} comments author={state.profiles.find(p => p.isCreator) ?? state.profiles[0]}>
+                    {renderPlatformPreview()}
+                </InstagramPhone>
+            ) : <div className={device === "desktop" ? "relative p-4" : "relative"}>
                 <FeedHeader count={preview.comments.reduce((n,c)=>n+1+c.replies.length,0)} platform={state.platform} dark={state.config.theme === "dark"} comments />
                 {renderPlatformPreview()}
-            </div>
+            </div>}
         </div>
 
     );
